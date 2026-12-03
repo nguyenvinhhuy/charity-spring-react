@@ -65,6 +65,7 @@ public class CampaignController {
 
     private static final int VIEW_MAX_PER_IP = 30;
     private static final Duration VIEW_WINDOW = Duration.ofMinutes(1);
+    private static final String QR_MEDIA_TYPE = "image/svg+xml";
 
     private final CampaignService campaignService;
     private final ReactionService reactionService;
@@ -117,18 +118,18 @@ public class CampaignController {
     }
 
     /**
-     * Returns the campaign's VietQR image as PNG.
+     * Returns the campaign's VietQR image as SVG.
      *
      * @param slug the campaign slug
      * @param amount optional pre-filled amount
-     * @return the PNG image response
+     * @return the SVG image response
      */
-    @Operation(summary = "Get the campaign's VietQR image (PNG)")
-    @GetMapping(value = "/{slug}/qr", produces = MediaType.IMAGE_PNG_VALUE)
+    @Operation(summary = "Get the campaign's VietQR image (SVG)")
+    @GetMapping(value = "/{slug}/qr", produces = QR_MEDIA_TYPE)
     public ResponseEntity<byte[]> qr(@PathVariable String slug,
                                      @RequestParam(required = false) Long amount) {
-        byte[] png = campaignService.generateQr(slug, amount);
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
+        byte[] svg = campaignService.generateQr(slug, amount);
+        return ResponseEntity.ok().contentType(MediaType.valueOf(QR_MEDIA_TYPE)).body(svg);
     }
 
     /**

@@ -8,13 +8,13 @@ import org.jspecify.annotations.Nullable;
 public interface VietQrService {
 
     /**
-     * Fetches the VietQR PNG image for the given bank account and payment details.
+     * Fetches the VietQR SVG image for the given bank account and payment details.
      *
      * @param accountNo the bank account number
      * @param accountName the bank account holder name
      * @param amount optional pre-filled amount, or null
      * @param description optional transfer description, or null
-     * @return the QR image as PNG bytes
+     * @return the QR image as SVG bytes
      */
-    byte[] generateQrPng(String accountNo, String accountName, @Nullable Long amount, @Nullable String description);
+    byte[] generateQr(String accountNo, String accountName, @Nullable Long amount, @Nullable String description);
 }

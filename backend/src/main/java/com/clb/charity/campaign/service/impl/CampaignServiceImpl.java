@@ -192,7 +192,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     public byte[] generateQr(String slug, @Nullable Long amount) {
         Campaign campaign = loadBySlug(slug);
-        return vietQrService.generateQrPng(
+        return vietQrService.generateQr(
                 campaign.getBankAccountNo(),
                 campaign.getBankAccountName(),
                 amount,

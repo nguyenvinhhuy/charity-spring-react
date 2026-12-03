@@ -103,7 +103,7 @@ public interface CampaignService {
      *
      * @param slug the campaign slug
      * @param amount optional pre-filled amount, or null
-     * @return the QR image as PNG bytes
+     * @return the QR image as SVG bytes
      */
     byte[] generateQr(String slug, @Nullable Long amount);
 

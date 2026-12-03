@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Proxies the free public VietQR image as PNG bytes, server-side, so the browser avoids a cross-origin call.
+ * Proxies the free public VietQR image as SVG bytes, server-side, so the browser avoids a cross-origin call.
  */
 @Service
 @RequiredArgsConstructor
@@ -25,10 +25,10 @@ public class VietQrServiceImpl implements VietQrService {
     private final RestClient restClient;
 
     @Override
-    public byte[] generateQrPng(String accountNo, String accountName, @Nullable Long amount, @Nullable String description) {
-        // Free public endpoint, no API key: /image/MB-{accountNo}-compact2.png?amount&addInfo&accountName
+    public byte[] generateQr(String accountNo, String accountName, @Nullable Long amount, @Nullable String description) {
+        // VietQR now only serves SVG (every .png/.jpg request 301s to .svg), so request it directly instead of relying on the redirect.
         String url = UriComponentsBuilder
-                .fromUriString(BASE_URL + "/" + BANK_CODE + "-" + accountNo + "-" + TEMPLATE + ".png")
+                .fromUriString(BASE_URL + "/" + BANK_CODE + "-" + accountNo + "-" + TEMPLATE + ".svg")
                 .queryParamIfPresent("amount",
                         Optional.ofNullable(amount).filter(a -> a > 0))
                 .queryParamIfPresent("addInfo",
