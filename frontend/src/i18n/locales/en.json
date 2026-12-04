@@ -28,7 +28,8 @@
     "adminDashboard": "Admin Dashboard",
     "statements": "Statements",
     "programs": "Programs",
-    "statementsManage": "Statements"
+    "statementsManage": "Statements",
+    "programsManage": "Programs"
   },
   "userMenu": {
     "profile": "Profile",
@@ -251,7 +252,9 @@
       "invalidUrl": "Invalid URL",
       "startDateRequired": "Please choose a start date",
       "albumLabel": "Campaign photo album",
-      "albumHint": "Shown on the campaign detail page, with captions in the full-screen viewer."
+      "albumHint": "Shown on the campaign detail page, with captions in the full-screen viewer.",
+      "programLabel": "Program",
+      "programNone": "No program"
     },
     "donations": {
       "title": "Manage donations",
@@ -1159,6 +1162,100 @@
       "add": "Add PDF file",
       "remove": "Remove this file",
       "partialFailure": "The post was saved but {{count}} statement file(s) failed to upload. Add them again under Statements."
+    }
+  },
+  "programsManage": {
+    "title": "Manage programs",
+    "description": "Create and edit programs and their support recipients.",
+    "total": "{{count}} programs",
+    "add": "Add program",
+    "edit": "Edit program",
+    "recipients": "Support recipients",
+    "delete": "Delete program",
+    "empty": "No programs yet.",
+    "table": {
+      "name": "Program",
+      "group": "Group",
+      "raised": "Raised",
+      "campaigns": "Campaigns",
+      "recipients": "Recipients",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Visible",
+      "hidden": "Hidden"
+    },
+    "toast": {
+      "created": "Program created",
+      "updated": "Program updated",
+      "deleted": "Program deleted"
+    },
+    "deleteDialog": {
+      "title": "Delete this program?",
+      "description": "Its support recipients are deleted too. A program that still has campaigns cannot be deleted."
+    },
+    "icons": {
+      "graduation-cap": "Scholarship",
+      "hand-heart": "Care",
+      "soup": "Meals",
+      "sparkles": "New Year",
+      "party-popper": "Children",
+      "moon": "Mid-Autumn",
+      "snowflake": "Winter",
+      "house": "Housing",
+      "zap": "Electricity",
+      "droplets": "Clean water",
+      "sprout": "Livelihood",
+      "flower-2": "Lotus",
+      "sun": "Summer",
+      "gift": "Gift"
+    },
+    "form": {
+      "createDescription": "Enter the program details. English may be left blank.",
+      "editDescription": "Update the program details.",
+      "editTitle": "Edit program",
+      "name": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "group": "Group",
+      "order": "Display order",
+      "icon": "Icon",
+      "thumbnail": "Thumbnail",
+      "scheduleNote": "Schedule note (Vietnamese)",
+      "scheduleNoteEn": "Schedule note (English)",
+      "summary": "Summary (Vietnamese)",
+      "summaryEn": "Summary (English)",
+      "description": "Description (Vietnamese)",
+      "descriptionEn": "Description (English)",
+      "active": "Show publicly",
+      "activeHint": "Turn off to hide the program from the home and programs pages.",
+      "save": "Save changes",
+      "nameRequired": "Please enter the program name",
+      "maxLength": "Text is too long",
+      "orderInvalid": "Order must be a number from 0 to 10000"
+    },
+    "beneficiaries": {
+      "title": "Support recipients: {{name}}",
+      "description": "The public page shows abbreviated names only, e.g. Nguyen V. A.",
+      "add": "Add recipient",
+      "edit": "Edit recipient",
+      "delete": "Delete recipient",
+      "fullName": "Full name",
+      "area": "Area",
+      "support": "Support",
+      "amount": "Amount",
+      "date": "Date",
+      "note": "Internal note",
+      "maskHint": "Only admins see the full name.",
+      "noteHint": "Never shown publicly.",
+      "save": "Save",
+      "empty": "No recipients yet.",
+      "nameRequired": "Please enter the full name",
+      "descriptionRequired": "Please enter what was provided",
+      "toast": {
+        "created": "Recipient added",
+        "updated": "Recipient updated",
+        "deleted": "Recipient deleted"
+      }
     }
   }
 }

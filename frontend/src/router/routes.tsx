@@ -17,6 +17,7 @@ const Settings = lazy(() => import("@/app/dashboard/settings/page"))
 const Monitoring = lazy(() => import("@/features/monitoring/pages/monitoring-page"))
 const StatementsManage = lazy(() => import("@/features/statement/pages/statements-manage-page"))
 const PublicStatements = lazy(() => import("@/features/statement/pages/statements-page"))
+const ProgramsManage = lazy(() => import("@/features/program/pages/programs-manage-page"))
 const PublicPrograms = lazy(() => import("@/features/program/pages/programs-page"))
 const PublicProgramDetail = lazy(() => import("@/features/program/pages/program-detail-page"))
 
@@ -166,6 +167,11 @@ export const routes: RouteConfig[] = [
     path: "/dashboard/statements",
     element: <StatementsManage />,
     requiredRoles: ["ADMIN", "CONTRIBUTOR"],
+  },
+  {
+    path: "/dashboard/programs",
+    element: <ProgramsManage />,
+    requiredRole: "ADMIN",
   },
   {
     path: "/dashboard/settings",

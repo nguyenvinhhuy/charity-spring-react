@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 import { toast } from "sonner"
 import { createCampaign, getCampaign, updateCampaign } from "@/api/campaigns"
+import { listPrograms } from "@/features/program/api"
 import { getBankSettings } from "@/api/settings"
 import { getErrorMessage } from "@/api/axios"
 import { useAuthStore } from "@/store/authStore"
@@ -32,7 +33,7 @@ import { ImageUploadField, type ImageUploadHandle } from "@/components/image-upl
 import { GalleryUploadField, type GalleryUploadHandle } from "@/features/media/components/gallery-upload-field"
 import type { ImageInput } from "@/features/media/types"
 import { Label } from "@/components/ui/label"
-import { CATEGORY_OPTIONS, categoryLabel } from "./campaign-constants"
+import { CATEGORY_OPTIONS, categoryLabel, localized } from "./campaign-constants"
 
 /**
  * Builds the campaign form's zod schema with localized validation messages.
@@ -54,6 +55,8 @@ function buildCampaignSchema(t: TFunction) {
       summaryEn: z.string().max(500, t("campaigns.form.maxLength500")).optional(),
       descriptionEn: z.string().max(50000, t("campaigns.form.maxLength50000")).optional(),
       category: z.enum(["CHILDREN", "EDUCATION", "HEALTHCARE", "DISASTER_RELIEF", "ELDERLY", "ENVIRONMENT", "OTHER"]),
+      // The chosen program's id as text, or NO_PROGRAM when the campaign belongs to none.
+      programId: z.string(),
       targetAmount: z
         .string()
         .min(1, t("campaigns.form.amountRequired"))
@@ -98,6 +101,9 @@ function buildCampaignSchema(t: TFunction) {
     })
 }
 
+// Select value meaning "no program", since a Select item cannot have an empty value.
+const NO_PROGRAM = "none"
+
 type CampaignFormValues = z.infer<ReturnType<typeof buildCampaignSchema>>
 
 const EMPTY_VALUES: CampaignFormValues = {
@@ -108,6 +114,7 @@ const EMPTY_VALUES: CampaignFormValues = {
   summaryEn: "",
   descriptionEn: "",
   category: "OTHER",
+  programId: NO_PROGRAM,
   targetAmount: "",
   bankAccountNo: "",
   bankAccountName: "",
@@ -135,6 +142,7 @@ function detailToValues(detail: CampaignDetail): CampaignFormValues {
     summaryEn: detail.summaryEn ?? "",
     descriptionEn: detail.descriptionEn ?? "",
     category: detail.category,
+    programId: detail.programId === null ? NO_PROGRAM : String(detail.programId),
     targetAmount: String(detail.targetAmount),
     bankAccountNo: detail.bankAccountNo,
     bankAccountName: detail.bankAccountName,
@@ -176,7 +184,7 @@ interface CampaignFormDialogProps {
  * @param onSaved invoked after a successful create or update
  */
 export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: CampaignFormDialogProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const campaignSchema = useMemo(() => buildCampaignSchema(t), [t])
   const isEdit = Boolean(campaign)
   const isAdmin = useAuthStore((s) => s.member?.role) === "ADMIN"
@@ -195,16 +203,26 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
     enabled: open && !campaign,
   })
 
+  const programsQuery = useQuery({
+    queryKey: ["programs", "public"],
+    queryFn: () => listPrograms(),
+    enabled: open,
+  })
+
   const detailQuery = useQuery({
     queryKey: ["campaigns", "detail", campaign?.slug],
     queryFn: () => getCampaign(campaign!.slug),
     enabled: open && !!campaign,
   })
+  // A campaign may point at a program that is now hidden, so keep its current program selectable.
+  const currentProgram = detailQuery.data?.program ?? null
+  const programOptions = [
+    ...(programsQuery.data ?? []),
+    ...(currentProgram && !programsQuery.data?.some((p) => p.id === currentProgram.id) ? [currentProgram] : []),
+  ]
   const loadingDetail = detailQuery.isLoading && isEdit
   // Keep the existing statementUrl on edit so an update does not wipe it (the form does not expose it).
   const statementUrl = detailQuery.data?.statementUrl ?? null
-  // Likewise keep the program link until the form gets its own program picker.
-  const programId = detailQuery.data?.programId ?? null
 
   // form.reset() is react-hook-form's own store rather than a React state setter, so this effect is allowed.
   useEffect(() => {
@@ -264,7 +282,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
       qrDescription: orNull(values.qrDescription),
       thienNguyenUrl: orNull(values.thienNguyenUrl),
       statementUrl: isEdit ? statementUrl : null,
-      programId: isEdit ? programId : null,
+      programId: values.programId === NO_PROGRAM ? null : Number(values.programId),
       startDate: values.startDate,
       endDate: orNull(values.endDate),
       eventStartDate: orNull(values.eventStartDate),
@@ -407,6 +425,32 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                   />
                 </TabsContent>
               </Tabs>
+
+              <FormField
+                control={form.control}
+                name="programId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("campaigns.form.programLabel")}</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value={NO_PROGRAM}>{t("campaigns.form.programNone")}</SelectItem>
+                        {programOptions.map((program) => (
+                          <SelectItem key={program.id} value={String(program.id)}>
+                            {localized(i18n.language, program.name, program.nameEn)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField

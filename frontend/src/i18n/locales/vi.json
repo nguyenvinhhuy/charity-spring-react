@@ -28,7 +28,8 @@
     "adminDashboard": "Trang quản trị",
     "statements": "Sao kê",
     "programs": "Chương trình",
-    "statementsManage": "Sao kê"
+    "statementsManage": "Sao kê",
+    "programsManage": "Chương trình"
   },
   "userMenu": {
     "profile": "Hồ sơ",
@@ -251,7 +252,9 @@
       "invalidUrl": "Đường dẫn không hợp lệ",
       "startDateRequired": "Vui lòng chọn ngày bắt đầu",
       "albumLabel": "Album ảnh chiến dịch",
-      "albumHint": "Hiển thị trên trang chi tiết chiến dịch, kèm chú thích khi xem phóng to."
+      "albumHint": "Hiển thị trên trang chi tiết chiến dịch, kèm chú thích khi xem phóng to.",
+      "programLabel": "Chương trình",
+      "programNone": "Không thuộc chương trình"
     },
     "donations": {
       "title": "Quản lý quyên góp",
@@ -1157,6 +1160,100 @@
       "add": "Thêm file PDF",
       "remove": "Bỏ file này",
       "partialFailure": "Bài đã lưu nhưng {{count}} file sao kê chưa tải lên được. Hãy thêm lại trong mục Sao kê."
+    }
+  },
+  "programsManage": {
+    "title": "Quản lý chương trình",
+    "description": "Tạo, sửa chương trình thiện nguyện và danh sách người nhận hỗ trợ.",
+    "total": "{{count}} chương trình",
+    "add": "Thêm chương trình",
+    "edit": "Sửa chương trình",
+    "recipients": "Danh sách hỗ trợ",
+    "delete": "Xóa chương trình",
+    "empty": "Chưa có chương trình nào.",
+    "table": {
+      "name": "Chương trình",
+      "group": "Nhóm",
+      "raised": "Đã nhận",
+      "campaigns": "Đợt",
+      "recipients": "Người nhận",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "active": "Hiển thị",
+      "hidden": "Đang ẩn"
+    },
+    "toast": {
+      "created": "Đã tạo chương trình",
+      "updated": "Đã cập nhật chương trình",
+      "deleted": "Đã xóa chương trình"
+    },
+    "deleteDialog": {
+      "title": "Xóa chương trình?",
+      "description": "Danh sách người nhận hỗ trợ của chương trình cũng bị xóa. Chương trình còn đợt quyên góp thì không xóa được."
+    },
+    "icons": {
+      "graduation-cap": "Học bổng",
+      "hand-heart": "Chăm sóc",
+      "soup": "Bữa ăn",
+      "sparkles": "Tết",
+      "party-popper": "Thiếu nhi",
+      "moon": "Trung thu",
+      "snowflake": "Mùa đông",
+      "house": "Nhà ở",
+      "zap": "Điện",
+      "droplets": "Nước sạch",
+      "sprout": "Sinh kế",
+      "flower-2": "Hoa sen",
+      "sun": "Mùa hè",
+      "gift": "Quà tặng"
+    },
+    "form": {
+      "createDescription": "Nhập thông tin chương trình. Tiếng Anh có thể để trống.",
+      "editDescription": "Cập nhật thông tin chương trình.",
+      "editTitle": "Sửa chương trình",
+      "name": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "group": "Nhóm",
+      "order": "Thứ tự hiển thị",
+      "icon": "Biểu tượng",
+      "thumbnail": "Ảnh đại diện",
+      "scheduleNote": "Tần suất (tiếng Việt)",
+      "scheduleNoteEn": "Tần suất (tiếng Anh)",
+      "summary": "Tóm tắt (tiếng Việt)",
+      "summaryEn": "Tóm tắt (tiếng Anh)",
+      "description": "Mô tả (tiếng Việt)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "active": "Hiển thị công khai",
+      "activeHint": "Tắt để ẩn chương trình khỏi trang chủ và trang chương trình.",
+      "save": "Lưu thay đổi",
+      "nameRequired": "Vui lòng nhập tên chương trình",
+      "maxLength": "Nội dung quá dài",
+      "orderInvalid": "Thứ tự phải là số từ 0 đến 10000"
+    },
+    "beneficiaries": {
+      "title": "Danh sách hỗ trợ: {{name}}",
+      "description": "Trang công khai chỉ hiện tên viết tắt, ví dụ Nguyễn V. A.",
+      "add": "Thêm người nhận",
+      "edit": "Sửa người nhận",
+      "delete": "Xóa người nhận",
+      "fullName": "Họ và tên",
+      "area": "Khu vực",
+      "support": "Nội dung hỗ trợ",
+      "amount": "Mức hỗ trợ",
+      "date": "Ngày hỗ trợ",
+      "note": "Ghi chú nội bộ",
+      "maskHint": "Chỉ admin thấy họ tên đầy đủ.",
+      "noteHint": "Không hiển thị công khai.",
+      "save": "Lưu",
+      "empty": "Chưa có người nhận hỗ trợ.",
+      "nameRequired": "Vui lòng nhập họ tên",
+      "descriptionRequired": "Vui lòng nhập nội dung hỗ trợ",
+      "toast": {
+        "created": "Đã thêm người nhận",
+        "updated": "Đã cập nhật người nhận",
+        "deleted": "Đã xóa người nhận"
+      }
     }
   }
 }

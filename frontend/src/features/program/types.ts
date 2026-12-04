@@ -70,3 +70,46 @@ export interface ListProgramPageParams {
   page?: number
   size?: number
 }
+
+// Inbound payload for creating or replacing a program.
+export interface ProgramRequest {
+  name: string
+  nameEn: string | null
+  programGroup: ProgramGroup
+  icon: string
+  summary: string | null
+  summaryEn: string | null
+  description: string | null
+  descriptionEn: string | null
+  scheduleNote: string | null
+  scheduleNoteEn: string | null
+  thumbnailUrl: string | null
+  displayOrder: number
+  active: boolean
+}
+
+// A support recipient as seen by staff, with the full name.
+export interface Beneficiary {
+  id: number
+  programId: number
+  campaignId: number | null
+  fullName: string
+  area: string | null
+  supportDescription: string
+  amount: number | null
+  supportedOn: string | null
+  note: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+// Inbound payload for creating or replacing a support recipient.
+export interface BeneficiaryRequest {
+  fullName: string
+  area: string | null
+  supportDescription: string
+  amount: number | null
+  supportedOn: string | null
+  note: string | null
+  campaignId: number | null
+}
