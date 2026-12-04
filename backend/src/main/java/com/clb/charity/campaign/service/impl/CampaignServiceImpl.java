@@ -5,6 +5,7 @@ import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignImage;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.domain.Donation;
+import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CampaignImageRequest;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
@@ -14,6 +15,8 @@ import com.clb.charity.campaign.dto.response.CampaignRegistrationContext;
 import com.clb.charity.campaign.dto.response.CampaignStatsResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.dto.response.DonationResponse;
+import com.clb.charity.campaign.dto.response.DonorSummaryResponse;
+import com.clb.charity.campaign.dto.response.ProgramCampaignStats;
 import com.clb.charity.campaign.dto.response.PublicCampaignStatsResponse;
 import com.clb.charity.campaign.mapper.CampaignMapper;
 import com.clb.charity.campaign.mapper.DonationMapper;
@@ -30,11 +33,14 @@ import com.clb.charity.common.model.CommentTargetType;
 import com.clb.charity.common.model.Granularity;
 import com.clb.charity.common.model.NotificationReferenceType;
 import com.clb.charity.common.model.NotificationType;
+import com.clb.charity.common.model.ProgramGroup;
 import com.clb.charity.common.model.ReactionTargetType;
 import com.clb.charity.common.util.SlugUtil;
 import com.clb.charity.comment.service.CommentService;
 import com.clb.charity.member.domain.Role;
 import com.clb.charity.notification.service.NotificationService;
+import com.clb.charity.program.dto.response.ProgramRefResponse;
+import com.clb.charity.program.service.ProgramService;
 import com.clb.charity.reaction.service.ReactionService;
 import com.clb.charity.registration.service.RegistrationService;
 import com.clb.charity.settings.dto.response.ClubSettingsResponse;
@@ -43,6 +49,7 @@ import com.clb.charity.storage.service.StorageService;
 import com.clb.charity.vietqr.service.VietQrService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -55,8 +62,11 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -64,6 +74,8 @@ import java.util.Set;
 public class CampaignServiceImpl implements CampaignService {
 
     private static final int RECENT_LIMIT = 8;
+    // Placeholder id for the unused program-ids query parameter when no group filter is requested.
+    private static final long NO_PROGRAM_ID = -1L;
 
     private final CampaignRepository campaignRepository;
     private final DonationRepository donationRepository;
@@ -76,21 +88,31 @@ public class CampaignServiceImpl implements CampaignService {
     private final ClubSettingsService clubSettingsService;
     private final NotificationService notificationService;
     private final StorageService storageService;
+    private final ProgramService programService;
 
     @Override
-    public Page<CampaignSummaryResponse> list(@Nullable CampaignStatus status, @Nullable CampaignCategory category,
-                                              @Nullable String search, Pageable pageable) {
-        return campaignRepository.search(status, category, search, pageable).map(campaignMapper::toSummary);
+    public Page<CampaignSummaryResponse> list(CampaignFilter filter, Pageable pageable) {
+        ProgramGroup group = filter.group();
+        List<Long> groupProgramIds = group == null ? List.of(NO_PROGRAM_ID) : programService.activeIdsByGroup(group);
+        if (groupProgramIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        Page<Campaign> page = campaignRepository.search(filter.status(), filter.category(), filter.search(),
+                filter.programId(), group != null, groupProgramIds, filter.includeDraft(), pageable);
+        Set<Long> programIds = page.stream().map(Campaign::getProgramId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, ProgramRefResponse> refs = programService.findRefs(programIds);
+        return page.map(c -> campaignMapper.toSummary(c, c.getProgramId() == null ? null : refs.get(c.getProgramId())));
     }
 
     @Override
     public CampaignDetailResponse getBySlug(String slug) {
-        return campaignMapper.toDetail(loadBySlug(slug));
+        return toDetail(loadBySlug(slug));
     }
 
     @Override
     public CampaignDetailResponse getById(Long id) {
-        return campaignMapper.toDetail(loadById(id));
+        return toDetail(loadById(id));
     }
 
     @Override
@@ -103,6 +125,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Transactional
     public CampaignDetailResponse create(CreateCampaignRequest request, Long createdBy, Role requesterRole) {
         validateCapacityPairing(request.capacity(), request.eventStartDate());
+        validateProgramExists(request.programId());
         String slug = SlugUtil.slugify(request.title());
         if (campaignRepository.existsBySlug(slug)) {
             throw new DuplicateSlugException(slug);
@@ -117,7 +140,7 @@ public class CampaignServiceImpl implements CampaignService {
             campaign.setBankAccountNo(defaults.bankAccountNo());
             campaign.setBankAccountName(defaults.bankAccountName());
         }
-        return campaignMapper.toDetail(campaignRepository.save(campaign));
+        return toDetail(campaignRepository.save(campaign));
     }
 
     @Override
@@ -125,6 +148,9 @@ public class CampaignServiceImpl implements CampaignService {
     public CampaignDetailResponse update(Long id, UpdateCampaignRequest request, Role requesterRole) {
         validateCapacityPairing(request.capacity(), request.eventStartDate());
         Campaign campaign = loadById(id);
+        if (!Objects.equals(campaign.getProgramId(), request.programId())) {
+            validateProgramExists(request.programId());
+        }
         String previousBankAccountNo = campaign.getBankAccountNo();
         String previousBankAccountName = campaign.getBankAccountName();
         Set<String> previousUrls = referencedUrls(campaign);
@@ -140,7 +166,7 @@ public class CampaignServiceImpl implements CampaignService {
         Set<String> removedUrls = new LinkedHashSet<>(previousUrls);
         removedUrls.removeAll(referencedUrls(saved));
         removedUrls.forEach(storageService::deleteByUrl);
-        return campaignMapper.toDetail(saved);
+        return toDetail(saved);
     }
 
     @Override
@@ -149,13 +175,13 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = loadById(id);
         CampaignStatus current = campaign.getStatus();
         if (current == target) {
-            return campaignMapper.toDetail(campaign);
+            return toDetail(campaign);
         }
         if (!current.canTransitionTo(target)) {
             throw new InvalidStatusTransitionException(current.name(), target.name());
         }
         campaign.setStatus(target);
-        CampaignDetailResponse response = campaignMapper.toDetail(campaignRepository.save(campaign));
+        CampaignDetailResponse response = toDetail(campaignRepository.save(campaign));
         if (campaign.getCreatedBy() != null) {
             notificationService.notify(campaign.getCreatedBy(), NotificationType.CAMPAIGN_STATUS_CHANGED, null,
                     NotificationReferenceType.CAMPAIGN, campaign.getId(), campaign.getTitle(), target.name());
@@ -169,7 +195,7 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = loadById(id);
         campaign.setCurrentAmount(currentAmount);
         campaign.setDonorCount(donorCount);
-        return campaignMapper.toDetail(campaignRepository.save(campaign));
+        return toDetail(campaignRepository.save(campaign));
     }
 
     @Override
@@ -186,10 +212,97 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
+    public List<ProgramCampaignStats> statsByProgram() {
+        return campaignRepository.totalsByProgram();
+    }
+
+    @Override
+    public boolean existsByProgramId(Long programId) {
+        return campaignRepository.existsByProgramId(programId);
+    }
+
+    @Override
+    public Page<DonorSummaryResponse> listDonorsByProgram(Long programId, Pageable pageable) {
+        List<Long> campaignIds = campaignRepository.findPublicIdsByProgramId(programId);
+        if (campaignIds.isEmpty()) {
+            return new PageImpl<>(List.of(), pageable, 0);
+        }
+        List<DonorSummaryResponse> donors = mergeDonors(donationRepository.findByCampaignIdIn(campaignIds));
+        int from = (int) Math.min(pageable.getOffset(), donors.size());
+        int to = Math.min(from + pageable.getPageSize(), donors.size());
+        return new PageImpl<>(donors.subList(from, to), pageable, donors.size());
+    }
+
+    @Override
     public CampaignRegistrationContext getRegistrationContext(Long id) {
         Campaign campaign = loadById(id);
         return new CampaignRegistrationContext(
                 campaign.getCapacity(), campaign.getEventStartDate(), campaign.getCreatedBy(), campaign.getTitle());
+    }
+
+    /**
+     * Merges donations into one row per donor name, with every unnamed donation grouped into a single anonymous row.
+     *
+     * @param donations the donations to merge
+     * @return the donor rows, largest total first
+     */
+    public static List<DonorSummaryResponse> mergeDonors(List<Donation> donations) {
+        Map<String, List<Donation>> byDonor = donations.stream()
+                .collect(Collectors.groupingBy(d -> donorKey(d.getDonorName())));
+        return byDonor.entrySet().stream()
+                .map(entry -> toDonorSummary(entry.getKey().isEmpty(), entry.getValue()))
+                .sorted(Comparator.comparingLong(DonorSummaryResponse::totalAmount).reversed()
+                        .thenComparing(DonorSummaryResponse::lastDonatedAt, Comparator.reverseOrder()))
+                .toList();
+    }
+
+    /**
+     * Normalizes a donor name into a grouping key, where the empty string stands for anonymous.
+     *
+     * @param donorName the recorded donor name, possibly null or blank
+     * @return the lower-cased trimmed name, or an empty string for anonymous
+     */
+    private static String donorKey(@Nullable String donorName) {
+        return donorName == null || donorName.isBlank() ? "" : donorName.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Builds one donor row from all the donations sharing a donor key.
+     *
+     * @param anonymous whether these donations carry no donor name
+     * @param group the donations of one donor, non-empty
+     * @return the donor row
+     */
+    private static DonorSummaryResponse toDonorSummary(boolean anonymous, List<Donation> group) {
+        long total = group.stream().mapToLong(Donation::getAmount).sum();
+        LocalDate last = group.stream().map(Donation::getDonatedAt).max(Comparator.naturalOrder()).orElseThrow();
+        String name = anonymous ? null : Objects.requireNonNull(group.getFirst().getDonorName()).strip();
+        return new DonorSummaryResponse(name, anonymous, total, group.size(), last);
+    }
+
+    /**
+     * Maps a campaign to its detail response, resolving its program reference.
+     *
+     * @param campaign the campaign entity
+     * @return the detail DTO
+     */
+    private CampaignDetailResponse toDetail(Campaign campaign) {
+        Long programId = campaign.getProgramId();
+        if (programId == null) {
+            return campaignMapper.toDetail(campaign, null);
+        }
+        return campaignMapper.toDetail(campaign, programService.findRefs(Set.of(programId)).get(programId));
+    }
+
+    /**
+     * Ensures the referenced program exists, throwing the program-not-found error otherwise.
+     *
+     * @param programId the program id, or null when the campaign has no program
+     */
+    private void validateProgramExists(@Nullable Long programId) {
+        if (programId != null) {
+            programService.getRef(programId);
+        }
     }
 
     /**

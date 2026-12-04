@@ -1,5 +1,6 @@
 package com.clb.charity.report.service.impl;
 
+import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.service.CampaignService;
@@ -74,7 +75,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public byte[] exportCampaignsCsv() {
         List<CampaignSummaryResponse> campaigns =
-                campaignService.list(null, null, null, Pageable.unpaged()).getContent();
+                campaignService.list(CampaignFilter.all(), Pageable.unpaged()).getContent();
         StringBuilder sb = new StringBuilder();
         sb.append(UTF8_BOM); // so Excel renders Vietnamese correctly
         sb.append(CSV_HEADER).append("\r\n");

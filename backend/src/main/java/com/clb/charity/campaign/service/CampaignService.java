@@ -1,7 +1,7 @@
 package com.clb.charity.campaign.service;
 
-import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
+import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
@@ -10,6 +10,8 @@ import com.clb.charity.campaign.dto.response.CampaignRegistrationContext;
 import com.clb.charity.campaign.dto.response.CampaignStatsResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.dto.response.DonationResponse;
+import com.clb.charity.campaign.dto.response.DonorSummaryResponse;
+import com.clb.charity.campaign.dto.response.ProgramCampaignStats;
 import com.clb.charity.campaign.dto.response.PublicCampaignStatsResponse;
 import com.clb.charity.common.model.Granularity;
 import com.clb.charity.member.domain.Role;
@@ -17,22 +19,45 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * Campaign lifecycle and query operations.
  */
 public interface CampaignService {
 
     /**
-     * Lists campaigns filtered by optional status, category, and title search text.
+     * Lists campaigns matching the optional status, category, text, program and program-group criteria.
      *
-     * @param status optional status filter, or null for any
-     * @param category optional category filter, or null for any
-     * @param search optional case-insensitive text matched against title/titleEn, or null for any
+     * @param filter the criteria, where a null field means any
      * @param pageable the page request
      * @return a page of campaign summaries
      */
-    Page<CampaignSummaryResponse> list(@Nullable CampaignStatus status, @Nullable CampaignCategory category,
-                                       @Nullable String search, Pageable pageable);
+    Page<CampaignSummaryResponse> list(CampaignFilter filter, Pageable pageable);
+
+    /**
+     * Totals the non-draft campaigns of every program that has at least one.
+     *
+     * @return one row per program
+     */
+    List<ProgramCampaignStats> statsByProgram();
+
+    /**
+     * Tells whether any campaign, drafts included, belongs to the program.
+     *
+     * @param programId the program id
+     * @return true when at least one campaign references the program
+     */
+    boolean existsByProgramId(Long programId);
+
+    /**
+     * Lists the donors of a program's non-draft campaigns, merged per name, largest total first.
+     *
+     * @param programId the program id
+     * @param pageable the page request
+     * @return a page of donor rows
+     */
+    Page<DonorSummaryResponse> listDonorsByProgram(Long programId, Pageable pageable);
 
     /**
      * Gets the detail of the campaign identified by its slug.

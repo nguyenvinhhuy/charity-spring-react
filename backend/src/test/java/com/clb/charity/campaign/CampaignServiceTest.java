@@ -1,9 +1,13 @@
 package com.clb.charity.campaign;
 
 import com.clb.charity.campaign.domain.Campaign;
+import com.clb.charity.campaign.domain.Donation;
 import com.clb.charity.campaign.domain.CampaignImage;
 import com.clb.charity.campaign.dto.request.CampaignImageRequest;
+import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.response.CampaignImageResponse;
+import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
+import com.clb.charity.campaign.dto.response.DonorSummaryResponse;
 import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
@@ -18,9 +22,12 @@ import com.clb.charity.common.exception.CampaignDeletionNotAllowedException;
 import com.clb.charity.common.exception.CampaignNotFoundException;
 import com.clb.charity.common.exception.DuplicateSlugException;
 import com.clb.charity.common.exception.InvalidStatusTransitionException;
+import com.clb.charity.common.exception.ProgramNotFoundException;
+import com.clb.charity.common.model.ProgramGroup;
 import com.clb.charity.comment.service.CommentService;
 import com.clb.charity.member.domain.Role;
 import com.clb.charity.notification.service.NotificationService;
+import com.clb.charity.program.service.ProgramService;
 import com.clb.charity.reaction.service.ReactionService;
 import com.clb.charity.registration.service.RegistrationService;
 import com.clb.charity.settings.dto.response.ClubSettingsResponse;
@@ -33,14 +40,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -75,6 +87,9 @@ class CampaignServiceTest {
     @Mock
     private StorageService storageService;
 
+    @Mock
+    private ProgramService programService;
+
     // Use the real generated MapStruct mappers so slug/status mapping is exercised.
     private final CampaignMapper campaignMapper = Mappers.getMapper(CampaignMapper.class);
     private final DonationMapper donationMapper = Mappers.getMapper(DonationMapper.class);
@@ -86,7 +101,7 @@ class CampaignServiceTest {
         campaignService = new CampaignServiceImpl(
                 campaignRepository, donationRepository, campaignMapper, donationMapper, vietQrService,
                 reactionService, commentService, registrationService, clubSettingsService, notificationService,
-                storageService);
+                storageService, programService);
     }
 
     private CreateCampaignRequest sampleRequest() {
@@ -95,7 +110,7 @@ class CampaignServiceTest {
                 null, null, null,
                 null, null,
                 50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho",
-                null, CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+                null, CampaignCategory.CHILDREN, null, LocalDate.of(2026, 1, 1), null, null, null, null);
     }
 
     private Campaign draftCampaign() {
@@ -149,7 +164,7 @@ class CampaignServiceTest {
                 null, null, null,
                 null, null,
                 50_000_000L, "0000000000", "Hacker Account", "ung ho", null, null,
-                CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+                CampaignCategory.CHILDREN, null, LocalDate.of(2026, 1, 1), null, null, null, null);
 
         CampaignDetailResponse result = campaignService.update(1L, request, Role.CONTRIBUTOR);
 
@@ -164,7 +179,7 @@ class CampaignServiceTest {
                 null, null, null,
                 thumbnailUrl, images,
                 50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho", null, null,
-                CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+                CampaignCategory.CHILDREN, null, LocalDate.of(2026, 1, 1), null, null, null, null);
     }
 
     private static CampaignImage image(Campaign campaign, String url, int sortOrder) {
@@ -185,7 +200,7 @@ class CampaignServiceTest {
                 null, List.of(new CampaignImageRequest("https://x/a.jpg", "Cap A", "Cap A en", "alt A"),
                         new CampaignImageRequest("https://x/b.jpg", null, null, null)),
                 50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho",
-                null, CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+                null, CampaignCategory.CHILDREN, null, LocalDate.of(2026, 1, 1), null, null, null, null);
 
         CampaignDetailResponse result = campaignService.create(request, 1L, Role.ADMIN);
 
@@ -295,5 +310,62 @@ class CampaignServiceTest {
 
         assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
         verify(campaignRepository, never()).delete(any());
+    }
+
+    @Test
+    void mergeDonors_groupsByNameAndFoldsUnnamedGiftsIntoOneAnonymousRow() {
+        List<Donation> donations = List.of(
+                donation("Lan", 100L, LocalDate.of(2026, 1, 1)),
+                donation(" lan ", 200L, LocalDate.of(2026, 2, 1)),
+                donation(null, 50L, LocalDate.of(2026, 3, 1)),
+                donation("   ", 70L, LocalDate.of(2026, 4, 1)),
+                donation("Minh", 500L, LocalDate.of(2026, 1, 15)));
+
+        List<DonorSummaryResponse> rows = CampaignServiceImpl.mergeDonors(donations);
+
+        assertEquals(3, rows.size());
+        assertEquals("Minh", rows.get(0).donorName());
+        assertEquals(500L, rows.get(0).totalAmount());
+        assertEquals("Lan", rows.get(1).donorName());
+        assertEquals(300L, rows.get(1).totalAmount());
+        assertEquals(2, rows.get(1).donationCount());
+        assertEquals(LocalDate.of(2026, 2, 1), rows.get(1).lastDonatedAt());
+        assertTrue(rows.get(2).anonymous());
+        assertNull(rows.get(2).donorName());
+        assertEquals(120L, rows.get(2).totalAmount());
+    }
+
+    @Test
+    void list_withAGroupThatHasNoActiveProgramsReturnsAnEmptyPageWithoutQuerying() {
+        when(programService.activeIdsByGroup(ProgramGroup.BUDDHIST)).thenReturn(List.of());
+        CampaignFilter filter = new CampaignFilter(null, null, null, null, ProgramGroup.BUDDHIST, false);
+
+        Page<CampaignSummaryResponse> page = campaignService.list(filter, PageRequest.of(0, 10));
+
+        assertTrue(page.isEmpty());
+        verify(campaignRepository, never())
+                .search(any(), any(), any(), any(), anyBoolean(), any(), anyBoolean(), any());
+    }
+
+    @Test
+    void create_rejectsAProgramThatDoesNotExist() {
+        when(programService.getRef(3L)).thenThrow(new ProgramNotFoundException("3"));
+        CreateCampaignRequest withProgram = new CreateCampaignRequest(
+                "Áo ấm vùng cao", "summary", "<p>desc</p>",
+                null, null, null,
+                null, null,
+                50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho",
+                null, CampaignCategory.CHILDREN, 3L, LocalDate.of(2026, 1, 1), null, null, null, null);
+
+        assertThrows(ProgramNotFoundException.class, () -> campaignService.create(withProgram, 1L, Role.ADMIN));
+        verify(campaignRepository, never()).save(any());
+    }
+
+    private static Donation donation(String donorName, long amount, LocalDate donatedAt) {
+        Donation donation = new Donation();
+        donation.setDonorName(donorName);
+        donation.setAmount(amount);
+        donation.setDonatedAt(donatedAt);
+        return donation;
     }
 }

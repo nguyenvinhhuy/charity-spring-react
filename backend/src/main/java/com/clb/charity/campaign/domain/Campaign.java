@@ -114,6 +114,10 @@ public class Campaign {
     @Column
     private @Nullable Integer capacity;
 
+    // Owning program id — referenced by id only, no JPA relation (module boundary).
+    @Column(name = "program_id")
+    private @Nullable Long programId;
+
     /** Author's member id — referenced by id only, no JPA relation (module boundary). */
     @Column(name = "created_by")
     private @Nullable Long createdBy;

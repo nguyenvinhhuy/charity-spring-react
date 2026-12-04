@@ -27,6 +27,7 @@ public record CreateCampaignRequest(
         @Size(max = 100) @Nullable String qrDescription,
         @Size(max = 500) @Nullable String thienNguyenUrl,
         @NotNull CampaignCategory category,
+        @Nullable Long programId,
         @NotNull LocalDate startDate,
         @Nullable LocalDate endDate,
         @Nullable LocalDate eventStartDate,

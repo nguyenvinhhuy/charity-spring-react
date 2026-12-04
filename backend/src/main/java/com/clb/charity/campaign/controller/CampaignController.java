@@ -2,6 +2,7 @@ package com.clb.charity.campaign.controller;
 
 import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
+import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
@@ -21,6 +22,7 @@ import com.clb.charity.common.exception.RegistrationRequestException;
 import com.clb.charity.common.model.CommentTargetType;
 import com.clb.charity.common.model.NotificationReferenceType;
 import com.clb.charity.common.model.NotificationType;
+import com.clb.charity.common.model.ProgramGroup;
 import com.clb.charity.common.model.ReactionTargetType;
 import com.clb.charity.common.ratelimit.SlidingWindowRateLimiter;
 import com.clb.charity.common.security.AuthPrincipal;
@@ -81,17 +83,22 @@ public class CampaignController {
      * @param status optional status filter
      * @param category optional category filter
      * @param search optional case-insensitive text matched against the campaign title
+     * @param programId optional owning program filter
+     * @param group optional program group filter
      * @param pageable the page request
      * @return a page of campaign summaries
      */
-    @Operation(summary = "List campaigns (paginated, optional status/category/search filters)")
+    @Operation(summary = "List campaigns (paginated, optional status/category/search/program/group filters)")
     @GetMapping
     public PagedModel<CampaignSummaryResponse> list(
             @RequestParam(required = false) CampaignStatus status,
             @RequestParam(required = false) CampaignCategory category,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long programId,
+            @RequestParam(required = false) ProgramGroup group,
             Pageable pageable) {
-        return new PagedModel<>(campaignService.list(status, category, search, pageable));
+        CampaignFilter filter = new CampaignFilter(status, category, search, programId, group, true);
+        return new PagedModel<>(campaignService.list(filter, pageable));
     }
 
     /**

@@ -8,6 +8,8 @@ import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
 import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
 import com.clb.charity.campaign.dto.response.CampaignImageResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
+import com.clb.charity.program.dto.response.ProgramRefResponse;
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -21,17 +23,25 @@ public interface CampaignMapper {
      * Maps a campaign to its list-summary representation.
      *
      * @param campaign the source entity
+     * @param program the campaign's program reference, or null when it has none
      * @return the summary DTO
      */
-    CampaignSummaryResponse toSummary(Campaign campaign);
+    @Mapping(target = "id", source = "campaign.id")
+    @Mapping(target = "slug", source = "campaign.slug")
+    @Mapping(target = "program", source = "program")
+    CampaignSummaryResponse toSummary(Campaign campaign, @Nullable ProgramRefResponse program);
 
     /**
      * Maps a campaign to its full detail representation.
      *
      * @param campaign the source entity
+     * @param program the campaign's program reference, or null when it has none
      * @return the detail DTO
      */
-    CampaignDetailResponse toDetail(Campaign campaign);
+    @Mapping(target = "id", source = "campaign.id")
+    @Mapping(target = "slug", source = "campaign.slug")
+    @Mapping(target = "program", source = "program")
+    CampaignDetailResponse toDetail(Campaign campaign, @Nullable ProgramRefResponse program);
 
     /**
      * Maps an album photo to its response representation.

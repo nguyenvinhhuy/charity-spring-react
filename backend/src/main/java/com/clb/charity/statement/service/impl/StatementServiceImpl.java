@@ -4,6 +4,7 @@ import com.clb.charity.campaign.service.CampaignService;
 import com.clb.charity.common.config.AppProperties;
 import com.clb.charity.common.exception.InvalidFileException;
 import com.clb.charity.common.exception.StatementNotFoundException;
+import com.clb.charity.program.service.ProgramService;
 import com.clb.charity.statement.domain.Statement;
 import com.clb.charity.statement.dto.request.StatementRequest;
 import com.clb.charity.statement.dto.response.StatementResponse;
@@ -37,6 +38,7 @@ public class StatementServiceImpl implements StatementService {
     private final StatementMapper statementMapper;
     private final StorageService storageService;
     private final CampaignService campaignService;
+    private final ProgramService programService;
     private final AppProperties appProperties;
 
     @Override
@@ -71,6 +73,7 @@ public class StatementServiceImpl implements StatementService {
     public StatementResponse create(StatementRequest request, Long createdBy) {
         validateFileUrl(request.fileUrl());
         validateCampaignExists(request.campaignId());
+        validateProgramExists(request.programId());
         Statement statement = statementMapper.toEntity(request);
         statement.setCreatedBy(createdBy);
         return statementMapper.toResponse(statementRepository.save(statement));
@@ -87,6 +90,9 @@ public class StatementServiceImpl implements StatementService {
         }
         if (!Objects.equals(statement.getCampaignId(), request.campaignId())) {
             validateCampaignExists(request.campaignId());
+        }
+        if (!Objects.equals(statement.getProgramId(), request.programId())) {
+            validateProgramExists(request.programId());
         }
         statementMapper.updateEntity(request, statement);
         Statement saved = statementRepository.save(statement);
@@ -137,6 +143,17 @@ public class StatementServiceImpl implements StatementService {
     private void validateCampaignExists(@Nullable Long campaignId) {
         if (campaignId != null) {
             campaignService.getById(campaignId);
+        }
+    }
+
+    /**
+     * Ensures the referenced program exists, throwing the program-not-found error otherwise.
+     *
+     * @param programId the program id, or null when the statement is not tied to a program
+     */
+    private void validateProgramExists(@Nullable Long programId) {
+        if (programId != null) {
+            programService.getRef(programId);
         }
     }
 }

@@ -40,6 +40,7 @@ public class MediaCleanupJob {
             new ReferenceSource("post_images", "url"),
             new ReferenceSource("post_inline_images", "url"),
             new ReferenceSource("partners", "logo_url"),
+            new ReferenceSource("programs", "thumbnail_url"),
             new ReferenceSource("statements", "file_url"));
 
     private static final List<String> RESOURCE_TYPES = List.of(

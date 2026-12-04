@@ -13,6 +13,7 @@ import com.clb.charity.statement.dto.response.StatementSummaryResponse;
 import com.clb.charity.statement.mapper.StatementMapper;
 import com.clb.charity.statement.repository.StatementRepository;
 import com.clb.charity.statement.service.impl.StatementServiceImpl;
+import com.clb.charity.program.service.ProgramService;
 import com.clb.charity.storage.service.StorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,9 @@ class StatementServiceImplTest {
     @Mock
     private CampaignService campaignService;
 
+    @Mock
+    private ProgramService programService;
+
     private final StatementMapper statementMapper = Mappers.getMapper(StatementMapper.class);
 
     private StatementServiceImpl service;
@@ -71,7 +75,7 @@ class StatementServiceImplTest {
     private StatementServiceImpl newService(String cloudName) {
         AppProperties props = new AppProperties(null,
                 new AppProperties.Cloudinary(cloudName, "key", "secret", "clb-media"), null, null, null, null);
-        return new StatementServiceImpl(statementRepository, statementMapper, storageService, campaignService, props);
+        return new StatementServiceImpl(statementRepository, statementMapper, storageService, campaignService, programService, props);
     }
 
     private static StatementRequest request(String fileUrl, Long campaignId) {

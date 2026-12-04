@@ -196,6 +196,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, API + "/statements/*").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         .requestMatchers(HttpMethod.GET, API + "/statements/**").permitAll()
 
+                        // ── Programs (admin-managed; recipients' full names are staff-only) ─
+                        .requestMatchers(HttpMethod.GET, API + "/programs/manage").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, API + "/programs/*/beneficiaries/manage").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, API + "/programs", API + "/programs/*/beneficiaries")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, API + "/programs/*", API + "/programs/*/beneficiaries/*")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, API + "/programs/*", API + "/programs/*/beneficiaries/*")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, API + "/programs/**").permitAll()
+
                         // ── Settings ──────────────────────────────────────
                         // The public view (no staff-only data) backs the transparency page for anonymous visitors.
                         .requestMatchers(HttpMethod.GET, API + "/settings/bank/public").permitAll()

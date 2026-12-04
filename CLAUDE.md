@@ -460,6 +460,8 @@ Seeded admin: `admin@clb.vn` / `Admin@123`.
   `<span>` first, or its own `data-state` gets silently overwritten — see §5.3.
 - ✅ Every new clickable primitive gets `cursor-pointer` in its base
   className — check it against the known-missed list in §5.3.
+- ❌ Never add `Co-Authored-By` (or any attribution/"Generated with" line) to commit
+  messages or PR descriptions — the message is exactly what the user approved.
 - ❌ Never leave a stray `*;C` junk folder in the repo root after `docker build`
   — check and delete it every time, see §6.
 - ✅ After any ad-hoc test-container run, remove one-off images (`alpine`,

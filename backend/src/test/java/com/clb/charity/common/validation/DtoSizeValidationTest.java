@@ -29,7 +29,7 @@ class DtoSizeValidationTest {
     void createCampaignRequest_rejectsTitleOver255Chars() {
         CreateCampaignRequest request = new CreateCampaignRequest(
                 "a".repeat(256), null, "desc", null, null, null, null, null,
-                1000, "123456", "Test", null, null, CampaignCategory.OTHER,
+                1000, "123456", "Test", null, null, CampaignCategory.OTHER, null,
                 LocalDate.now(), null, null, null, null);
 
         Set<ConstraintViolation<CreateCampaignRequest>> violations = validator.validate(request);
@@ -41,7 +41,7 @@ class DtoSizeValidationTest {
     void createCampaignRequest_acceptsTitleAt255Chars() {
         CreateCampaignRequest request = new CreateCampaignRequest(
                 "a".repeat(255), null, "desc", null, null, null, null, null,
-                1000, "123456", "Test", null, null, CampaignCategory.OTHER,
+                1000, "123456", "Test", null, null, CampaignCategory.OTHER, null,
                 LocalDate.now(), null, null, null, null);
 
         Set<ConstraintViolation<CreateCampaignRequest>> violations = validator.validate(request);

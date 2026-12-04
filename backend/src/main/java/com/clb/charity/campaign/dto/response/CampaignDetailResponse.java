@@ -2,6 +2,7 @@ package com.clb.charity.campaign.dto.response;
 
 import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
+import com.clb.charity.program.dto.response.ProgramRefResponse;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
@@ -30,6 +31,8 @@ public record CampaignDetailResponse(
         @Nullable String statementUrl,
         CampaignStatus status,
         CampaignCategory category,
+        @Nullable Long programId,
+        @Nullable ProgramRefResponse program,
         LocalDate startDate,
         @Nullable LocalDate endDate,
         @Nullable LocalDate eventStartDate,
