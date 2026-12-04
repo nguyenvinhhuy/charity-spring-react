@@ -155,7 +155,10 @@
         "digit": "Password must include at least 1 digit",
         "special": "Password must include at least 1 special character"
       }
-    }
+    },
+    "copyLabel": "Copy {{label}}",
+    "copied": "Copied",
+    "copyFailed": "Could not copy"
   },
   "campaigns": {
     "title": "Campaign management",
@@ -867,7 +870,21 @@
     "viewOnThienNguyen": "View on thiennguyen.app",
     "eventDates": "Program dates",
     "donationInfo": "Donation information",
-    "images": "Campaign photos ({{count}})"
+    "images": "Campaign photos ({{count}})",
+    "filter": {
+      "all": "All",
+      "clear": "Clear filters"
+    },
+    "programRaised": "Raised {{amount}}",
+    "programPage": "Program page",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "breadcrumbCampaigns": "Campaigns",
+    "otherCampaigns": "More from this program",
+    "donateNow": "Donate now",
+    "saveQr": "Save QR code",
+    "saveQrHint": "Save the image, then scan it from your gallery in your banking app.",
+    "saveQrFailed": "Could not save the QR code"
   },
   "home": {
     "heroSubtitle": "Follow every campaign transparently and journey with the club as we share love with the community.",

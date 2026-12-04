@@ -155,7 +155,10 @@
         "digit": "Mật khẩu phải có ít nhất 1 chữ số",
         "special": "Mật khẩu phải có ít nhất 1 ký tự đặc biệt"
       }
-    }
+    },
+    "copyLabel": "Sao chép {{label}}",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được"
   },
   "campaigns": {
     "title": "Quản lý chiến dịch",
@@ -867,7 +870,20 @@
     "viewOnThienNguyen": "Xem trên thiennguyen.app",
     "eventDates": "Ngày thực hiện chương trình",
     "donationInfo": "Thông tin quyên góp",
-    "images": "Hình ảnh chiến dịch ({{count}})"
+    "images": "Hình ảnh chiến dịch ({{count}})",
+    "filter": {
+      "all": "Tất cả",
+      "clear": "Xóa bộ lọc"
+    },
+    "programRaised": "Đã nhận {{amount}}",
+    "programPage": "Trang chương trình",
+    "daysLeft": "Còn {{count}} ngày",
+    "breadcrumbCampaigns": "Chiến dịch",
+    "otherCampaigns": "Các đợt khác của chương trình",
+    "donateNow": "Ủng hộ ngay",
+    "saveQr": "Lưu mã QR",
+    "saveQrHint": "Lưu ảnh rồi mở app ngân hàng để quét từ thư viện ảnh.",
+    "saveQrFailed": "Không lưu được mã QR"
   },
   "home": {
     "heroSubtitle": "Cùng theo dõi minh bạch từng chiến dịch và đồng hành cùng CLB trên hành trình sẻ chia yêu thương.",
