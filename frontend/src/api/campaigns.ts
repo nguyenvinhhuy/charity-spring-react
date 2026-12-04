@@ -8,12 +8,15 @@ import type {
   PublicCampaignStats,
   UpdateCampaignRequest,
 } from "@/types/campaign"
+import type { ProgramGroup } from "@/features/program/types"
 import type { Page } from "@/types/common"
 
 export interface ListCampaignsParams {
   status?: CampaignStatus
   category?: CampaignCategory
   search?: string
+  programId?: number
+  group?: ProgramGroup
   page?: number
   size?: number
 }

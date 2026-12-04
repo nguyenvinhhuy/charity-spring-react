@@ -27,6 +27,7 @@
     "groupPages": "Trang khác",
     "adminDashboard": "Trang quản trị",
     "statements": "Sao kê",
+    "programs": "Chương trình",
     "statementsManage": "Sao kê"
   },
   "userMenu": {
@@ -868,7 +869,7 @@
   "home": {
     "heroSubtitle": "Cùng theo dõi minh bạch từng chiến dịch và đồng hành cùng CLB trên hành trình sẻ chia yêu thương.",
     "heroCtaCampaigns": "Xem chiến dịch",
-    "heroCtaAbout": "Tìm hiểu về CLB",
+    "heroCtaPrograms": "Tìm hiểu chương trình",
     "statsRaised": "Tổng quyên góp",
     "statsCampaigns": "Chiến dịch đang chạy",
     "statsDonors": "Lượt ủng hộ",
@@ -1030,6 +1031,49 @@
       "choose": "Chọn file PDF",
       "hint": "PDF, tối đa 10MB"
     }
+  },
+  "programs": {
+    "title": "Chương trình thiện nguyện",
+    "description": "Các chương trình của CLB chia thành 4 nhóm. Chọn một chương trình để xem các đợt quyên góp, nhà hảo tâm và danh sách người được hỗ trợ.",
+    "homeBadge": "Chương trình",
+    "homeTitle": "Bốn nhóm hoạt động của CLB",
+    "homeSubtitle": "Mỗi chương trình có nhiều đợt quyên góp; chọn một chương trình để xem chi tiết và sao kê.",
+    "group": {
+      "REGULAR": "Thường xuyên",
+      "ANNUAL": "Thường niên",
+      "LONG_TERM": "Lâu dài",
+      "BUDDHIST": "Phật sự"
+    },
+    "groupDescription": {
+      "REGULAR": "Hoạt động định kỳ, 1–2 lần mỗi tháng",
+      "ANNUAL": "Hoạt động theo mùa và dịp lễ trong năm",
+      "LONG_TERM": "Công trình và hỗ trợ kéo dài",
+      "BUDDHIST": "Đồng hành cùng các hoạt động Phật sự"
+    },
+    "viewGroupCampaigns": "Xem chiến dịch nhóm này",
+    "activeBadge": "Đang quyên góp",
+    "campaignCount": "{{count}} đợt",
+    "stats": {
+      "raised": "Đã nhận",
+      "donors": "Lượt ủng hộ",
+      "campaigns": "Đợt quyên góp",
+      "recipients": "Người được hỗ trợ"
+    },
+    "tabs": {
+      "campaigns": "Các đợt",
+      "donors": "Nhà hảo tâm",
+      "beneficiaries": "Danh sách hỗ trợ",
+      "statements": "Sao kê"
+    },
+    "about": "Giới thiệu chương trình",
+    "donateNow": "Ủng hộ đợt đang diễn ra",
+    "backToAll": "Tất cả chương trình",
+    "anonymous": "Ẩn danh",
+    "giftCount": "{{count}} lần ủng hộ",
+    "loadMore": "Xem thêm",
+    "empty": "Chương trình này chưa có dữ liệu để hiển thị.",
+    "notFoundTitle": "Không tìm thấy chương trình",
+    "notFoundDescription": "Chương trình này không tồn tại hoặc đã được ẩn."
   },
   "statements": {
     "title": "Minh bạch tài chính",

@@ -12,12 +12,12 @@ import type { ListStatementsParams } from "@/features/statement/types"
 const SECTION_PAGE_SIZE = 50
 
 interface StatementsSectionProps {
-  /** Which owner's statements to show (post or campaign id). */
-  filter: Pick<ListStatementsParams, "postId" | "campaignId">
+  /** Which owner statements to show (post, campaign or program id). */
+  filter: Pick<ListStatementsParams, "postId" | "campaignId" | "programId">
 }
 
 /**
- * Embedded "Statement documents" block for a news or campaign detail page; renders nothing when there are none.
+ * Embedded "Statement documents" block for a news, campaign or program detail page; renders nothing when there are none.
  *
  * @param filter which owner's statements to show
  */

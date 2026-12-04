@@ -203,6 +203,8 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
   const loadingDetail = detailQuery.isLoading && isEdit
   // Keep the existing statementUrl on edit so an update does not wipe it (the form does not expose it).
   const statementUrl = detailQuery.data?.statementUrl ?? null
+  // Likewise keep the program link until the form gets its own program picker.
+  const programId = detailQuery.data?.programId ?? null
 
   // form.reset() is react-hook-form's own store rather than a React state setter, so this effect is allowed.
   useEffect(() => {
@@ -262,6 +264,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
       qrDescription: orNull(values.qrDescription),
       thienNguyenUrl: orNull(values.thienNguyenUrl),
       statementUrl: isEdit ? statementUrl : null,
+      programId: isEdit ? programId : null,
       startDate: values.startDate,
       endDate: orNull(values.endDate),
       eventStartDate: orNull(values.eventStartDate),

@@ -27,6 +27,7 @@
     "groupPages": "Pages",
     "adminDashboard": "Admin Dashboard",
     "statements": "Statements",
+    "programs": "Programs",
     "statementsManage": "Statements"
   },
   "userMenu": {
@@ -868,7 +869,7 @@
   "home": {
     "heroSubtitle": "Follow every campaign transparently and journey with the club as we share love with the community.",
     "heroCtaCampaigns": "View campaigns",
-    "heroCtaAbout": "About the club",
+    "heroCtaPrograms": "Explore programs",
     "statsRaised": "Total raised",
     "statsCampaigns": "Active campaigns",
     "statsDonors": "Donations",
@@ -1030,6 +1031,51 @@
       "choose": "Choose a PDF file",
       "hint": "PDF, up to 10MB"
     }
+  },
+  "programs": {
+    "title": "Charity programs",
+    "description": "The club's programs fall into 4 groups. Pick one to see its campaigns, donors and the people it supported.",
+    "homeBadge": "Programs",
+    "homeTitle": "The club's four areas of work",
+    "homeSubtitle": "Each program runs several fundraising campaigns; open one for details and statements.",
+    "group": {
+      "REGULAR": "Regular",
+      "ANNUAL": "Annual",
+      "LONG_TERM": "Long-term",
+      "BUDDHIST": "Buddhist"
+    },
+    "groupDescription": {
+      "REGULAR": "Recurring activities, once or twice a month",
+      "ANNUAL": "Seasonal and holiday activities through the year",
+      "LONG_TERM": "Projects and support that last",
+      "BUDDHIST": "Supporting Buddhist activities"
+    },
+    "viewGroupCampaigns": "See this group's campaigns",
+    "activeBadge": "Fundraising now",
+    "campaignCount_one": "{{count}} campaign",
+    "campaignCount_other": "{{count}} campaigns",
+    "stats": {
+      "raised": "Raised",
+      "donors": "Donations",
+      "campaigns": "Campaigns",
+      "recipients": "People supported"
+    },
+    "tabs": {
+      "campaigns": "Campaigns",
+      "donors": "Donors",
+      "beneficiaries": "Recipients",
+      "statements": "Statements"
+    },
+    "about": "About this program",
+    "donateNow": "Donate to the current campaign",
+    "backToAll": "All programs",
+    "anonymous": "Anonymous",
+    "giftCount_one": "{{count}} gift",
+    "giftCount_other": "{{count}} gifts",
+    "loadMore": "Load more",
+    "empty": "This program has nothing to show yet.",
+    "notFoundTitle": "Program not found",
+    "notFoundDescription": "This program does not exist or has been hidden."
   },
   "statements": {
     "title": "Financial transparency",

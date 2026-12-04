@@ -10,6 +10,7 @@ import {
   HeartHandshake,
   Home,
   Info,
+  Layers,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -55,6 +56,7 @@ interface NavLinkItem {
 /** Always-visible top-level links. */
 const PRIMARY_NAV: NavLinkItem[] = [
   { to: "/", labelKey: "nav.home", icon: Home },
+  { to: "/programs", labelKey: "nav.programs", icon: Layers },
   { to: "/campaigns", labelKey: "nav.campaigns", icon: HeartHandshake },
   { to: "/news", labelKey: "nav.news", icon: Newspaper },
 ]

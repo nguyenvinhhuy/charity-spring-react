@@ -2,7 +2,7 @@
 
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
-import { ArrowRight, HandHeart, HeartHandshake, Info, LayoutDashboard, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowRight, HandHeart, HeartHandshake, Layers, LayoutDashboard, ShieldCheck, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 import { PublicLayout } from "@/components/layouts/public-layout"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,7 @@ import { DotPattern } from "@/components/dot-pattern"
 import { Logo } from "@/components/logo"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { useAuthStore } from "@/store/authStore"
+import { HomeProgramPillars } from "@/features/program/components/home-program-pillars"
 import { HomeStats } from "./components/home-stats"
 import { HomeHowItWorks } from "./components/home-how-it-works"
 import { HomeFeaturedCampaigns } from "./components/home-featured-campaigns"
@@ -63,10 +64,10 @@ export default function LandingPage() {
               </Link>
             </Button>
             <Button variant="outline" size="lg" className="text-base" asChild>
-              <Link to="/about">
-                <Info />
-                {t("home.heroCtaAbout")}
-              </Link>
+              <a href="#programs">
+                <Layers />
+                {t("home.heroCtaPrograms")}
+              </a>
             </Button>
           </motion.div>
         </motion.div>
@@ -87,6 +88,7 @@ export default function LandingPage() {
       </section>
 
       <HomeStats />
+      <HomeProgramPillars />
       <HomeHowItWorks />
       <HomeFeaturedCampaigns />
       <HomeLatestNews />

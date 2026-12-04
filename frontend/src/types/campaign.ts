@@ -1,4 +1,5 @@
 import type { ImageInput, MediaImage } from "@/features/media/types"
+import type { ProgramRef } from "@/features/program/types"
 
 export type CampaignStatus = "DRAFT" | "ACTIVE" | "COMPLETED" | "CLOSED" | "ARCHIVED"
 
@@ -26,6 +27,8 @@ export interface CampaignSummary {
   donorCount: number
   status: CampaignStatus
   category: CampaignCategory
+  programId: number | null
+  program: ProgramRef | null
   startDate: string
   endDate: string | null
   eventStartDate: string | null
@@ -56,9 +59,11 @@ export interface CreateCampaignRequest {
   summaryEn: string | null
   descriptionEn: string | null
   category: CampaignCategory
+  // The owning program, or null for none; always send the current value so an edit never clears it.
+  programId: number | null
   targetAmount: number
   thumbnailUrl: string | null
-  /** The whole album in display order; an empty array clears it. */
+  // The whole album in display order; an empty array clears it.
   images: ImageInput[]
   bankAccountNo: string
   bankAccountName: string
