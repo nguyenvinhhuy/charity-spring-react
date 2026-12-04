@@ -28,12 +28,14 @@ import { Logo } from "@/components/logo"
 import type { NotificationPreference, NotificationType } from "@/types/notification"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 
+/**
+ * Builds the profile form's zod schema with localized validation messages.
+ *
+ * @param t the translation function
+ */
 function buildProfileSchema(t: TFunction) {
   return z.object({
-    fullName: z
-      .string()
-      .min(1, t("auth.validation.fullNameRequired"))
-      .max(100, t("profile.validation.maxLength100")),
+    fullName: z.string().min(1, t("auth.validation.fullNameRequired")).max(100, t("profile.validation.maxLength100")),
     phone: z.string().max(30, t("profile.validation.maxLength30")).optional(),
     bio: z.string().max(500, t("profile.validation.maxLength500")).optional(),
     dateOfBirth: z.string().optional(),
@@ -46,6 +48,11 @@ function buildProfileSchema(t: TFunction) {
 }
 type ProfileValues = z.infer<ReturnType<typeof buildProfileSchema>>
 
+/**
+ * Builds the change-password form's zod schema with localized validation messages.
+ *
+ * @param t the translation function
+ */
 function buildPasswordSchema(t: TFunction) {
   return z
     .object({
@@ -95,8 +102,7 @@ export default function ProfileSettingsPage() {
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   })
 
-  // Refresh the profile from the server on mount, then fill the form. Silent: a failure here is
-  // a guarded route the axios interceptor already handles re-auth for, not a user-facing error.
+  // Silent because a failure here is a guarded route that the axios interceptor already re-auths.
   const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: getMe, meta: { silent: true } })
   // Silent: non-critical section, toggles just default to unknown/enabled-looking until retried.
   const preferencesQuery = useQuery({
@@ -139,8 +145,7 @@ export default function ProfileSettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meQuery.data])
 
-  // Local preview of a picked-but-not-yet-uploaded avatar, so cancelling the page never leaves an
-  // unattached image on Cloudinary.
+  // The avatar is only previewed locally so cancelling never leaves an unattached image on Cloudinary.
   useEffect(() => {
     // Read at `pendingAvatarFile ? avatarPreviewUrl : avatarUrl`, so there's nothing to reset here.
     if (!pendingAvatarFile) return
@@ -233,7 +238,7 @@ export default function ProfileSettingsPage() {
 
   return (
     <PublicLayout title={t("nav.profile")} description={t("profile.subtitle")}>
-      <div className="space-y-6 px-4 lg:px-6">
+      <div className="space-y-6">
         {/* Profile */}
         <Form {...profileForm}>
           <form onSubmit={profileForm.handleSubmit(onSaveProfile)} className="space-y-6">
@@ -454,8 +459,7 @@ export default function ProfileSettingsPage() {
                   </div>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      {/* Wrapper span keeps Tooltip's own data-state off the Switch's DOM
-                          node, since Switch uses data-state itself for checked/unchecked color. */}
+                      {/* The span keeps Tooltip's data-state off the Switch, which uses data-state for its color. */}
                       <span className="inline-flex">
                         <Switch
                           aria-label={t(`notifications.preferenceLabels.${type}`)}

@@ -2,8 +2,10 @@ package com.clb.charity.campaign.service.impl;
 
 import com.clb.charity.campaign.domain.Campaign;
 import com.clb.charity.campaign.domain.CampaignCategory;
+import com.clb.charity.campaign.domain.CampaignImage;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.domain.Donation;
+import com.clb.charity.campaign.dto.request.CampaignImageRequest;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
@@ -47,10 +49,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -104,6 +110,7 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = campaignMapper.toEntity(request);
         campaign.setSlug(slug);
         campaign.setCreatedBy(createdBy);
+        syncAlbum(campaign, request.images());
         if (requesterRole != Role.ADMIN) {
             // Only ADMIN may choose the bank account; everyone else gets the club's default.
             ClubSettingsResponse defaults = clubSettingsService.get();
@@ -120,17 +127,20 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = loadById(id);
         String previousBankAccountNo = campaign.getBankAccountNo();
         String previousBankAccountName = campaign.getBankAccountName();
-        String previousThumbnailUrl = campaign.getThumbnailUrl();
+        Set<String> previousUrls = referencedUrls(campaign);
         campaignMapper.updateEntity(request, campaign);
+        syncAlbum(campaign, request.images());
         if (requesterRole != Role.ADMIN) {
             // Only ADMIN may change the bank account; everyone else keeps the existing value.
             campaign.setBankAccountNo(previousBankAccountNo);
             campaign.setBankAccountName(previousBankAccountName);
         }
-        if (previousThumbnailUrl != null && !previousThumbnailUrl.equals(campaign.getThumbnailUrl())) {
-            storageService.deleteByUrl(previousThumbnailUrl);
-        }
-        return campaignMapper.toDetail(campaignRepository.save(campaign));
+        Campaign saved = campaignRepository.save(campaign);
+        // Only URLs the campaign no longer uses anywhere (thumbnail, album) are removed from storage.
+        Set<String> removedUrls = new LinkedHashSet<>(previousUrls);
+        removedUrls.removeAll(referencedUrls(saved));
+        removedUrls.forEach(storageService::deleteByUrl);
+        return campaignMapper.toDetail(saved);
     }
 
     @Override
@@ -182,7 +192,58 @@ public class CampaignServiceImpl implements CampaignService {
                 campaign.getCapacity(), campaign.getEventStartDate(), campaign.getCreatedBy(), campaign.getTitle());
     }
 
-    /** Enforces that capacity and eventStartDate are only ever set together, never one without the other. */
+    /**
+     * Replaces the campaign's album with the requested photos in order, reusing existing rows that keep the same URL.
+     *
+     * @param campaign the campaign whose album is rewritten
+     * @param requested the desired album, or null to leave the current album untouched
+     */
+    private void syncAlbum(Campaign campaign, @Nullable List<CampaignImageRequest> requested) {
+        if (requested == null) {
+            return;
+        }
+        Map<String, CampaignImage> existingByUrl = new HashMap<>();
+        campaign.getImages().forEach(image -> existingByUrl.putIfAbsent(image.getUrl(), image));
+        List<CampaignImage> ordered = new ArrayList<>(requested.size());
+        for (int i = 0; i < requested.size(); i++) {
+            CampaignImageRequest item = requested.get(i);
+            CampaignImage image = existingByUrl.remove(item.url());
+            if (image == null) {
+                image = campaignMapper.toImageEntity(item);
+                image.setCampaign(campaign);
+            } else {
+                image.setCaption(item.caption());
+                image.setCaptionEn(item.captionEn());
+                image.setAlt(item.alt());
+            }
+            image.setSortOrder(i);
+            ordered.add(image);
+        }
+        campaign.getImages().clear();
+        campaign.getImages().addAll(ordered);
+    }
+
+    /**
+     * Collects every stored-media URL the campaign currently references (thumbnail and album).
+     *
+     * @param campaign the campaign to inspect
+     * @return a mutable set of referenced URLs
+     */
+    private static Set<String> referencedUrls(Campaign campaign) {
+        Set<String> urls = new LinkedHashSet<>();
+        if (campaign.getThumbnailUrl() != null) {
+            urls.add(campaign.getThumbnailUrl());
+        }
+        campaign.getImages().forEach(image -> urls.add(image.getUrl()));
+        return urls;
+    }
+
+    /**
+     * Enforces that capacity and eventStartDate are only ever set together, never one without the other.
+     *
+     * @param capacity the registration capacity, if any
+     * @param eventStartDate the event start date, if any
+     */
     private static void validateCapacityPairing(@Nullable Integer capacity, @Nullable LocalDate eventStartDate) {
         if ((capacity != null) != (eventStartDate != null)) {
             throw new CampaignCapacityRequiredException();
@@ -324,7 +385,13 @@ public class CampaignServiceImpl implements CampaignService {
         return new PublicCampaignStatsResponse(totalRaised, totalDonors, activeCount, completedCount, campaigns.size());
     }
 
-    /** Returns the integer percentage of current over target, capped at 100. */
+    /**
+     * Returns the integer percentage of current over target, capped at 100.
+     *
+     * @param current the amount raised so far
+     * @param target the fundraising target
+     * @return the capped percentage, or 0 when the target is not positive
+     */
     private static int percentOf(long current, long target) {
         if (target <= 0) {
             return 0;
@@ -332,7 +399,13 @@ public class CampaignServiceImpl implements CampaignService {
         return (int) Math.min(100, Math.round(current * 100.0 / target));
     }
 
-    /** Builds the time-bucket key for a date at the requested granularity. */
+    /**
+     * Builds the time-bucket key for a date at the requested granularity.
+     *
+     * @param date the date to bucket
+     * @param granularity the bucket size
+     * @return the bucket key
+     */
     private static String periodKey(LocalDate date, Granularity granularity) {
         return switch (granularity) {
             case MONTH -> "%d-%02d".formatted(date.getYear(), date.getMonthValue());

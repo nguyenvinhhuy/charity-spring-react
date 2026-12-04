@@ -9,7 +9,11 @@ import type { Partner } from "@/types/partner"
 import { Badge } from "@/components/ui/badge"
 import { fadeInUp, revealOnce } from "@/lib/motion"
 
-/** Renders one partner as a card: round logo mark plus name, linking out to its website when set. */
+/**
+ * Renders one partner as a card with a round logo and name, linking to its website when set.
+ *
+ * @param partner the partner to show
+ */
 function PartnerLogo({ partner }: { partner: Partner }) {
   const content = (
     <div className="flex shrink-0 items-center gap-3 rounded-xl p-4 transition-all hover:z-10 hover:scale-105 hover:bg-card hover:shadow-[0_0_18px_rgba(0,0,0,0.15)]">
@@ -49,7 +53,7 @@ export function HomePartners() {
   if (partners.length === 0) return null
 
   return (
-    <section className="border-t bg-muted/30 py-16 lg:py-24">
+    <section className="-mx-4 border-t bg-muted/30 py-16 lg:-mx-6 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 lg:px-6">
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2 mx-auto">

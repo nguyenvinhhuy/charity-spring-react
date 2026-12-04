@@ -53,7 +53,7 @@ class DtoSizeValidationTest {
     void createPostRequest_rejectsMoreThan10Tags() {
         CreatePostRequest request = new CreatePostRequest(
                 "title", null, "content", null, null, null, null,
-                List.of("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"));
+                List.of("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"), null);
 
         Set<ConstraintViolation<CreatePostRequest>> violations = validator.validate(request);
 
@@ -64,7 +64,7 @@ class DtoSizeValidationTest {
     void createPostRequest_rejectsTagOver30Chars() {
         CreatePostRequest request = new CreatePostRequest(
                 "title", null, "content", null, null, null, null,
-                List.of("a".repeat(31)));
+                List.of("a".repeat(31)), null);
 
         Set<ConstraintViolation<CreatePostRequest>> violations = validator.validate(request);
 

@@ -11,10 +11,14 @@ import { toast } from "sonner"
 import { createPost, getPost, updatePost } from "@/api/posts"
 import { getErrorMessage } from "@/api/axios"
 import type { CreatePostRequest, PostDetail, PostSummary } from "@/types/post"
+import type { ImageInput } from "@/features/media/types"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { ImageUploadField, type ImageUploadHandle } from "@/components/image-upload-field"
+import { GalleryUploadField, type GalleryUploadHandle } from "@/features/media/components/gallery-upload-field"
+import { NewsStatementsField, type NewsStatementsHandle } from "@/features/statement/components/news-statements-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -37,10 +41,7 @@ function buildNewsSchema(t: TFunction) {
     // Vietnamese content is required (the default language).
     title: z.string().min(1, t("news.manage.form.titleRequired")).max(255, t("news.manage.form.maxLength255")),
     summary: z.string().max(500, t("news.manage.form.maxLength500")).optional(),
-    content: z
-      .string()
-      .min(1, t("news.manage.form.contentRequired"))
-      .max(50000, t("news.manage.form.maxLength50000")),
+    content: z.string().min(1, t("news.manage.form.contentRequired")).max(50000, t("news.manage.form.maxLength50000")),
     // English content is optional; the client falls back to Vietnamese when it is empty.
     titleEn: z.string().max(255, t("news.manage.form.maxLength255")).optional(),
     summaryEn: z.string().max(500, t("news.manage.form.maxLength500")).optional(),
@@ -55,7 +56,11 @@ function buildNewsSchema(t: TFunction) {
   })
 }
 
-/** Splits the comma-separated tags string into trimmed, non-empty tags. */
+/**
+ * Splits the comma-separated tags string into trimmed, non-empty tags.
+ *
+ * @param value the raw tags input
+ */
 function splitTags(value: string | undefined): string[] {
   return (value ?? "")
     .split(",")
@@ -125,14 +130,15 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
   const newsSchema = useMemo(() => buildNewsSchema(t), [t])
   const isEdit = Boolean(post)
   const thumbnailRef = useRef<ImageUploadHandle>(null)
+  const galleryRef = useRef<GalleryUploadHandle>(null)
+  const statementsRef = useRef<NewsStatementsHandle>(null)
 
   const form = useForm<NewsFormValues>({
     resolver: zodResolver(newsSchema),
     defaultValues: EMPTY_VALUES,
   })
 
-  // The list only carries PostSummary, which does not include content/contentEn, so editing needs
-  // its own detail fetch.
+  // The list only carries PostSummary without content/contentEn, so editing needs its own detail fetch.
   const detailQuery = useQuery({
     queryKey: ["posts", "detail", post?.slug],
     queryFn: () => getPost(post!.slug),
@@ -140,8 +146,7 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
   })
   const loadingDetail = detailQuery.isLoading && isEdit
 
-  // Resets to empty (create) or to the fetched detail (edit) — form.reset() is react-hook-form's own
-  // store, not a React state setter, so this effect isn't subject to the "fetch, then setState" rule.
+  // form.reset() is react-hook-form's own store rather than a React state setter, so this effect is allowed.
   useEffect(() => {
     if (!open) return
     if (!post) {
@@ -152,10 +157,16 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
   }, [open, post, detailQuery.data, form])
 
   const saveMutation = useMutation({
-    mutationFn: (payload: CreatePostRequest) => (post ? updatePost(post.id, payload) : createPost(payload)),
+    mutationFn: async (payload: CreatePostRequest) => {
+      const saved = post ? await updatePost(post.id, payload) : await createPost(payload)
+      // Statement uploads run after the post is saved so a failed PDF never loses the article.
+      const failedStatements = (await statementsRef.current?.commit(saved.id)) ?? 0
+      return { failedStatements }
+    },
     // Awaits the refetch before closing so the list behind it never briefly shows stale data.
-    onSuccess: async () => {
+    onSuccess: async ({ failedStatements }) => {
       toast.success(post ? t("news.manage.toast.updated") : t("news.manage.toast.created"))
+      if (failedStatements > 0) toast.warning(t("statements.newsField.partialFailure", { count: failedStatements }))
       await onSaved()
       onOpenChange(false)
     },
@@ -169,10 +180,12 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
    */
   async function onSubmit(values: NewsFormValues) {
     let thumbnailUrl: string | null
+    let images: ImageInput[]
     try {
       thumbnailUrl = orNull((await thumbnailRef.current?.commit()) ?? values.thumbnailUrl ?? "")
+      images = (await galleryRef.current?.commit()) ?? []
     } catch {
-      return // ImageUploadField already surfaced the upload error.
+      return // The upload fields already surfaced the upload error.
     }
     const payload: CreatePostRequest = {
       title: values.title.trim(),
@@ -183,6 +196,7 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
       contentEn: orNull(values.contentEn),
       thumbnailUrl,
       tags: splitTags(values.tags),
+      images,
     }
     saveMutation.mutate(payload)
   }
@@ -310,6 +324,18 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
                   />
                 </TabsContent>
               </Tabs>
+
+              <div className="flex flex-col gap-2">
+                <Label>{t("news.manage.form.albumLabel")}</Label>
+                <p className="text-muted-foreground text-xs">{t("news.manage.form.albumHint")}</p>
+                <GalleryUploadField key={post?.id ?? "new"} ref={galleryRef} value={detailQuery.data?.images ?? []} />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label>{t("statements.newsField.label")}</Label>
+                <p className="text-muted-foreground text-xs">{t("statements.newsField.hint")}</p>
+                <NewsStatementsField key={post?.id ?? "new"} ref={statementsRef} postId={post?.id} />
+              </div>
 
               <FormField
                 control={form.control}

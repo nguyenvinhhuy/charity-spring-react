@@ -1,8 +1,6 @@
-import { useEffect } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Navigate, useLocation } from "react-router"
-import { getMe } from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
+import { useSessionBootstrap } from "@/shared/hooks/use-session-bootstrap"
 import type { Role } from "@/types/common"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 
@@ -24,28 +22,10 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, requiredRole, requiredRoles }: ProtectedRouteProps) {
   const accessToken = useAuthStore((s) => s.accessToken)
   const member = useAuthStore((s) => s.member)
-  const setMember = useAuthStore((s) => s.setMember)
-  const clear = useAuthStore((s) => s.clear)
   const location = useLocation()
 
-  // The access token lives in memory only. On a fresh load, call getMe(): its 401 goes
-  // through the axios single-flight refresh (so React StrictMode's double fetch can't trigger
-  // two token rotations), restoring the session from the HttpOnly cookie. `enabled: !accessToken`
-  // means this never re-runs once a normal sign-in sets the token, matching the one-shot-on-mount
-  // behavior the previous effect got by intentionally excluding `accessToken` from its deps.
-  const bootstrapQuery = useQuery({
-    queryKey: ["auth", "bootstrap"],
-    queryFn: getMe,
-    enabled: !accessToken,
-    retry: false,
-    meta: { silent: true }, // "not logged in" is the common case here, not a user-facing error
-  })
-  const restoring = !accessToken && bootstrapQuery.isPending
-
-  useEffect(() => {
-    if (bootstrapQuery.isSuccess) setMember(bootstrapQuery.data)
-    if (bootstrapQuery.isError) clear()
-  }, [bootstrapQuery.isSuccess, bootstrapQuery.isError, bootstrapQuery.data, setMember, clear])
+  // The access token lives in memory only, so a fresh load must restore the session from the refresh cookie.
+  const { restoring } = useSessionBootstrap()
 
   if (restoring) {
     return (

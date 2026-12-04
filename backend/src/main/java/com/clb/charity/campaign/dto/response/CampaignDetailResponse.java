@@ -18,7 +18,7 @@ public record CampaignDetailResponse(
         @Nullable String summaryEn,
         @Nullable String descriptionEn,
         @Nullable String thumbnailUrl,
-        List<String> images,
+        List<CampaignImageResponse> images,
         long targetAmount,
         long currentAmount,
         int donorCount,

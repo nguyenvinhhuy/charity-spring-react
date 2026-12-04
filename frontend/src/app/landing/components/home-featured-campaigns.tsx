@@ -24,7 +24,11 @@ import {
 
 const FEATURED_COUNT = 3
 
-/** Renders one campaign as a vertical card: full-width thumbnail on top, title and details below. */
+/**
+ * Renders one campaign as a vertical card with the thumbnail on top and the details below.
+ *
+ * @param campaign the campaign to show
+ */
 function FeaturedCampaignCard({ campaign }: { campaign: CampaignSummary }) {
   const { t, i18n } = useTranslation()
   return (
@@ -85,7 +89,7 @@ export function HomeFeaturedCampaigns() {
   if (campaigns.length === 0) return null
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
+    <section className="mx-auto max-w-6xl py-16">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2">

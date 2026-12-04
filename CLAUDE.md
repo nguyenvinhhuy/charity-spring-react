@@ -166,7 +166,12 @@ time, not in a big-bang pass.
 - Authorization is centralized in `SecurityConfig` request matchers; roles map to
   `ROLE_<NAME>` authorities.
 
-### 4.9 Comments (STRICT)
+### 4.9 Comments (STRICT — applies to ALL code: Java AND frontend TS/TSX)
+> The rules below are written in Javadoc terms but bind frontend code identically
+> (JSDoc `/** */`, `@param`, `@return`, `//`). Every function/method in `.ts`/`.tsx` —
+> including component functions, inner handlers, methods inside `useImperativeHandle`
+> and Tiptap `Node.create` — follows them. A function with params never gets a
+> one-line JSDoc. Write them when writing the function, not afterwards.
 - **Every method** gets a **single one-sentence Javadoc stating WHAT it does**
   (no why), then **one blank Javadoc line**, then `@param` for each parameter
   (and `@return` when not obvious):
@@ -186,12 +191,16 @@ time, not in a big-bang pass.
 - Explain **why** only for genuinely non-obvious or long logic, as a `//` comment
   **inside** the method body — **exactly one line, never wrapped across two or
   more `//` lines**, no exceptions.
+- **Non-method one-liners** (class, record, interface, field, constant, enum value,
+  CSS rule — Java, TS/TSX, CSS) use a single-line `//` comment (`/* */` in CSS), never
+  `/** ... */`, even on one line. Javadoc/JSDoc blocks are for methods/functions only.
 - Do not document Lombok-generated accessors. Do not restate the obvious.
 
 ### 4.10 Tests
 - JUnit 5 + Mockito. Mock repositories and collaborators; use the **real**
   MapStruct mapper (`Mappers.getMapper(XMapper.class)`) so mapping is exercised.
 - Unit tests must not require a running DB/Cloudinary.
+- Test methods (`@Test`, `setUp`, test helpers) are **exempt** from the §4.9 Javadoc rule — don't add or ask about it.
 
 ---
 
@@ -204,7 +213,8 @@ time, not in a big-bang pass.
   localStorage — the refresh cookie is HttpOnly).
 - Axios instance with `baseURL: '/api/v1'`, `withCredentials: true`, and a
   single-flight 401→`/auth/refresh`→retry interceptor.
-- Every function in `src/api/*.ts` has a JSDoc comment.
+- Every function in `src/**/*.{ts,tsx}` follows the strict comment rules of §4.9
+  (one-sentence WHAT line, blank line, `@param` per param, single-line `//` for WHY).
 - Errors surface `ProblemDetail.detail` (toast). No magic numbers (extract
   constants).
 - **i18n is mandatory app-wide, including internal/admin pages.** All
@@ -431,6 +441,9 @@ Seeded admin: `admin@clb.vn` / `Admin@123`.
 - ✅ Return DTO directly; paginated endpoints wrap `Page<T>` in `PagedModel<T>`
   at the controller (§4.5). `@Valid` on inbound; `@Operation` on handlers.
 - ✅ One-sentence WHAT Javadoc + `@param` on every method; WHY only inline for hard logic.
+  **This includes frontend TS/TSX** (§4.9) — before reporting any phase done, audit the
+  new/changed files for wrapped WHAT lines, one-liner JSDoc on functions with params,
+  undocumented functions/methods, and multi-line `//` comments.
 - ❌ No Jackson 2 imports (`com.fasterxml.jackson`) — Boot 4 uses `tools.jackson`.
 - ❌ No custom response/error envelope. ❌ No `@Data` on entities. ❌ No editing applied migrations.
 - ❌ No cross-feature entity/repository imports.

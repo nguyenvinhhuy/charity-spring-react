@@ -30,8 +30,7 @@ import {
 
 const PAGE_SIZE = 5
 
-// No WebSocket/SSE infrastructure exists yet, so other viewers' comments only surface via this
-// periodic poll rather than instantly.
+// There is no WebSocket/SSE yet, so other viewers' comments only surface through this periodic poll.
 const POLL_INTERVAL_MS = 10_000
 
 /** Inline style object for `react-mentions`, mapped onto this project's shadcn CSS variables (see index.css). */
@@ -39,9 +38,7 @@ const mentionsInputStyle = {
   control: {
     fontSize: 14,
     fontFamily: "inherit",
-    // Must reserve the same height as `input.minHeight` below: the highlighter (whose flow
-    // height this wrapper otherwise takes) can be shorter than the absolutely-positioned
-    // textarea, which would then visually overflow past this wrapper onto whatever follows.
+    // Reserves the same height as `input.minHeight` so the taller absolutely-positioned textarea never overflows.
     minHeight: 40,
   },
   input: {
@@ -80,29 +77,44 @@ const mentionStyle = {
   borderRadius: "0.25rem",
 }
 
-// react-mentions relies on `Mention.defaultProps` for this, which React 19 no longer applies to
-// function components — passing it explicitly avoids a crash inside the library's selection
-// handler (`displayTransform is not a function`) every time a suggestion is picked.
+/**
+ * Shows a mention's display name, falling back to its id.
+ *
+ * @param id the mentioned member's id
+ * @param display the mention's display text
+ */
 function mentionDisplayTransform(id: string | number, display: string): string {
+  // react-mentions needs this passed explicitly because React 19 ignores `Mention.defaultProps`, which crashes on pick.
   return display || String(id)
 }
 
-/** Formats an ISO date string as a Vietnamese short date+time. */
+/**
+ * Formats an ISO date string as a Vietnamese short date and time.
+ *
+ * @param iso the ISO timestamp
+ */
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })
 }
 
-/** Builds the comment content's zod schema with localized validation messages. */
+/**
+ * Builds the comment content's zod schema with localized validation messages.
+ *
+ * @param t the translation function
+ */
 function buildCommentSchema(t: TFunction) {
   return z.object({
-    content: z
-      .string()
-      .min(1, t("comments.validation.required"))
-      .max(2000, t("comments.validation.maxLength")),
+    content: z.string().min(1, t("comments.validation.required")).max(2000, t("comments.validation.maxLength")),
   })
 }
 
-/** Replaces the cached page's content, adjusting `totalElements` by `delta` (e.g. +1/-1 on add/delete). */
+/**
+ * Replaces the cached page's content, adjusting `totalElements` by `delta`.
+ *
+ * @param prev the cached page
+ * @param content the new comment list
+ * @param delta how much to add to the total (+1 on add, -1 on delete)
+ */
 function withUpdatedContent(prev: Page<Comment>, content: Comment[], delta = 0): Page<Comment> {
   return { ...prev, content, page: { ...prev.page, totalElements: prev.page.totalElements + delta } }
 }
@@ -113,8 +125,7 @@ interface CommentSectionProps {
 }
 
 /**
- * Renders a comment section shared by campaign and post detail pages: post/edit/delete with
- * @mention autocomplete, an initial 5-comment page, and a "view all" expansion.
+ * Renders the comment section shared by campaign and post detail pages.
  *
  * @param target the kind of content being commented on
  * @param targetId the target's id
@@ -133,7 +144,12 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
 
   const commentsQueryKey = ["comments", target, targetId, showingAll]
 
-  /** Fetches @mention suggestions for the comment input, reporting results via react-mentions' callback. */
+  /**
+   * Fetches mention suggestions for the comment input.
+   *
+   * @param query the text typed after the at-sign
+   * @param callback react-mentions' callback that receives the suggestions
+   */
   function fetchMentions(query: string, callback: (data: SuggestionDataItem[]) => void) {
     if (!query) {
       callback([])
@@ -166,6 +182,11 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
     postMutation.mutate(result.data.content)
   }
 
+  /**
+   * Switches a comment into edit mode with its current text.
+   *
+   * @param comment the comment to edit
+   */
   function startEdit(comment: Comment) {
     setEditingId(comment.id)
     setEditDraft(comment.content)
@@ -176,14 +197,23 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
       updateComment(target, targetId, commentId, { content }),
     onSuccess: (updated) => {
       queryClient.setQueryData<Page<Comment>>(commentsQueryKey, (prev) =>
-        prev ? withUpdatedContent(prev, prev.content.map((c) => (c.id === updated.id ? updated : c))) : prev,
+        prev
+          ? withUpdatedContent(
+              prev,
+              prev.content.map((c) => (c.id === updated.id ? updated : c)),
+            )
+          : prev,
       )
       setEditingId(null)
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  /** Saves an in-place edit, replacing the comment in the list on success. */
+  /**
+   * Saves an in-place edit, replacing the comment in the list on success.
+   *
+   * @param commentId the id of the comment being edited
+   */
   function handleSaveEdit(commentId: number) {
     if (editMutation.isPending) return
     const result = commentSchema.safeParse({ content: editDraft.trim() })
@@ -198,7 +228,13 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
     mutationFn: (comment: Comment) => deleteComment(target, targetId, comment.id),
     onSuccess: (_result, comment) => {
       queryClient.setQueryData<Page<Comment>>(commentsQueryKey, (prev) =>
-        prev ? withUpdatedContent(prev, prev.content.filter((c) => c.id !== comment.id), -1) : prev,
+        prev
+          ? withUpdatedContent(
+              prev,
+              prev.content.filter((c) => c.id !== comment.id),
+              -1,
+            )
+          : prev,
       )
       setDeleteTarget(null)
     },
@@ -222,8 +258,7 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
   const comments = data?.content ?? []
   const total = data?.page.totalElements ?? 0
   const hasMore = !showingAll && total > comments.length
-  // The API returns newest-first; a comment thread reads top-to-bottom oldest-to-newest, like a
-  // chat, with the composer anchored at the bottom right after the latest comment.
+  // The API returns newest-first, but the thread reads oldest-to-newest like a chat with the composer last.
   const displayComments = [...comments].reverse()
 
   return (
@@ -243,8 +278,7 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
       ) : (
         <div className="flex flex-col gap-4">
           {displayComments.map((comment, index) => {
-            // Consecutive comments from the same author collapse into one avatar/name block,
-            // Slack-style, instead of repeating the author's identity on every single comment.
+            // Consecutive comments from the same author share one avatar/name block, Slack-style.
             const sameAuthorAsPrevious = index > 0 && displayComments[index - 1].authorName === comment.authorName
             return (
               <div key={comment.id} className="flex gap-3">
@@ -257,7 +291,7 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
                     </AvatarFallback>
                   </Avatar>
                 )}
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-2">
                     {!sameAuthorAsPrevious && <span className="text-sm font-medium">{comment.authorName}</span>}
                     <span className="text-muted-foreground text-xs">{formatDateTime(comment.createdAt)}</span>
@@ -314,7 +348,7 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-1 text-sm whitespace-pre-wrap">
+                    <p className="mt-1 text-sm break-words whitespace-pre-wrap">
                       {renderCommentContent(comment.content, member?.id)}
                     </p>
                   )}
@@ -327,7 +361,7 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
 
       {member ? (
         <div className="flex items-center gap-2">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <MentionsInput
               value={draft}
               onChange={(_e, newValue) => setDraft(newValue)}

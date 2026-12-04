@@ -12,12 +12,12 @@ const STEPS = [
   { icon: TrendingUp, titleKey: "home.step3Title", descKey: "home.step3Desc" },
 ] as const
 
-/** Renders the 3-step donation flow as an icon list (no cards), giving the home page a layout distinct from the surrounding grids. */
+/** Renders the 3-step donation flow as an icon list instead of cards. */
 export function HomeHowItWorks() {
   const { t } = useTranslation()
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-16 lg:px-6">
+    <section className="mx-auto max-w-5xl py-16">
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <Badge variant="outline" className="mb-3">
           {t("home.howItWorksBadge")}

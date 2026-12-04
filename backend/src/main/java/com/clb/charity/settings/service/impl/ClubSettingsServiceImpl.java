@@ -3,6 +3,7 @@ package com.clb.charity.settings.service.impl;
 import com.clb.charity.settings.domain.ClubSettings;
 import com.clb.charity.settings.dto.request.UpdateClubSettingsRequest;
 import com.clb.charity.settings.dto.response.ClubSettingsResponse;
+import com.clb.charity.settings.dto.response.PublicBankResponse;
 import com.clb.charity.settings.mapper.ClubSettingsMapper;
 import com.clb.charity.settings.repository.ClubSettingsRepository;
 import com.clb.charity.settings.service.ClubSettingsService;
@@ -21,6 +22,11 @@ public class ClubSettingsServiceImpl implements ClubSettingsService {
     @Override
     public ClubSettingsResponse get() {
         return clubSettingsMapper.toResponse(loadSingleton());
+    }
+
+    @Override
+    public PublicBankResponse getPublic() {
+        return clubSettingsMapper.toPublicResponse(loadSingleton());
     }
 
     @Override

@@ -4,8 +4,14 @@ import { Suspense } from "react"
 import { Routes, Route } from "react-router"
 import { routes, type RouteConfig } from "@/router/routes"
 import { ProtectedRoute } from "@/router/protected-route"
+import { GuestOnlyRoute } from "@/router/guest-only-route"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 
+/**
+ * Turns the route configs into nested Route elements with the matching guards applied.
+ *
+ * @param routeConfigs the route configs to render
+ */
 function renderRoutes(routeConfigs: RouteConfig[]) {
   return routeConfigs.map((route, index) => {
     const content = <Suspense fallback={<LoadingSpinner />}>{route.element}</Suspense>
@@ -18,6 +24,8 @@ function renderRoutes(routeConfigs: RouteConfig[]) {
             <ProtectedRoute requiredRole={route.requiredRole} requiredRoles={route.requiredRoles}>
               {content}
             </ProtectedRoute>
+          ) : route.guestOnly ? (
+            <GuestOnlyRoute>{content}</GuestOnlyRoute>
           ) : (
             content
           )
@@ -29,7 +37,7 @@ function renderRoutes(routeConfigs: RouteConfig[]) {
   })
 }
 
-/** Renders the app's route tree, wrapping protected or role-gated routes in ProtectedRoute inside Suspense. */
+/** Renders the app's route tree with auth and role guards inside Suspense. */
 export function AppRouter() {
   return <Routes>{renderRoutes(routes)}</Routes>
 }

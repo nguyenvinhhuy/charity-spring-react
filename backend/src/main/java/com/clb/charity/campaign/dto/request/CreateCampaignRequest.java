@@ -1,6 +1,7 @@
 package com.clb.charity.campaign.dto.request;
 
 import com.clb.charity.campaign.domain.CampaignCategory;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,7 +20,7 @@ public record CreateCampaignRequest(
         @Size(max = 500) @Nullable String summaryEn,
         @Size(max = 50000) @Nullable String descriptionEn,
         @Size(max = 500) @Nullable String thumbnailUrl,
-        @Size(max = 10) @Nullable List<@Size(max = 300) String> images,
+        @Size(max = 100) @Nullable List<@Valid CampaignImageRequest> images,
         @Positive long targetAmount,
         @NotBlank @Pattern(regexp = "\\d+", message = "Bank account number must contain digits only") String bankAccountNo,
         @NotBlank String bankAccountName,

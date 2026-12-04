@@ -2,6 +2,7 @@ package com.clb.charity.settings.controller;
 
 import com.clb.charity.settings.dto.request.UpdateClubSettingsRequest;
 import com.clb.charity.settings.dto.response.ClubSettingsResponse;
+import com.clb.charity.settings.dto.response.PublicBankResponse;
 import com.clb.charity.settings.service.ClubSettingsService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -28,6 +29,17 @@ public class ClubSettingsController {
     @GetMapping("/bank")
     public ClubSettingsResponse getBank() {
         return clubSettingsService.get();
+    }
+
+    /**
+     * Returns the donation bank account in its publicly visible form.
+     *
+     * @return the public bank account details
+     */
+    @Operation(summary = "Get the public donation bank account")
+    @GetMapping("/bank/public")
+    public PublicBankResponse getPublicBank() {
+        return clubSettingsService.getPublic();
     }
 
     /**

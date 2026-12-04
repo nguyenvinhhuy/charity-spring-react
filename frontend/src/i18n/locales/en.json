@@ -16,6 +16,7 @@
     "faqs": "FAQs",
     "faqManage": "Manage FAQs",
     "about": "About",
+    "aboutClub": "About us",
     "contact": "Contact",
     "inquiriesManage": "Manage Inquiries",
     "partnersManage": "Manage Partners",
@@ -24,7 +25,9 @@
     "groupDashboards": "Dashboards",
     "groupApps": "Apps",
     "groupPages": "Pages",
-    "adminDashboard": "Admin Dashboard"
+    "adminDashboard": "Admin Dashboard",
+    "statements": "Statements",
+    "statementsManage": "Statements"
   },
   "userMenu": {
     "profile": "Profile",
@@ -135,6 +138,7 @@
     "noImage": "No image",
     "scrollToTop": "Scroll to top",
     "openMenu": "Open menu",
+    "appearance": "Appearance",
     "closeMenu": "Close menu",
     "previousPage": "Previous page",
     "nextPage": "Next page",
@@ -244,7 +248,9 @@
       "bankAccountNameRequired": "Please enter the account holder's name",
       "maxLength100": "Maximum 100 characters",
       "invalidUrl": "Invalid URL",
-      "startDateRequired": "Please choose a start date"
+      "startDateRequired": "Please choose a start date",
+      "albumLabel": "Campaign photo album",
+      "albumHint": "Shown on the campaign detail page, with captions in the full-screen viewer."
     },
     "donations": {
       "title": "Manage donations",
@@ -474,7 +480,13 @@
     "italic": "Italic",
     "heading": "Heading",
     "bulletList": "Bullet list",
-    "numberedList": "Numbered list"
+    "numberedList": "Numbered list",
+    "link": "Insert link",
+    "linkPlaceholder": "https://...",
+    "linkApply": "Apply",
+    "linkRemove": "Remove link",
+    "image": "Insert photo",
+    "imageUploading": "Uploading photo..."
   },
   "faqManage": {
     "title": "Manage FAQs",
@@ -597,9 +609,12 @@
         "maxLength500": "Maximum 500 characters",
         "maxLength50000": "Maximum 50000 characters",
         "tagsCountMax": "Maximum 10 tags",
-        "tagsLengthMax": "Each tag is limited to 30 characters"
+        "tagsLengthMax": "Each tag is limited to 30 characters",
+        "albumLabel": "Activity photo album",
+        "albumHint": "Shown at the end of the post. For photos inside the text, use the insert-photo button in the editor."
       }
-    }
+    },
+    "album": "Activity photos ({{count}})"
   },
   "inquiries": {
     "pageTitle": "Manage Inquiries",
@@ -792,6 +807,7 @@
   "reactions": {
     "loginPrompt": "Sign in to react",
     "addReaction": "React",
+    "viewReactors": "See who reacted with {{type}} ({{count}})",
     "types": {
       "LIKE": "Like",
       "LOVE": "Love",
@@ -847,12 +863,12 @@
     "viewOnThienNguyen": "View on thiennguyen.app",
     "eventDates": "Program dates",
     "donationInfo": "Donation information",
-    "images": "Campaign images"
+    "images": "Campaign photos ({{count}})"
   },
   "home": {
     "heroSubtitle": "Follow every campaign transparently and journey with the club as we share love with the community.",
     "heroCtaCampaigns": "View campaigns",
-    "heroCtaJoin": "Join the club",
+    "heroCtaAbout": "About the club",
     "statsRaised": "Total raised",
     "statsCampaigns": "Active campaigns",
     "statsDonors": "Donations",
@@ -876,6 +892,11 @@
     "ctaTitle": "Join hands to spread love",
     "ctaSubtitle": "Join Hương Sen Charity Club and help us bring love to the community.",
     "ctaButton": "Join now",
+    "ctaHaveAccount": "Already have an account?",
+    "ctaMemberTitle": "Thank you for being with us, {{name}}",
+    "ctaMemberSubtitle": "Pick a campaign that is running now and help the club spread love.",
+    "ctaMemberButton": "See running campaigns",
+    "ctaStaffButton": "Go to dashboard",
     "trustTransparent": "Transparent about every contribution",
     "trustCommunity": "Standing with the community"
   },
@@ -884,17 +905,17 @@
     "description": "The story, mission, and team behind Hương Sen Charity Club.",
     "missionBadge": "Mission",
     "missionTitle": "Gathering love, growing happiness",
-    "missionBody": "Hương Sen Charity Club works toward a community where every hardship is met with timely, transparent, and sustainable support. We connect generous donors with those who need help most, through fundraising campaigns and hands-on volunteer activities.",
+    "missionBody": "Hương Sen Charity Club Da Nang works for a compassionate society and a strong, prosperous nation. With the wish that every hardship is met with timely, transparent, and sustainable support, we connect generous donors with those who need help most, through fundraising campaigns and hands-on volunteer activities.",
     "storyTitle": "Our journey",
     "storyBody": "From our very first steps to today, Hương Sen has continuously grown in scale and impact to bring more meaningful value to the community.",
     "milestone1Title": "Club founded",
     "milestone1Desc": "A group of students united by a shared passion for charity founded Hương Sen Charity Club.",
-    "milestone2Title": "Expanded activities",
-    "milestone2Desc": "Launched more fundraising campaigns and on-site volunteer programs.",
-    "milestone3Title": "Digital transparency",
-    "milestone3Desc": "Launched an online campaign management platform, publishing donation progress in real time.",
-    "milestone4Title": "Community connection",
-    "milestone4Desc": "Grew our network of members, volunteers, and partner organizations.",
+    "milestone2Title": "Standing together against Covid-19",
+    "milestone2Desc": "Supported pandemic relief with on-site volunteering.",
+    "milestone3Title": "Community connection",
+    "milestone3Desc": "Connected generous hearts and carried out transparent charity work.",
+    "milestone4Title": "Digital transparency",
+    "milestone4Desc": "Launched an online campaign management platform, publishing donation progress in real time.",
     "teamBadge": "Leadership",
     "teamTitle": "Our team"
   },
@@ -974,6 +995,124 @@
       "title": "Something went wrong",
       "description": "The app hit an unexpected error. Please reload the page; contact an admin if it keeps happening.",
       "reload": "Reload page"
+    }
+  },
+  "media": {
+    "openPhoto": "View photo {{index}}",
+    "lightbox": {
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    },
+    "gallery": {
+      "reorder": "Drag to reorder",
+      "remove": "Remove photo",
+      "captionPlaceholder": "Caption (Vietnamese)",
+      "captionEnPlaceholder": "Caption (English, optional)",
+      "altPlaceholder": "Photo description for screen readers (alt)",
+      "add": "Add photos",
+      "hint": "Pick or drop several photos at once ({{count}}/{{max}}). Photos are compressed before upload.",
+      "uploading": "Uploading photo {{done}}/{{total}}",
+      "badType": "Only JPG, PNG or WebP photos are accepted.",
+      "tooMany": "An album holds at most {{max}} photos."
+    },
+    "figure": {
+      "remove": "Remove photo from the post",
+      "captionPlaceholder": "Caption under the photo",
+      "altPlaceholder": "Photo description (alt)"
+    },
+    "pdf": {
+      "notPdf": "Only PDF files are accepted.",
+      "tooLarge": "The PDF is larger than 10MB. Please compress it and try again.",
+      "uploading": "Uploading…",
+      "choose": "Choose a PDF file",
+      "hint": "PDF, up to 10MB"
+    }
+  },
+  "statements": {
+    "title": "Financial transparency",
+    "description": "Every income and expense statement of the club is published here for everyone to follow.",
+    "viewerDescription": "View the statement file",
+    "openNewTab": "Open in new tab",
+    "download": "Download",
+    "view": "View",
+    "attachments": "Statement documents ({{count}})",
+    "periodMonth": "{{month}}/{{year}}",
+    "periodYear": "Full year {{year}}",
+    "stat": {
+      "totalRaised": "Total received",
+      "fileCount": "Statement files",
+      "latestPeriod": "Latest period"
+    },
+    "bank": {
+      "title": "The club's donation account",
+      "copy": "Copy account number",
+      "copied": "Account number copied"
+    },
+    "filter": {
+      "year": "Filter by year",
+      "all": "All"
+    },
+    "empty": "No statements yet.",
+    "loading": "Loading…",
+    "loadMore": "Load more",
+    "toast": {
+      "created": "Statement added",
+      "updated": "Statement updated",
+      "deleted": "Statement deleted"
+    },
+    "manage": {
+      "title": "Manage statements",
+      "description": "Upload and manage the public statement files.",
+      "total": "{{count}} statements",
+      "add": "Add statement",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "empty": "No statements yet.",
+      "open": "Open file",
+      "edit": "Edit statement",
+      "delete": "Delete statement",
+      "table": {
+        "title": "Title",
+        "period": "Period",
+        "size": "Size"
+      },
+      "deleteDialog": {
+        "title": "Delete this statement?",
+        "description": "The file will be permanently removed from the public page and from storage. This cannot be undone.",
+        "deleting": "Deleting…"
+      }
+    },
+    "form": {
+      "titleRequired": "Please enter a title.",
+      "titleMax": "The title can be at most 200 characters.",
+      "yearInvalid": "Invalid year.",
+      "fileRequired": "Please choose a PDF file.",
+      "editTitle": "Edit statement",
+      "editDescription": "Update the details or replace the PDF.",
+      "createDescription": "Upload the statement PDF and pick its period.",
+      "file": "PDF file",
+      "privacyNote": "Remember to mask personal names and account numbers in the file before publishing.",
+      "title": "Title",
+      "titlePlaceholder": "e.g. Account statement, November 2026",
+      "titleEn": "Title (English, optional)",
+      "month": "Month",
+      "wholeYear": "Full year",
+      "monthOption": "Month {{month}}",
+      "year": "Year",
+      "campaign": "Related campaign",
+      "noCampaign": "Not linked to a campaign",
+      "saving": "Saving…",
+      "save": "Save changes"
+    },
+    "newsField": {
+      "label": "Attach statements",
+      "hint": "Upload this round's statement PDF; it shows at the end of the post and on the Statements page.",
+      "add": "Add PDF file",
+      "remove": "Remove this file",
+      "partialFailure": "The post was saved but {{count}} statement file(s) failed to upload. Add them again under Statements."
     }
   }
 }

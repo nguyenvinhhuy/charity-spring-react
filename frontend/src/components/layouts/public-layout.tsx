@@ -1,13 +1,30 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { Link, useNavigate } from "react-router"
+import { Link, NavLink, useLocation, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
-import { CircleUser, LayoutDashboard, LogOut, Mail, MapPin, Menu, Phone } from "lucide-react"
+import {
+  ChevronDown,
+  CircleUser,
+  FileText,
+  HeartHandshake,
+  Home,
+  Info,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircleQuestion,
+  Newspaper,
+  Phone,
+  type LucideIcon,
+} from "lucide-react"
 import { toast } from "sonner"
 import { logout } from "@/api/auth"
 import { useAuthStore } from "@/store/authStore"
 import type { Role } from "@/types/common"
+import { cn } from "@/lib/utils"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -32,16 +49,30 @@ const STAFF_ROLES: Role[] = ["ADMIN", "CONTRIBUTOR"]
 interface NavLinkItem {
   to: string
   labelKey: string
+  icon: LucideIcon
 }
 
-const NAV_LINKS: NavLinkItem[] = [
-  { to: "/", labelKey: "nav.home" },
-  { to: "/campaigns", labelKey: "nav.campaigns" },
-  { to: "/news", labelKey: "nav.news" },
-  { to: "/faqs", labelKey: "nav.faqs" },
-  { to: "/about", labelKey: "nav.about" },
-  { to: "/contact", labelKey: "nav.contact" },
+/** Always-visible top-level links. */
+const PRIMARY_NAV: NavLinkItem[] = [
+  { to: "/", labelKey: "nav.home", icon: Home },
+  { to: "/campaigns", labelKey: "nav.campaigns", icon: HeartHandshake },
+  { to: "/news", labelKey: "nav.news", icon: Newspaper },
 ]
+
+/** Secondary links, grouped under an "About us" dropdown on desktop so the header never overflows. */
+const ABOUT_NAV: NavLinkItem[] = [
+  { to: "/about", labelKey: "nav.about", icon: Info },
+  { to: "/faqs", labelKey: "nav.faqs", icon: MessageCircleQuestion },
+  { to: "/contact", labelKey: "nav.contact", icon: Mail },
+]
+
+/** The financial-transparency page: a header pill on every screen, and a plain link in the menu sheet and footer. */
+const STATEMENTS_NAV: NavLinkItem = { to: "/statements", labelKey: "nav.statements", icon: FileText }
+
+const NAV_LINKS: NavLinkItem[] = [...PRIMARY_NAV, STATEMENTS_NAV, ...ABOUT_NAV]
+
+/** Base classes of a desktop nav link; the active route gets the primary color. */
+const DESKTOP_LINK_CLASS = "hover:text-primary rounded-md px-3 py-2 transition-colors"
 
 const FACEBOOK_PAGE_URL = "https://www.facebook.com/TNHuongsen"
 
@@ -52,8 +83,7 @@ interface PublicLayoutProps {
 }
 
 /**
- * Renders the public site shell: header (logo, language/theme toggles, auth-aware actions) and a
- * minimal footer, wrapping page content with an optional title/description heading.
+ * Renders the public site shell: header, footer, and the page content with an optional heading.
  *
  * @param children the page content
  * @param title optional page heading
@@ -66,6 +96,8 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
   const clear = useAuthStore((s) => s.clear)
   const isStaff = member ? STAFF_ROLES.includes(member.role) : false
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const aboutActive = ABOUT_NAV.some((link) => pathname.startsWith(link.to))
 
   /** Revokes the session server-side, clears local auth state, and returns to sign-in. */
   async function handleLogout() {
@@ -83,25 +115,75 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-background sticky top-0 z-40 border-b">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 lg:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 lg:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2 font-medium">
             <Logo size={32} className="shrink-0" />
             <span className="truncate">Hương Sen</span>
           </Link>
-          <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
-            {NAV_LINKS.map((link) => (
-              <Link key={link.to} to={link.to} className="hover:text-primary">
+
+          {/* Desktop nav (lg and up): the main links plus an "About us" dropdown for the rest. */}
+          <nav className="hidden items-center gap-1 text-sm font-medium lg:flex">
+            {PRIMARY_NAV.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === "/"}
+                className={({ isActive }) => cn(DESKTOP_LINK_CLASS, isActive && "text-primary")}
+              >
                 {t(link.labelKey)}
-              </Link>
+              </NavLink>
             ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    DESKTOP_LINK_CLASS,
+                    "flex cursor-pointer items-center gap-1",
+                    aboutActive && "text-primary",
+                  )}
+                >
+                  {t("nav.aboutClub")}
+                  <ChevronDown className="size-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="min-w-48">
+                {ABOUT_NAV.map((link) => (
+                  <DropdownMenuItem key={link.to} asChild className="cursor-pointer">
+                    <Link to={link.to}>
+                      <link.icon />
+                      {t(link.labelKey)}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
+
           <div className="flex shrink-0 items-center gap-2">
-            <LanguageToggle />
-            <ModeToggle />
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+              className={cn(
+                "border-primary/40 text-primary hover:bg-primary/10 hover:text-primary h-9 rounded-full px-3",
+                pathname.startsWith(STATEMENTS_NAV.to) && "bg-primary/10",
+              )}
+            >
+              <Link to={STATEMENTS_NAV.to}>
+                <FileText />
+                {t("nav.statements")}
+              </Link>
+            </Button>
+            {/* On phones/tablets these two live inside the menu Sheet to keep the bar uncluttered. */}
+            <div className="hidden items-center gap-2 lg:flex">
+              <LanguageToggle />
+              <ModeToggle />
+            </div>
             <NotificationBell />
 
-            {/* Desktop-only: full auth controls (nav links + these fit fine at md and up). */}
-            <div className="hidden md:block">
+            {/* Desktop-only: full auth controls (nav links + these fit fine at lg and up). */}
+            <div className="hidden lg:block">
               {member ? (
                 <DropdownMenu>
                   <Tooltip>
@@ -160,42 +242,71 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
               )}
             </div>
 
-            {/* Mobile-only: hamburger opening a Sheet with nav links + auth actions. */}
+            {/* Below lg: hamburger opening a Sheet with nav links, settings and account actions. */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <SheetTrigger asChild>
-                    <Button variant="outline" size="icon" className="md:hidden" aria-label={t("common.openMenu")}>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="size-10 cursor-pointer lg:hidden"
+                      aria-label={t("common.openMenu")}
+                    >
                       <Menu />
                     </Button>
                   </SheetTrigger>
                 </TooltipTrigger>
                 <TooltipContent>{t("common.openMenu")}</TooltipContent>
               </Tooltip>
-              <SheetContent side="right" className="flex flex-col">
-                <SheetHeader>
+              <SheetContent
+                side="right"
+                className="gap-0 p-0"
+                // Radix would focus the language toggle and pop its tooltip open, so focus the panel instead.
+                onOpenAutoFocus={(event) => {
+                  event.preventDefault()
+                  ;(event.currentTarget as HTMLElement | null)?.focus()
+                }}
+              >
+                <SheetHeader className="border-b p-4">
                   <SheetTitle className="flex items-center gap-2">
                     <Logo size={24} />
                     <span>Hương Sen</span>
                   </SheetTitle>
                 </SheetHeader>
-                <nav className="flex flex-col gap-1 px-4">
+                <nav className="flex flex-col gap-1 overflow-y-auto p-3">
                   {NAV_LINKS.map((link) => (
-                    <Link
+                    <NavLink
                       key={link.to}
                       to={link.to}
-                      className="hover:bg-accent hover:text-accent-foreground rounded-md px-3 py-2 text-sm font-medium"
+                      end={link.to === "/"}
                       onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                          isActive ? "bg-primary/10 text-primary" : "hover:bg-accent hover:text-accent-foreground",
+                        )
+                      }
                     >
+                      <link.icon className="size-4" />
                       {t(link.labelKey)}
-                    </Link>
+                    </NavLink>
                   ))}
                 </nav>
-                <Separator className="mx-4 w-auto" />
-                <div className="flex flex-col gap-2 px-4">
+
+                <div className="mt-auto flex flex-col gap-3 border-t p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground text-sm">{t("language.title")}</span>
+                    <LanguageToggle />
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground text-sm">{t("common.appearance")}</span>
+                    <ModeToggle />
+                  </div>
+                  <Separator />
                   {member ? (
                     <>
-                      <div className="flex flex-col px-3 text-sm">
+                      <div className="flex flex-col text-sm">
                         <span className="truncate font-medium">{member.fullName}</span>
                         <span className="text-muted-foreground truncate text-xs">{member.email}</span>
                       </div>
@@ -229,14 +340,14 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
                       </Button>
                     </>
                   ) : (
-                    <>
+                    <div className="grid grid-cols-2 gap-2">
                       <Button variant="outline" asChild onClick={() => setMobileMenuOpen(false)}>
                         <Link to="/auth/sign-in">{t("auth.login")}</Link>
                       </Button>
                       <Button asChild onClick={() => setMobileMenuOpen(false)}>
                         <Link to="/auth/sign-up">{t("auth.signUp")}</Link>
                       </Button>
-                    </>
+                    </div>
                   )}
                 </div>
               </SheetContent>

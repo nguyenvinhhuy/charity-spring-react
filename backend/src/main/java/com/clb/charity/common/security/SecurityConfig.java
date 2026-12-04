@@ -47,6 +47,17 @@ public class SecurityConfig {
     private final OAuth2LoginSuccessHandler oauth2SuccessHandler;
     private final OAuth2LoginFailureHandler oauth2FailureHandler;
 
+    /**
+     * Creates the security configuration with its collaborators.
+     *
+     * @param jwtAuthFilter the filter that authenticates JWT bearer tokens
+     * @param appProperties the application properties (CORS origins etc.)
+     * @param objectMapper the mapper used to write ProblemDetail bodies
+     * @param clientRegistrationRepository the optional OAuth2 client registrations
+     * @param cookieAuthRequestRepository the cookie-backed OAuth2 authorization request store
+     * @param oauth2SuccessHandler the handler for successful social logins
+     * @param oauth2FailureHandler the handler for failed social logins
+     */
     public SecurityConfig(JwtAuthFilter jwtAuthFilter, AppProperties appProperties, ObjectMapper objectMapper,
                           ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
                           HttpCookieOAuth2AuthorizationRequestRepository cookieAuthRequestRepository,
@@ -61,6 +72,13 @@ public class SecurityConfig {
         this.oauth2FailureHandler = oauth2FailureHandler;
     }
 
+    /**
+     * Builds the stateless security filter chain with the per-route authorization rules.
+     *
+     * @param http the HTTP security builder
+     * @return the configured filter chain
+     * @throws Exception when the chain cannot be built
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -172,7 +190,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, API + "/inquiries/*/handled").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, API + "/inquiries/*").hasAnyRole("CONTRIBUTOR", "ADMIN")
 
+                        // ── Statements (financial transparency documents) ─
+                        .requestMatchers(HttpMethod.DELETE, API + "/statements/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, API + "/statements").hasAnyRole("CONTRIBUTOR", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, API + "/statements/*").hasAnyRole("CONTRIBUTOR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, API + "/statements/**").permitAll()
+
                         // ── Settings ──────────────────────────────────────
+                        // The public view (no staff-only data) backs the transparency page for anonymous visitors.
+                        .requestMatchers(HttpMethod.GET, API + "/settings/bank/public").permitAll()
                         // Reading the bank account is staff-only (pre-fills campaign form); changing it is ADMIN-only.
                         .requestMatchers(HttpMethod.GET, API + "/settings/bank").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, API + "/settings/bank").hasRole("ADMIN")
@@ -181,6 +207,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, API + "/reports/**").hasAnyRole("MEMBER", "CONTRIBUTOR", "ADMIN")
 
                         // ── Media upload ──────────────────────────────────
+                        // PDF documents (statements etc.) are staff-only; must precede the "/media/**" catch-all.
+                        .requestMatchers(HttpMethod.POST, API + "/media/documents").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         // Any authenticated member may upload (e.g. their own avatar).
                         .requestMatchers(HttpMethod.POST, API + "/media/**").authenticated()
 
@@ -210,6 +238,11 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Builds the CORS policy from the configured allowed origins.
+     *
+     * @return the CORS configuration source
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
@@ -222,17 +255,38 @@ public class SecurityConfig {
         return source;
     }
 
+    /**
+     * Builds the entry point that answers unauthenticated requests with a 401 ProblemDetail.
+     *
+     * @return the authentication entry point
+     */
     private AuthenticationEntryPoint problemAuthenticationEntryPoint() {
         return (request, response, ex) -> writeProblem(request, response, HttpStatus.UNAUTHORIZED,
                 "Unauthorized", "unauthorized",
                 ex.getMessage() != null ? ex.getMessage() : "Authentication is required");
     }
 
+    /**
+     * Builds the handler that answers forbidden requests with a 403 ProblemDetail.
+     *
+     * @return the access denied handler
+     */
     private AccessDeniedHandler problemAccessDeniedHandler() {
         return (request, response, ex) -> writeProblem(request, response, HttpStatus.FORBIDDEN,
                 "Forbidden", "access-denied", "You do not have permission to access this resource");
     }
 
+    /**
+     * Writes an RFC 9457 ProblemDetail JSON body for a security rejection that never reaches the exception handler.
+     *
+     * @param request the rejected request
+     * @param response the response to write to
+     * @param status the HTTP status
+     * @param title the problem title
+     * @param typeSlug the problem type suffix
+     * @param detail the human-readable detail
+     * @throws java.io.IOException when writing the response fails
+     */
     private void writeProblem(HttpServletRequest request, HttpServletResponse response,
                               HttpStatus status, String title, String typeSlug, String detail)
             throws java.io.IOException {

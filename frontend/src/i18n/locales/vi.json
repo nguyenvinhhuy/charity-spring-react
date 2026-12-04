@@ -16,6 +16,7 @@
     "faqs": "Câu hỏi thường gặp",
     "faqManage": "Quản lý FAQ",
     "about": "Giới thiệu",
+    "aboutClub": "Về CLB",
     "contact": "Liên hệ",
     "inquiriesManage": "Quản lý liên hệ",
     "partnersManage": "Quản lý đơn vị kết hợp",
@@ -24,7 +25,9 @@
     "groupDashboards": "Bảng điều khiển",
     "groupApps": "Ứng dụng",
     "groupPages": "Trang khác",
-    "adminDashboard": "Trang quản trị"
+    "adminDashboard": "Trang quản trị",
+    "statements": "Sao kê",
+    "statementsManage": "Sao kê"
   },
   "userMenu": {
     "profile": "Hồ sơ",
@@ -135,6 +138,7 @@
     "noImage": "Chưa có ảnh",
     "scrollToTop": "Lên đầu trang",
     "openMenu": "Mở menu",
+    "appearance": "Giao diện",
     "closeMenu": "Đóng menu",
     "previousPage": "Trang trước",
     "nextPage": "Trang sau",
@@ -244,7 +248,9 @@
       "bankAccountNameRequired": "Vui lòng nhập tên chủ tài khoản",
       "maxLength100": "Tối đa 100 ký tự",
       "invalidUrl": "Đường dẫn không hợp lệ",
-      "startDateRequired": "Vui lòng chọn ngày bắt đầu"
+      "startDateRequired": "Vui lòng chọn ngày bắt đầu",
+      "albumLabel": "Album ảnh chiến dịch",
+      "albumHint": "Hiển thị trên trang chi tiết chiến dịch, kèm chú thích khi xem phóng to."
     },
     "donations": {
       "title": "Quản lý quyên góp",
@@ -474,7 +480,13 @@
     "italic": "In nghiêng",
     "heading": "Tiêu đề",
     "bulletList": "Danh sách gạch đầu dòng",
-    "numberedList": "Danh sách đánh số"
+    "numberedList": "Danh sách đánh số",
+    "link": "Chèn liên kết",
+    "linkPlaceholder": "https://...",
+    "linkApply": "Áp dụng",
+    "linkRemove": "Gỡ liên kết",
+    "image": "Chèn ảnh",
+    "imageUploading": "Đang tải ảnh lên..."
   },
   "faqManage": {
     "title": "Quản lý FAQ",
@@ -597,9 +609,12 @@
         "maxLength500": "Tối đa 500 ký tự",
         "maxLength50000": "Tối đa 50000 ký tự",
         "tagsCountMax": "Tối đa 10 thẻ",
-        "tagsLengthMax": "Mỗi thẻ tối đa 30 ký tự"
+        "tagsLengthMax": "Mỗi thẻ tối đa 30 ký tự",
+        "albumLabel": "Album ảnh hoạt động",
+        "albumHint": "Hiển thị ở cuối bài viết. Ảnh chèn giữa bài thì dùng nút chèn ảnh trong trình soạn thảo."
       }
-    }
+    },
+    "album": "Hình ảnh hoạt động ({{count}})"
   },
   "inquiries": {
     "pageTitle": "Quản lý liên hệ",
@@ -792,6 +807,7 @@
   "reactions": {
     "loginPrompt": "Đăng nhập để bày tỏ cảm xúc",
     "addReaction": "Bày tỏ cảm xúc",
+    "viewReactors": "Xem người đã bày tỏ {{type}} ({{count}})",
     "types": {
       "LIKE": "Thích",
       "LOVE": "Yêu thích",
@@ -847,12 +863,12 @@
     "viewOnThienNguyen": "Xem trên thiennguyen.app",
     "eventDates": "Ngày thực hiện chương trình",
     "donationInfo": "Thông tin quyên góp",
-    "images": "Hình ảnh chiến dịch"
+    "images": "Hình ảnh chiến dịch ({{count}})"
   },
   "home": {
     "heroSubtitle": "Cùng theo dõi minh bạch từng chiến dịch và đồng hành cùng CLB trên hành trình sẻ chia yêu thương.",
     "heroCtaCampaigns": "Xem chiến dịch",
-    "heroCtaJoin": "Tham gia CLB",
+    "heroCtaAbout": "Tìm hiểu về CLB",
     "statsRaised": "Tổng quyên góp",
     "statsCampaigns": "Chiến dịch đang chạy",
     "statsDonors": "Lượt ủng hộ",
@@ -876,6 +892,11 @@
     "ctaTitle": "Cùng chung tay lan tỏa yêu thương",
     "ctaSubtitle": "Tham gia CLB Hương Sen để cùng chúng tôi mang yêu thương đến với cộng đồng.",
     "ctaButton": "Tham gia ngay",
+    "ctaHaveAccount": "Đã có tài khoản?",
+    "ctaMemberTitle": "Cảm ơn {{name}} đã đồng hành",
+    "ctaMemberSubtitle": "Hãy chọn một chiến dịch đang diễn ra để cùng CLB lan tỏa yêu thương.",
+    "ctaMemberButton": "Xem chiến dịch đang diễn ra",
+    "ctaStaffButton": "Vào trang quản trị",
     "trustTransparent": "Minh bạch trong từng khoản đóng góp",
     "trustCommunity": "Đồng hành cùng cộng đồng"
   },
@@ -884,17 +905,17 @@
     "description": "Câu chuyện, sứ mệnh và đội ngũ đứng sau CLB Hương Sen.",
     "missionBadge": "Sứ mệnh",
     "missionTitle": "Góp nhặt yêu thương, gieo trồng hạnh phúc",
-    "missionBody": "CLB Hương Sen hoạt động vì một cộng đồng nơi mọi hoàn cảnh khó khăn đều nhận được sự sẻ chia kịp thời, minh bạch và bền vững. Chúng tôi kết nối những tấm lòng hảo tâm với những nơi cần giúp đỡ nhất, thông qua các chiến dịch quyên góp và hoạt động tình nguyện thực tế.",
+    "missionBody": "CLB Thiện nguyện Hương Sen Đà Nẵng hoạt động vì một xã hội nhân ái, một đất nước hùng cường. Với mong muốn mọi hoàn cảnh khó khăn đều nhận được sự sẻ chia kịp thời, minh bạch và bền vững, chúng tôi kết nối những tấm lòng hảo tâm với những nơi cần giúp đỡ nhất, thông qua các chiến dịch quyên góp và hoạt động tình nguyện thực tế.",
     "storyTitle": "Hành trình của chúng tôi",
     "storyBody": "Từ những bước đi đầu tiên đến nay, CLB Hương Sen không ngừng mở rộng quy mô và cách thức hoạt động để mang lại giá trị thiết thực hơn cho cộng đồng.",
     "milestone1Title": "Thành lập CLB",
     "milestone1Desc": "Một nhóm sinh viên cùng chung lý tưởng thiện nguyện sáng lập CLB Hương Sen.",
-    "milestone2Title": "Mở rộng hoạt động",
-    "milestone2Desc": "Triển khai thêm nhiều chiến dịch quyên góp và chương trình tình nguyện tại chỗ.",
-    "milestone3Title": "Số hóa minh bạch",
-    "milestone3Desc": "Ra mắt nền tảng quản lý chiến dịch trực tuyến, công khai tiến độ quyên góp theo thời gian thực.",
-    "milestone4Title": "Kết nối cộng đồng",
-    "milestone4Desc": "Mở rộng mạng lưới thành viên, tình nguyện viên và các đơn vị đồng hành.",
+    "milestone2Title": "Chung tay phòng chống Covid-19",
+    "milestone2Desc": "Hỗ trợ phòng chống dịch Covid-19, tình nguyện tại chỗ.",
+    "milestone3Title": "Kết nối cộng đồng",
+    "milestone3Desc": "Kết nối những tấm lòng hảo tâm, thực hiện thiện nguyện minh bạch.",
+    "milestone4Title": "Số hóa minh bạch",
+    "milestone4Desc": "Ra mắt nền tảng quản lý chiến dịch trực tuyến, công khai tiến độ quyên góp theo thời gian thực.",
     "teamBadge": "Ban chủ nhiệm",
     "teamTitle": "Đội ngũ của chúng tôi"
   },
@@ -974,6 +995,124 @@
       "title": "Đã xảy ra lỗi",
       "description": "Ứng dụng gặp sự cố ngoài dự kiến. Vui lòng tải lại trang; nếu vẫn lỗi, hãy báo cho quản trị viên.",
       "reload": "Tải lại trang"
+    }
+  },
+  "media": {
+    "openPhoto": "Xem ảnh {{index}}",
+    "lightbox": {
+      "close": "Đóng",
+      "previous": "Ảnh trước",
+      "next": "Ảnh sau",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ"
+    },
+    "gallery": {
+      "reorder": "Kéo để sắp xếp",
+      "remove": "Xóa ảnh",
+      "captionPlaceholder": "Chú thích (tiếng Việt)",
+      "captionEnPlaceholder": "Chú thích (tiếng Anh, không bắt buộc)",
+      "altPlaceholder": "Mô tả ảnh cho người khiếm thị (alt)",
+      "add": "Thêm ảnh",
+      "hint": "Chọn hoặc kéo thả nhiều ảnh cùng lúc ({{count}}/{{max}}). Ảnh được nén trước khi tải lên.",
+      "uploading": "Đang tải ảnh {{done}}/{{total}}",
+      "badType": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+      "tooMany": "Tối đa {{max}} ảnh trong một album."
+    },
+    "figure": {
+      "remove": "Xóa ảnh khỏi bài",
+      "captionPlaceholder": "Chú thích dưới ảnh",
+      "altPlaceholder": "Mô tả ảnh (alt)"
+    },
+    "pdf": {
+      "notPdf": "Chỉ nhận file PDF.",
+      "tooLarge": "File PDF vượt quá 10MB. Hãy nén file rồi thử lại.",
+      "uploading": "Đang tải file lên…",
+      "choose": "Chọn file PDF",
+      "hint": "PDF, tối đa 10MB"
+    }
+  },
+  "statements": {
+    "title": "Minh bạch tài chính",
+    "description": "Toàn bộ sao kê thu – chi của CLB được công khai tại đây để mọi người cùng theo dõi.",
+    "viewerDescription": "Xem nội dung file sao kê",
+    "openNewTab": "Mở trong tab mới",
+    "download": "Tải về",
+    "view": "Xem",
+    "attachments": "Tài liệu sao kê ({{count}})",
+    "periodMonth": "Tháng {{month}}/{{year}}",
+    "periodYear": "Cả năm {{year}}",
+    "stat": {
+      "totalRaised": "Tổng đã nhận",
+      "fileCount": "File sao kê",
+      "latestPeriod": "Kỳ cập nhật gần nhất"
+    },
+    "bank": {
+      "title": "Tài khoản nhận ủng hộ của CLB",
+      "copy": "Sao chép số tài khoản",
+      "copied": "Đã sao chép số tài khoản"
+    },
+    "filter": {
+      "year": "Lọc theo năm",
+      "all": "Tất cả"
+    },
+    "empty": "Chưa có sao kê nào.",
+    "loading": "Đang tải…",
+    "loadMore": "Xem thêm",
+    "toast": {
+      "created": "Đã thêm sao kê",
+      "updated": "Đã cập nhật sao kê",
+      "deleted": "Đã xóa sao kê"
+    },
+    "manage": {
+      "title": "Quản lý sao kê",
+      "description": "Tải lên và quản lý các file sao kê công khai.",
+      "total": "{{count}} sao kê",
+      "add": "Thêm sao kê",
+      "cancel": "Hủy",
+      "loading": "Đang tải…",
+      "empty": "Chưa có sao kê nào.",
+      "open": "Mở file",
+      "edit": "Sửa sao kê",
+      "delete": "Xóa sao kê",
+      "table": {
+        "title": "Tiêu đề",
+        "period": "Kỳ",
+        "size": "Dung lượng"
+      },
+      "deleteDialog": {
+        "title": "Xóa sao kê?",
+        "description": "File sẽ bị xóa vĩnh viễn khỏi trang công khai và khỏi kho lưu trữ. Không thể hoàn tác.",
+        "deleting": "Đang xóa…"
+      }
+    },
+    "form": {
+      "titleRequired": "Vui lòng nhập tiêu đề.",
+      "titleMax": "Tiêu đề tối đa 200 ký tự.",
+      "yearInvalid": "Năm không hợp lệ.",
+      "fileRequired": "Vui lòng chọn file PDF.",
+      "editTitle": "Sửa sao kê",
+      "editDescription": "Cập nhật thông tin hoặc thay file PDF.",
+      "createDescription": "Tải lên file PDF sao kê và chọn kỳ tương ứng.",
+      "file": "File PDF",
+      "privacyNote": "Nhớ che tên và số tài khoản cá nhân trong file trước khi đăng công khai.",
+      "title": "Tiêu đề",
+      "titlePlaceholder": "VD: Sao kê tài khoản tháng 11/2026",
+      "titleEn": "Tiêu đề (tiếng Anh, không bắt buộc)",
+      "month": "Tháng",
+      "wholeYear": "Cả năm",
+      "monthOption": "Tháng {{month}}",
+      "year": "Năm",
+      "campaign": "Chiến dịch liên quan",
+      "noCampaign": "Không gắn chiến dịch",
+      "saving": "Đang lưu…",
+      "save": "Lưu thay đổi"
+    },
+    "newsField": {
+      "label": "Đính kèm sao kê",
+      "hint": "Tải lên file PDF sao kê của đợt này; file sẽ hiện ở cuối bài và trong trang Sao kê.",
+      "add": "Thêm file PDF",
+      "remove": "Bỏ file này",
+      "partialFailure": "Bài đã lưu nhưng {{count}} file sao kê chưa tải lên được. Hãy thêm lại trong mục Sao kê."
     }
   }
 }

@@ -43,6 +43,12 @@ const PAGE_SIZE = 20
 const VISIBLE_ROWS_HEIGHT = "22rem"
 const NOTIFICATIONS_QUERY_KEY = ["notifications"]
 
+/**
+ * Maps a notification's reference to the page it should open.
+ *
+ * @param n the notification
+ * @return the target path, or null when the notification links nowhere
+ */
 function referenceHref(n: AppNotification): string | null {
   switch (n.referenceType) {
     case "CAMPAIGN":
@@ -154,11 +160,13 @@ export function NotificationBell() {
   })
   const notifications = useMemo(() => notificationsPages?.pages.flatMap((p) => p.content) ?? [], [notificationsPages])
 
+  /** Fetches the next page of notifications when one is available. */
   function loadMore() {
     if (loadingMore || !hasMore) return
     void fetchNextPage()
   }
 
+  /** Loads more notifications when the list is scrolled near its bottom. */
   function handleScroll() {
     const el = scrollRef.current
     if (!el) return
@@ -192,6 +200,11 @@ export function NotificationBell() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
+  /**
+   * Marks a notification read and closes the popover.
+   *
+   * @param n the clicked notification
+   */
   function handleRowClick(n: AppNotification) {
     if (!n.read) {
       updateNotificationPages((content) => content.map((x) => (x.id === n.id ? { ...x, read: true } : x)))
@@ -202,12 +215,19 @@ export function NotificationBell() {
     setOpen(false)
   }
 
+  /**
+   * Removes a notification from the list and the server.
+   *
+   * @param id the notification id
+   * @param wasUnread whether it counted toward the unread badge
+   */
   function handleDelete(id: number, wasUnread: boolean) {
     updateNotificationPages((content) => content.filter((x) => x.id !== id))
     if (wasUnread) decrementUnread()
     deleteMutation.mutate(id)
   }
 
+  /** Marks every notification read. */
   function handleMarkAllRead() {
     const unread = notifications.filter((n) => !n.read).length
     updateNotificationPages((content) => content.map((n) => ({ ...n, read: true })))
@@ -215,6 +235,7 @@ export function NotificationBell() {
     markAllReadMutation.mutate()
   }
 
+  /** Sends the broadcast notification when its title and message are filled in. */
   function handleSendBroadcast() {
     if (!broadcastTitle.trim() || !broadcastMessage.trim()) return
     broadcastMutation.mutate({ title: broadcastTitle, message: broadcastMessage })
@@ -244,7 +265,7 @@ export function NotificationBell() {
         </TooltipTrigger>
         <TooltipContent>{t("notifications.title")}</TooltipContent>
       </Tooltip>
-      <PopoverContent align="end" className="w-96 p-0">
+      <PopoverContent align="end" className="w-[calc(100vw-2rem)] p-0 sm:w-96">
         <div className="flex items-center justify-between gap-2 p-3">
           <h3 className="text-sm font-semibold">{t("notifications.title")}</h3>
           <div className="flex items-center gap-1">

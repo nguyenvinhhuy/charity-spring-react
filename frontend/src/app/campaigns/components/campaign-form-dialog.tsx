@@ -15,6 +15,7 @@ import { useAuthStore } from "@/store/authStore"
 import type { CampaignDetail, CampaignSummary, CreateCampaignRequest } from "@/types/campaign"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { MoneyInput } from "@/shared/components/money-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -28,6 +29,9 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ImageUploadField, type ImageUploadHandle } from "@/components/image-upload-field"
+import { GalleryUploadField, type GalleryUploadHandle } from "@/features/media/components/gallery-upload-field"
+import type { ImageInput } from "@/features/media/types"
+import { Label } from "@/components/ui/label"
 import { CATEGORY_OPTIONS, categoryLabel } from "./campaign-constants"
 
 /**
@@ -177,14 +181,14 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
   const isEdit = Boolean(campaign)
   const isAdmin = useAuthStore((s) => s.member?.role) === "ADMIN"
   const thumbnailRef = useRef<ImageUploadHandle>(null)
+  const galleryRef = useRef<GalleryUploadHandle>(null)
 
   const form = useForm<CampaignFormValues>({
     resolver: zodResolver(campaignSchema),
     defaultValues: EMPTY_VALUES,
   })
 
-  // Pre-fills the club's default bank account for a new campaign; CONTRIBUTOR cannot change it
-  // (fields disabled below), and it saves ADMIN a lookup even though they are still free to override it.
+  // Pre-fills the club's default bank account; CONTRIBUTOR cannot change it, while ADMIN may still override it.
   const bankDefaultsQuery = useQuery({
     queryKey: ["bank-settings"],
     queryFn: getBankSettings,
@@ -200,9 +204,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
   // Keep the existing statementUrl on edit so an update does not wipe it (the form does not expose it).
   const statementUrl = detailQuery.data?.statementUrl ?? null
 
-  // Resets the form once the relevant fetch (bank defaults or campaign detail) has data, keyed on the
-  // dialog opening for a (possibly different) campaign — form.reset() is react-hook-form's own store,
-  // not a React state setter, so this effect isn't subject to the "fetch, then setState" restriction.
+  // form.reset() is react-hook-form's own store rather than a React state setter, so this effect is allowed.
   useEffect(() => {
     if (!open) return
     if (campaign) {
@@ -237,10 +239,12 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
    */
   async function onSubmit(values: CampaignFormValues) {
     let thumbnailUrl: string | null
+    let images: ImageInput[]
     try {
       thumbnailUrl = orNull((await thumbnailRef.current?.commit()) ?? values.thumbnailUrl ?? "")
+      images = (await galleryRef.current?.commit()) ?? []
     } catch {
-      return // ImageUploadField already surfaced the upload error.
+      return // The upload fields already surfaced the upload error.
     }
     const payload: CreateCampaignRequest = {
       title: values.title.trim(),
@@ -252,7 +256,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
       category: values.category,
       targetAmount: Number(values.targetAmount),
       thumbnailUrl,
-      images: [],
+      images,
       bankAccountNo: values.bankAccountNo.trim(),
       bankAccountName: values.bankAccountName.trim(),
       qrDescription: orNull(values.qrDescription),
@@ -297,6 +301,16 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                   </FormItem>
                 )}
               />
+
+              <div className="flex flex-col gap-2">
+                <Label>{t("campaigns.form.albumLabel")}</Label>
+                <p className="text-muted-foreground text-xs">{t("campaigns.form.albumHint")}</p>
+                <GalleryUploadField
+                  key={campaign?.id ?? "new"}
+                  ref={galleryRef}
+                  value={detailQuery.data?.images ?? []}
+                />
+              </div>
 
               {/* Bilingual content: Vietnamese is required, English is optional (falls back to VI). */}
               <Tabs defaultValue="vi">
@@ -424,7 +438,14 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                     <FormItem>
                       <FormLabel>{t("campaigns.form.targetAmountLabel")}</FormLabel>
                       <FormControl>
-                        <Input type="number" min={0} step={1000} {...field} />
+                        <MoneyInput
+                          id="campaign-target-amount"
+                          value={field.value === "" ? null : Number(field.value)}
+                          onValueChange={(v) => field.onChange(v == null ? "" : String(v))}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

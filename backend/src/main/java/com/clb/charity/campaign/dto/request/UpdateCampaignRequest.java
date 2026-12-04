@@ -1,6 +1,7 @@
 package com.clb.charity.campaign.dto.request;
 
 import com.clb.charity.campaign.domain.CampaignCategory;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -11,10 +12,7 @@ import org.jspecify.annotations.Nullable;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Editable campaign fields. Status, currentAmount and donorCount are changed
- * through their own dedicated endpoints, not here.
- */
+/** Editable campaign fields; status and amounts are changed through their own endpoints. */
 public record UpdateCampaignRequest(
         @NotBlank @Size(max = 255) String title,
         @Size(max = 500) @Nullable String summary,
@@ -23,7 +21,7 @@ public record UpdateCampaignRequest(
         @Size(max = 500) @Nullable String summaryEn,
         @Size(max = 50000) @Nullable String descriptionEn,
         @Size(max = 500) @Nullable String thumbnailUrl,
-        @Size(max = 10) @Nullable List<@Size(max = 300) String> images,
+        @Size(max = 100) @Nullable List<@Valid CampaignImageRequest> images,
         @Positive long targetAmount,
         @NotBlank @Pattern(regexp = "\\d+", message = "Bank account number must contain digits only") String bankAccountNo,
         @NotBlank String bankAccountName,

@@ -1,3 +1,5 @@
+import type { ImageInput, MediaImage } from "@/features/media/types"
+
 export interface PostSummary {
   id: number
   title: string
@@ -15,6 +17,7 @@ export interface PostSummary {
 export interface PostDetail extends PostSummary {
   content: string
   contentEn: string | null
+  images: MediaImage[]
   viewCount: number
   createdBy: number | null
   updatedAt: string
@@ -29,6 +32,8 @@ export interface CreatePostRequest {
   contentEn: string | null
   thumbnailUrl: string | null
   tags: string[]
+  /** The whole album in display order; omit to leave the stored album unchanged. */
+  images?: ImageInput[]
 }
 
 export type UpdatePostRequest = CreatePostRequest

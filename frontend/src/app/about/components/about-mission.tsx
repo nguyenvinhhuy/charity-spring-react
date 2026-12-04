@@ -9,7 +9,7 @@ export function AboutMission() {
   const { t } = useTranslation()
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16 text-center lg:px-6">
+    <section className="mx-auto max-w-3xl py-16 text-center">
       <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2 mx-auto">
         <HeartHandshake className="size-3" />
         {t("aboutPublic.missionBadge")}

@@ -10,6 +10,7 @@ import { getErrorMessage } from "@/api/axios"
 import type { CampaignSummary } from "@/types/campaign"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { MoneyInput } from "@/shared/components/money-input"
 import { Label } from "@/components/ui/label"
 import {
   Dialog,
@@ -53,8 +54,7 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
   const [donorName, setDonorName] = useState("")
   const [donatedAt, setDonatedAt] = useState(today())
 
-  // Resets the add-donation form fields each time the dialog opens, computed during render instead
-  // of an effect so React doesn't paint the stale values first.
+  // Resets the fields during render rather than in an effect so React never paints the stale values first.
   const [wasOpen, setWasOpen] = useState(false)
   if (open !== wasOpen) {
     setWasOpen(open)
@@ -128,13 +128,10 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="don-amount">{t("campaigns.donations.amountLabel")}</Label>
-            <Input
+            <MoneyInput
               id="don-amount"
-              type="number"
-              min={0}
-              step={1000}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              value={amount === "" ? null : Number(amount)}
+              onValueChange={(v) => setAmount(v == null ? "" : String(v))}
             />
           </div>
           <div className="flex flex-col gap-1.5">

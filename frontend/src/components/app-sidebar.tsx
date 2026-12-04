@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Calendar,
   CircleUser,
+  FileText,
   Handshake,
   Home,
   ListChecks,
@@ -32,7 +33,11 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
-/** Renders the app's primary sidebar with role-aware navigation groups and the current user's menu. */
+/**
+ * Renders the app's primary sidebar with role-aware navigation groups and the current user's menu.
+ *
+ * @param props the props forwarded to the underlying Sidebar
+ */
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation()
   const role = useAuthStore((s) => s.member?.role)
@@ -128,6 +133,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   title: t("nav.partnersManage"),
                   url: "/dashboard/partners",
                   icon: Handshake,
+                },
+              ]
+            : []),
+          ...(canManageCampaigns
+            ? [
+                {
+                  title: t("nav.statementsManage"),
+                  url: "/dashboard/statements",
+                  icon: FileText,
                 },
               ]
             : []),

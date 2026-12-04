@@ -11,7 +11,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DotPattern } from "@/components/dot-pattern"
 
-/** Renders one team member as a centered card: avatar, name, leadership title badge, and a short bio. */
+/**
+ * Renders one team member as a centered card with avatar, name, title badge and bio.
+ *
+ * @param member the team member to show
+ */
 function TeamMemberCard({ member }: { member: TeamMember }) {
   return (
     <Card className="h-full">
@@ -59,7 +63,7 @@ export function AboutTeam() {
   if (members.length === 0) return null
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
+    <section className="mx-auto max-w-6xl py-16">
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2 mx-auto">
           <Users className="size-3" />

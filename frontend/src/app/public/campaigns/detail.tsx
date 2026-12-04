@@ -13,9 +13,11 @@ import { ViewCountBadge } from "@/app/public/components/view-count-badge"
 import { CommentSection } from "@/app/public/components/comment-section"
 import { CampaignRegistrationCard } from "@/app/public/campaigns/components/campaign-registration-card"
 import { Badge } from "@/components/ui/badge"
+import { PhotoAlbum } from "@/features/media/components/photo-album"
+import { StatementsSection } from "@/features/statement/components/statements-section"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { MoneyInput } from "@/shared/components/money-input"
 import { Progress } from "@/components/ui/progress"
 import {
   categoryLabel,
@@ -80,14 +82,14 @@ export default function PublicCampaignDetailPage() {
   return (
     <PublicLayout>
       <div className="mb-10 grid gap-8 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">{categoryLabel(t, campaign.category)}</Badge>
               <Badge className={STATUS_BADGE_CLASSES[campaign.status]}>{statusLabel(t, campaign.status)}</Badge>
               <ViewCountBadge count={campaign.viewCount} />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight break-words">
               {localized(i18n.language, campaign.title, campaign.titleEn)}
             </h1>
             {campaign.thumbnailUrl && (
@@ -112,20 +114,18 @@ export default function PublicCampaignDetailPage() {
             </p>
           )}
 
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">
+          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
             {localized(i18n.language, campaign.description, campaign.descriptionEn)}
           </p>
 
           {campaign.images.length > 0 && (
             <div className="flex flex-col gap-3">
-              <h2 className="font-semibold">{t("campaignsPublic.images")}</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {campaign.images.map((url) => (
-                  <img key={url} src={url} alt="" className="aspect-video w-full rounded-md object-cover" />
-                ))}
-              </div>
+              <h2 className="font-semibold">{t("campaignsPublic.images", { count: campaign.images.length })}</h2>
+              <PhotoAlbum images={campaign.images} />
             </div>
           )}
+
+          <StatementsSection filter={{ campaignId: campaign.id }} />
         </div>
 
         <div className="lg:col-span-1">
@@ -137,11 +137,9 @@ export default function PublicCampaignDetailPage() {
               <CardContent className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-medium">{t("campaignsPublic.donationAmount")}</label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                  <MoneyInput
+                    value={amount === "" ? null : Number(amount)}
+                    onValueChange={(v) => setAmount(v == null ? "" : String(v))}
                     placeholder={t("campaignsPublic.donationAmountPlaceholder")}
                   />
                 </div>
@@ -155,16 +153,16 @@ export default function PublicCampaignDetailPage() {
                 <div className="flex flex-col gap-2 text-sm">
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">{t("campaignsPublic.bankAccountNo")}</span>
-                    <span className="font-medium">{campaign.bankAccountNo}</span>
+                    <span className="min-w-0 text-right font-medium break-all">{campaign.bankAccountNo}</span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">{t("campaignsPublic.bankAccountName")}</span>
-                    <span className="font-medium">{campaign.bankAccountName}</span>
+                    <span className="min-w-0 text-right font-medium break-words">{campaign.bankAccountName}</span>
                   </div>
                   {campaign.qrDescription && (
                     <div className="flex justify-between gap-2">
                       <span className="text-muted-foreground">{t("campaignsPublic.transferNote")}</span>
-                      <span className="font-medium">{campaign.qrDescription}</span>
+                      <span className="min-w-0 text-right font-medium break-words">{campaign.qrDescription}</span>
                     </div>
                   )}
                 </div>

@@ -14,7 +14,11 @@ import { localized } from "@/app/campaigns/components/campaign-constants"
 
 const LATEST_COUNT = 3
 
-/** Formats an ISO date string as a short localized date. */
+/**
+ * Formats an ISO date string as a short localized date.
+ *
+ * @param iso the ISO timestamp
+ */
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("vi-VN")
 }
@@ -41,7 +45,7 @@ export function HomeLatestNews() {
   if (posts.length === 0) return null
 
   return (
-    <section className="border-t bg-muted/30">
+    <section className="-mx-4 border-t bg-muted/30 lg:-mx-6">
       <div className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>

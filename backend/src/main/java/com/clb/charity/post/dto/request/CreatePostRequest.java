@@ -1,5 +1,6 @@
 package com.clb.charity.post.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
@@ -14,6 +15,7 @@ public record CreatePostRequest(
         @Size(max = 500) @Nullable String summaryEn,
         @Size(max = 50000) @Nullable String contentEn,
         @Size(max = 500) @Nullable String thumbnailUrl,
-        @Size(max = 10) @Nullable List<@Size(max = 30) String> tags
+        @Size(max = 10) @Nullable List<@Size(max = 30) String> tags,
+        @Size(max = 100) @Nullable List<@Valid PostImageRequest> images
 ) {
 }

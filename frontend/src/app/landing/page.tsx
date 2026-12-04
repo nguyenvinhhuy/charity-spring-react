@@ -2,7 +2,7 @@
 
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
-import { ArrowRight, HandHeart, HeartHandshake, ShieldCheck, Sparkles, Users } from "lucide-react"
+import { ArrowRight, HandHeart, HeartHandshake, Info, LayoutDashboard, ShieldCheck, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 import { PublicLayout } from "@/components/layouts/public-layout"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator"
 import { DotPattern } from "@/components/dot-pattern"
 import { Logo } from "@/components/logo"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
+import { useAuthStore } from "@/store/authStore"
 import { HomeStats } from "./components/home-stats"
 import { HomeHowItWorks } from "./components/home-how-it-works"
 import { HomeFeaturedCampaigns } from "./components/home-featured-campaigns"
@@ -20,6 +21,8 @@ import { HomePartners } from "./components/home-partners"
 /** Renders the public home page: hero, donation totals, featured campaigns, latest news, and a closing CTA. */
 export default function LandingPage() {
   const { t } = useTranslation()
+  const member = useAuthStore((s) => s.member)
+  const isStaff = member?.role === "ADMIN" || member?.role === "CONTRIBUTOR"
 
   return (
     <PublicLayout>
@@ -60,9 +63,9 @@ export default function LandingPage() {
               </Link>
             </Button>
             <Button variant="outline" size="lg" className="text-base" asChild>
-              <Link to="/auth/sign-up">
-                <Users />
-                {t("home.heroCtaJoin")}
+              <Link to="/about">
+                <Info />
+                {t("home.heroCtaAbout")}
               </Link>
             </Button>
           </motion.div>
@@ -89,7 +92,7 @@ export default function LandingPage() {
       <HomeLatestNews />
       <HomePartners />
 
-      <section className="border-t bg-muted/80 py-16 lg:py-24">
+      <section className="-mx-4 border-t bg-muted/80 py-16 lg:-mx-6 lg:py-24">
         <motion.div
           className="mx-auto max-w-3xl px-4 text-center lg:px-6"
           initial="hidden"
@@ -105,22 +108,43 @@ export default function LandingPage() {
           </motion.div>
 
           <motion.h2 variants={fadeInUp} className="mb-4 text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-            {t("home.ctaTitle")}
+            {member ? t("home.ctaMemberTitle", { name: member.fullName }) : t("home.ctaTitle")}
           </motion.h2>
           <motion.p
             variants={fadeInUp}
             className="text-muted-foreground mx-auto mb-8 max-w-2xl text-balance lg:text-lg"
           >
-            {t("home.ctaSubtitle")}
+            {member ? t("home.ctaMemberSubtitle") : t("home.ctaSubtitle")}
           </motion.p>
 
-          <motion.div variants={fadeInUp}>
+          <motion.div variants={fadeInUp} className="flex flex-col items-center gap-3">
+            {/* One primary action, matched to who is looking: guests join, members give, staff manage. */}
             <Button size="lg" className="px-8 py-6 text-lg font-medium" asChild>
-              <Link to="/auth/sign-up">
-                {t("home.ctaButton")}
-                <ArrowRight />
-              </Link>
+              {!member ? (
+                <Link to="/auth/sign-up">
+                  {t("home.ctaButton")}
+                  <ArrowRight />
+                </Link>
+              ) : isStaff ? (
+                <Link to="/dashboard">
+                  <LayoutDashboard />
+                  {t("home.ctaStaffButton")}
+                </Link>
+              ) : (
+                <Link to="/campaigns">
+                  {t("home.ctaMemberButton")}
+                  <ArrowRight />
+                </Link>
+              )}
             </Button>
+            {!member && (
+              <p className="text-muted-foreground text-sm">
+                {t("home.ctaHaveAccount")}{" "}
+                <Link to="/auth/sign-in" className="text-primary font-medium underline underline-offset-4">
+                  {t("auth.login")}
+                </Link>
+              </p>
+            )}
           </motion.div>
 
           <motion.div
@@ -131,7 +155,7 @@ export default function LandingPage() {
               <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
               {t("home.trustTransparent")}
             </span>
-            <Separator orientation="vertical" className="!h-4" />
+            <Separator orientation="vertical" className="!h-4 max-sm:hidden" />
             <span className="flex items-center gap-2">
               <HandHeart className="size-4 text-primary" />
               {t("home.trustCommunity")}

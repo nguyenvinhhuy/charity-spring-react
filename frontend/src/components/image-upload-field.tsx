@@ -21,12 +21,7 @@ export interface ImageUploadHandle {
 }
 
 /**
- * A single-image upload dropzone: click anywhere to pick a file, preview it locally, and upload it
- * lazily only when the caller invokes {@link ImageUploadHandle.commit} (typically on form submit) —
- * so cancelling the form never leaves an unattached image on Cloudinary. Preview is shown at the same
- * ratio it renders at on the public site (a true WYSIWYG of the final crop, not just a small icon next
- * to a button). The "3/2" ratio crops to fill (photo thumbnails); "square" letterboxes without
- * cropping (logos/emblems, which are often non-square with a transparent background).
+ * Renders a single-image dropzone that previews the pick locally and uploads it on demand.
  *
  * @param value the currently saved image URL, or an empty string when none is set
  * @param aspectRatio the preview shape
@@ -39,28 +34,32 @@ export function ImageUploadField({
 }: ImageUploadFieldProps & { ref?: Ref<ImageUploadHandle> }) {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [pendingFile, setPendingFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState("")
+  const [pending, setPending] = useState<{ file: File; previewUrl: string } | null>(null)
+  const pendingFile = pending?.file ?? null
   const [uploading, setUploading] = useState(false)
+  // "3/2" crops to fill (photos); "square" letterboxes so non-square logos are not cropped.
   const isSquare = aspectRatio === "square"
 
+  // Releases the object URL whenever the picked file is replaced, cleared, or the field unmounts.
+  const previewUrl = pending?.previewUrl
   useEffect(() => {
-    if (!pendingFile) {
-      setPreviewUrl("")
-      return
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
     }
-    const objectUrl = URL.createObjectURL(pendingFile)
-    setPreviewUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [pendingFile])
+  }, [previewUrl])
 
   useImperativeHandle(ref, () => ({
+    /**
+     * Uploads the picked image, if any.
+     *
+     * @return the uploaded image URL, or the current value when nothing new was picked
+     */
     async commit() {
       if (!pendingFile) return value
       setUploading(true)
       try {
         const { url } = await uploadImage(pendingFile)
-        setPendingFile(null)
+        setPending(null)
         return url
       } catch (err) {
         toast.error(getErrorMessage(err))
@@ -71,13 +70,18 @@ export function ImageUploadField({
     },
   }))
 
+  /**
+   * Remembers the chosen file and shows a local preview.
+   *
+   * @param event the input change event
+   */
   function onPick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (file) setPendingFile(file)
+    if (file) setPending({ file, previewUrl: URL.createObjectURL(file) })
     event.target.value = ""
   }
 
-  const displayUrl = pendingFile ? previewUrl : value
+  const displayUrl = pending ? pending.previewUrl : value
 
   return (
     <div>

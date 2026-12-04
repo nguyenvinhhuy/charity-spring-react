@@ -1,6 +1,9 @@
 package com.clb.charity.campaign;
 
 import com.clb.charity.campaign.domain.Campaign;
+import com.clb.charity.campaign.domain.CampaignImage;
+import com.clb.charity.campaign.dto.request.CampaignImageRequest;
+import com.clb.charity.campaign.dto.response.CampaignImageResponse;
 import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
@@ -32,6 +35,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -152,6 +156,107 @@ class CampaignServiceTest {
         assertEquals("1234567890", result.bankAccountNo());
         assertEquals("CLB Thiện Nguyện", result.bankAccountName());
         verify(clubSettingsService, never()).get();
+    }
+
+    private UpdateCampaignRequest updateRequestWith(String thumbnailUrl, List<CampaignImageRequest> images) {
+        return new UpdateCampaignRequest(
+                "Áo ấm vùng cao", "summary", "<p>desc</p>",
+                null, null, null,
+                thumbnailUrl, images,
+                50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho", null, null,
+                CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+    }
+
+    private static CampaignImage image(Campaign campaign, String url, int sortOrder) {
+        CampaignImage image = new CampaignImage();
+        image.setCampaign(campaign);
+        image.setUrl(url);
+        image.setSortOrder(sortOrder);
+        return image;
+    }
+
+    @Test
+    void create_persistsAlbumInRequestOrder() {
+        when(campaignRepository.existsBySlug("ao-am-vung-cao")).thenReturn(false);
+        when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
+        CreateCampaignRequest request = new CreateCampaignRequest(
+                "Áo ấm vùng cao", "summary", "<p>desc</p>",
+                null, null, null,
+                null, List.of(new CampaignImageRequest("https://x/a.jpg", "Cap A", "Cap A en", "alt A"),
+                        new CampaignImageRequest("https://x/b.jpg", null, null, null)),
+                50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho",
+                null, CampaignCategory.CHILDREN, LocalDate.of(2026, 1, 1), null, null, null, null);
+
+        CampaignDetailResponse result = campaignService.create(request, 1L, Role.ADMIN);
+
+        assertEquals(2, result.images().size());
+        assertEquals("https://x/a.jpg", result.images().get(0).url());
+        assertEquals("Cap A", result.images().get(0).caption());
+        assertEquals("Cap A en", result.images().get(0).captionEn());
+        assertEquals("alt A", result.images().get(0).alt());
+        assertEquals(0, result.images().get(0).sortOrder());
+        assertEquals(1, result.images().get(1).sortOrder());
+    }
+
+    @Test
+    void update_nullImagesLeavesAlbumUntouched() {
+        Campaign campaign = draftCampaign();
+        campaign.getImages().add(image(campaign, "https://x/a.jpg", 0));
+        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CampaignDetailResponse result = campaignService.update(1L, updateRequestWith(null, null), Role.ADMIN);
+
+        assertEquals(1, result.images().size());
+        verify(storageService, never()).deleteByUrl(any());
+    }
+
+    @Test
+    void update_diffsAlbumReordersKeepsAndDeletesDroppedImages() {
+        Campaign campaign = draftCampaign();
+        campaign.getImages().add(image(campaign, "https://x/a.jpg", 0));
+        campaign.getImages().add(image(campaign, "https://x/b.jpg", 1));
+        campaign.getImages().add(image(campaign, "https://x/c.jpg", 2));
+        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CampaignDetailResponse result = campaignService.update(1L, updateRequestWith(null, List.of(
+                new CampaignImageRequest("https://x/c.jpg", "new caption", null, null),
+                new CampaignImageRequest("https://x/a.jpg", null, null, null),
+                new CampaignImageRequest("https://x/d.jpg", null, null, null))), Role.ADMIN);
+
+        assertEquals(List.of("https://x/c.jpg", "https://x/a.jpg", "https://x/d.jpg"),
+                result.images().stream().map(CampaignImageResponse::url).toList());
+        assertEquals("new caption", result.images().get(0).caption());
+        assertEquals(List.of(0, 1, 2), result.images().stream().map(CampaignImageResponse::sortOrder).toList());
+        verify(storageService).deleteByUrl("https://x/b.jpg");
+        verify(storageService, never()).deleteByUrl("https://x/a.jpg");
+        verify(storageService, never()).deleteByUrl("https://x/c.jpg");
+    }
+
+    @Test
+    void update_doesNotDeleteOldThumbnailStillUsedInAlbum() {
+        Campaign campaign = draftCampaign();
+        campaign.setThumbnailUrl("https://x/cover.jpg");
+        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        campaignService.update(1L, updateRequestWith("https://x/new.jpg",
+                List.of(new CampaignImageRequest("https://x/cover.jpg", null, null, null))), Role.ADMIN);
+
+        verify(storageService, never()).deleteByUrl(any());
+    }
+
+    @Test
+    void update_deletesReplacedThumbnail() {
+        Campaign campaign = draftCampaign();
+        campaign.setThumbnailUrl("https://x/old.jpg");
+        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        campaignService.update(1L, updateRequestWith("https://x/new.jpg", null), Role.ADMIN);
+
+        verify(storageService).deleteByUrl("https://x/old.jpg");
     }
 
     @Test

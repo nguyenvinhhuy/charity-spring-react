@@ -1,3 +1,5 @@
+import type { ImageInput, MediaImage } from "@/features/media/types"
+
 export type CampaignStatus = "DRAFT" | "ACTIVE" | "COMPLETED" | "CLOSED" | "ARCHIVED"
 
 export type CampaignCategory =
@@ -33,7 +35,7 @@ export interface CampaignSummary {
 export interface CampaignDetail extends CampaignSummary {
   description: string
   descriptionEn: string | null
-  images: string[]
+  images: MediaImage[]
   bankAccountNo: string
   bankAccountName: string
   qrDescription: string | null
@@ -56,7 +58,8 @@ export interface CreateCampaignRequest {
   category: CampaignCategory
   targetAmount: number
   thumbnailUrl: string | null
-  images: string[]
+  /** The whole album in display order; an empty array clears it. */
+  images: ImageInput[]
   bankAccountNo: string
   bankAccountName: string
   qrDescription: string | null

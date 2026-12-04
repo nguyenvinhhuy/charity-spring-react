@@ -4,7 +4,9 @@ import com.clb.charity.common.exception.DuplicateSlugException;
 import com.clb.charity.common.exception.PostNotFoundException;
 import com.clb.charity.common.util.SlugUtil;
 import com.clb.charity.post.domain.Post;
+import com.clb.charity.post.domain.PostImage;
 import com.clb.charity.post.dto.request.CreatePostRequest;
+import com.clb.charity.post.dto.request.PostImageRequest;
 import com.clb.charity.post.dto.request.UpdatePostRequest;
 import com.clb.charity.post.dto.response.PostActivityView;
 import com.clb.charity.post.dto.response.PostDetailResponse;
@@ -21,7 +23,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -31,6 +38,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final PostMapper postMapper;
     private final StorageService storageService;
+    private final InlineImageExtractor inlineImageExtractor;
 
     @Override
     public Page<PostSummaryResponse> list(@Nullable Boolean published, Pageable pageable) {
@@ -61,6 +69,8 @@ public class PostServiceImpl implements PostService {
         Post post = postMapper.toEntity(request);
         post.setSlug(slug);
         post.setCreatedBy(createdBy);
+        syncAlbum(post, request.images());
+        syncInlineImages(post);
         return postMapper.toDetail(postRepository.save(post));
     }
 
@@ -68,12 +78,16 @@ public class PostServiceImpl implements PostService {
     @Transactional
     public PostDetailResponse update(Long id, UpdatePostRequest request) {
         Post post = loadById(id);
-        String previousThumbnailUrl = post.getThumbnailUrl();
+        Set<String> previousUrls = referencedUrls(post);
         postMapper.updateEntity(request, post);
-        if (previousThumbnailUrl != null && !previousThumbnailUrl.equals(post.getThumbnailUrl())) {
-            storageService.deleteByUrl(previousThumbnailUrl);
-        }
-        return postMapper.toDetail(postRepository.save(post));
+        syncAlbum(post, request.images());
+        syncInlineImages(post);
+        Post saved = postRepository.save(post);
+        // Only URLs the post no longer uses anywhere (thumbnail, album, inline) are removed from storage.
+        Set<String> removedUrls = new LinkedHashSet<>(previousUrls);
+        removedUrls.removeAll(referencedUrls(saved));
+        removedUrls.forEach(storageService::deleteByUrl);
+        return postMapper.toDetail(saved);
     }
 
     @Override
@@ -90,6 +104,64 @@ public class PostServiceImpl implements PostService {
         return postRepository.findTop8ByOrderByCreatedAtDesc().stream()
                 .map(p -> new PostActivityView(p.getId(), p.getTitle(), p.getCreatedBy(), p.getCreatedAt()))
                 .toList();
+    }
+
+    /**
+     * Replaces the post's album with the requested photos in order, reusing existing rows that keep the same URL.
+     *
+     * @param post the post whose album is rewritten
+     * @param requested the desired album, or null to leave the current album untouched
+     */
+    private void syncAlbum(Post post, @Nullable List<PostImageRequest> requested) {
+        if (requested == null) {
+            return;
+        }
+        Map<String, PostImage> existingByUrl = new HashMap<>();
+        post.getImages().forEach(image -> existingByUrl.putIfAbsent(image.getUrl(), image));
+        List<PostImage> ordered = new ArrayList<>(requested.size());
+        for (int i = 0; i < requested.size(); i++) {
+            PostImageRequest item = requested.get(i);
+            PostImage image = existingByUrl.remove(item.url());
+            if (image == null) {
+                image = postMapper.toImageEntity(item);
+                image.setPost(post);
+            } else {
+                image.setCaption(item.caption());
+                image.setCaptionEn(item.captionEn());
+                image.setAlt(item.alt());
+            }
+            image.setSortOrder(i);
+            ordered.add(image);
+        }
+        post.getImages().clear();
+        post.getImages().addAll(ordered);
+    }
+
+    /**
+     * Rewrites the post's tracked inline-image URLs from the images currently embedded in its HTML bodies.
+     *
+     * @param post the post whose inline image set is synced in place
+     */
+    private void syncInlineImages(Post post) {
+        Set<String> embedded = inlineImageExtractor.extract(post.getContent(), post.getContentEn());
+        post.getInlineImageUrls().retainAll(embedded);
+        post.getInlineImageUrls().addAll(embedded);
+    }
+
+    /**
+     * Collects every stored-media URL the post currently references (thumbnail, album and inline images).
+     *
+     * @param post the post to inspect
+     * @return a mutable set of referenced URLs
+     */
+    private static Set<String> referencedUrls(Post post) {
+        Set<String> urls = new LinkedHashSet<>();
+        if (post.getThumbnailUrl() != null) {
+            urls.add(post.getThumbnailUrl());
+        }
+        post.getImages().forEach(image -> urls.add(image.getUrl()));
+        urls.addAll(post.getInlineImageUrls());
+        return urls;
     }
 
     /**

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { ArrowLeft } from "lucide-react"
-import DOMPurify from "dompurify"
 import { PublicLayout } from "@/components/layouts/public-layout"
 import { getPost, recordPostView } from "@/api/posts"
 import { getErrorMessage } from "@/api/axios"
@@ -15,6 +14,9 @@ import { ReactionBar } from "@/app/public/components/reaction-bar"
 import { ViewCountBadge } from "@/app/public/components/view-count-badge"
 import { CommentSection } from "@/app/public/components/comment-section"
 import { Badge } from "@/components/ui/badge"
+import { ArticleContent } from "@/features/media/components/article-content"
+import { PhotoAlbum } from "@/features/media/components/photo-album"
+import { StatementsSection } from "@/features/statement/components/statements-section"
 
 /**
  * Formats an ISO date string as a Vietnamese short date.
@@ -86,7 +88,6 @@ export default function NewsDetailPage() {
 
   const title = localized(i18n.language, post.title, post.titleEn)
   const content = localized(i18n.language, post.content, post.contentEn)
-  const sanitizedContent = DOMPurify.sanitize(content)
 
   return (
     <PublicLayout>
@@ -99,7 +100,7 @@ export default function NewsDetailPage() {
           {t("news.backToList")}
         </Link>
 
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight break-words sm:text-3xl">{title}</h1>
 
         {post.thumbnailUrl && (
           <img src={post.thumbnailUrl} alt={title} className="aspect-[3/2] w-full rounded-lg object-cover" />
@@ -119,10 +120,19 @@ export default function NewsDetailPage() {
 
         <ReactionBar target="posts" targetId={post.id} />
 
-        <div
-          className="[&_a]:text-primary [&_a]:underline [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:rounded-lg [&_li]:ml-4 [&_ol]:list-decimal [&_p]:my-3 [&_p]:leading-relaxed [&_ul]:list-disc"
-          dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+        <ArticleContent
+          html={content}
+          className="break-words [&_a]:break-all [&_a]:text-primary [&_a]:underline [&_figcaption]:text-muted-foreground [&_figcaption]:mt-2 [&_figcaption]:px-2 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figure]:my-6 [&_figure_img]:mx-auto [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_li]:ml-4 [&_ol]:list-decimal [&_p]:my-3 [&_p]:leading-relaxed [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto [&_ul]:list-disc"
         />
+
+        {post.images.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">{t("news.album", { count: post.images.length })}</h2>
+            <PhotoAlbum images={post.images} />
+          </section>
+        )}
+
+        <StatementsSection filter={{ postId: post.id }} />
 
         <CommentSection target="posts" targetId={post.id} />
       </article>

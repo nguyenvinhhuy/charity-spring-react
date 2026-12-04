@@ -16,6 +16,7 @@ public record PostDetailResponse(
         @Nullable String contentEn,
         @Nullable String thumbnailUrl,
         List<String> tags,
+        List<PostImageResponse> images,
         boolean isPublished,
         @Nullable Instant publishedAt,
         long viewCount,

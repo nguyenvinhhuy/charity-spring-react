@@ -15,6 +15,8 @@ const InquiriesManage = lazy(() => import("@/app/dashboard/inquiries/page"))
 const PartnersManage = lazy(() => import("@/app/dashboard/partners/page"))
 const Settings = lazy(() => import("@/app/dashboard/settings/page"))
 const Monitoring = lazy(() => import("@/features/monitoring/pages/monitoring-page"))
+const StatementsManage = lazy(() => import("@/features/statement/pages/statements-manage-page"))
+const PublicStatements = lazy(() => import("@/features/statement/pages/statements-page"))
 
 // Public content pages (Phase 2)
 const PublicCampaigns = lazy(() => import("@/app/public/campaigns/page"))
@@ -42,6 +44,8 @@ export interface RouteConfig {
   element: React.ReactNode
   /** When true, the route is wrapped in ProtectedRoute (requires authentication). */
   protected?: boolean
+  /** When true, signed-in members are redirected away (sign-in / sign-up / forgot-password pages). */
+  guestOnly?: boolean
   /** When set (implies protected), only members with this role may access. */
   requiredRole?: Role
   /** When set (implies protected), only members whose role is one of these may access. */
@@ -51,10 +55,7 @@ export interface RouteConfig {
 
 /** The application's route tree, consumed by AppRouter to render the matching Route elements. */
 export const routes: RouteConfig[] = [
-  // Public home — shown to everyone (anonymous, MEMBER, and staff alike). Staff
-  // are only redirected to /dashboard right after logging in (see login-form.tsx/
-  // signup-form.tsx); visiting "/" afterwards always shows the public site, so the
-  // sidebar's "Home" preview link actually previews it instead of bouncing back.
+  // Public home for everyone; staff only land on /dashboard right after login so the sidebar's "Home" previews this.
   {
     path: "/",
     element: <Landing />,
@@ -82,6 +83,10 @@ export const routes: RouteConfig[] = [
   {
     path: "/news/:slug",
     element: <PublicNewsDetail />,
+  },
+  {
+    path: "/statements",
+    element: <PublicStatements />,
   },
   {
     path: "/about",
@@ -148,6 +153,11 @@ export const routes: RouteConfig[] = [
     requiredRoles: ["ADMIN", "CONTRIBUTOR"],
   },
   {
+    path: "/dashboard/statements",
+    element: <StatementsManage />,
+    requiredRoles: ["ADMIN", "CONTRIBUTOR"],
+  },
+  {
     path: "/dashboard/settings",
     element: <Settings />,
     requiredRole: "ADMIN",
@@ -162,14 +172,17 @@ export const routes: RouteConfig[] = [
   {
     path: "/auth/sign-in",
     element: <SignIn />,
+    guestOnly: true,
   },
   {
     path: "/auth/sign-up",
     element: <SignUp />,
+    guestOnly: true,
   },
   {
     path: "/auth/forgot-password",
     element: <ForgotPassword />,
+    guestOnly: true,
   },
   {
     path: "/auth/callback",

@@ -62,7 +62,7 @@ export default function PublicCampaignsPage() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               <Input
                 value={search}
@@ -71,7 +71,7 @@ export default function PublicCampaignsPage() {
                   setPage(0)
                 }}
                 placeholder={t("campaignsPublic.searchPlaceholder")}
-                className="w-64 pl-9"
+                className="w-full pl-9 sm:w-64"
               />
             </div>
             <Select
@@ -81,7 +81,7 @@ export default function PublicCampaignsPage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -11,8 +10,9 @@ import { useAuthStore } from "@/store/authStore"
 import type { ReactionSummary, ReactionType } from "@/types/reaction"
 import { cn } from "@/lib/utils"
 import { initialsOf, colorOf } from "@/lib/avatar"
+import { useHoverPopover } from "@/shared/hooks/use-hover-popover"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 const REACTION_EMOJI: Record<ReactionType, string> = {
@@ -26,8 +26,7 @@ const REACTION_EMOJI: Record<ReactionType, string> = {
 
 const REACTION_ORDER: ReactionType[] = ["LIKE", "LOVE", "CELEBRATE", "LAUGH", "SURPRISED", "SAD"]
 
-// No WebSocket/SSE infrastructure exists yet, so other viewers' reactions only surface via this
-// periodic poll rather than instantly.
+// There is no WebSocket/SSE yet, so other viewers' reactions only surface through this periodic poll.
 const POLL_INTERVAL_MS = 10_000
 
 interface ReactionBarProps {
@@ -35,20 +34,100 @@ interface ReactionBarProps {
   targetId: number
 }
 
+interface ReactionPillProps {
+  type: ReactionType
+  count: number
+  names: string[]
+  isMine: boolean
+  disabled: boolean
+  onToggle: () => void
+}
+
 /**
- * Renders a Teams-style reaction bar. With no reactions yet, only a single "add reaction" button
- * shows; once any type has been picked, a pill appears per active type (plus the add-reaction
- * button), and hovering a pill reveals a scrollable list of who reacted with that type.
+ * Renders one reaction pill whose emoji toggles the caller's reaction and whose count lists who reacted.
+ *
+ * @param type the reaction type this pill represents
+ * @param count how many members reacted with this type
+ * @param names the display names of those members
+ * @param isMine whether the caller picked this type
+ * @param disabled whether toggling is temporarily blocked (a pick is in flight)
+ * @param onToggle callback invoked when the emoji is pressed
+ */
+function ReactionPill({ type, count, names, isMine, disabled, onToggle }: ReactionPillProps) {
+  const { t } = useTranslation()
+  const reactors = useHoverPopover()
+  const label = t(`reactions.types.${type}`)
+
+  return (
+    <Popover open={reactors.open} onOpenChange={reactors.onOpenChange}>
+      <PopoverAnchor asChild>
+        <div
+          {...reactors.hoverProps}
+          className={cn(
+            "flex items-center rounded-full border text-sm transition-colors",
+            isMine ? "border-primary bg-primary/10" : "hover:bg-muted",
+          )}
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={onToggle}
+                aria-label={label}
+                aria-pressed={isMine}
+                className="flex min-h-8 cursor-pointer items-center rounded-l-full py-1 pr-1 pl-2.5 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {REACTION_EMOJI[type]}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              {...reactors.triggerProps}
+              aria-label={t("reactions.viewReactors", { type: label, count })}
+              className="text-muted-foreground flex min-h-8 min-w-6 cursor-pointer items-center justify-center rounded-r-full py-1 pr-2.5 pl-1 text-xs"
+            >
+              {count}
+            </button>
+          </PopoverTrigger>
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        className="w-56 p-0"
+        align="start"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        {...reactors.hoverProps}
+      >
+        <div className="border-b px-3 py-2 text-sm font-medium">{label}</div>
+        <div className="max-h-64 overflow-y-auto py-1">
+          {names.map((name, index) => (
+            <div key={`${name}-${index}`} className="hover:bg-muted flex items-center gap-2 px-3 py-2">
+              <Avatar className="size-7">
+                <AvatarFallback className={colorOf(name)}>{initialsOf(name)}</AvatarFallback>
+              </Avatar>
+              <span className="truncate text-sm">{name}</span>
+            </div>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/**
+ * Renders a Teams-style reaction bar with one pill per active reaction type and an add-reaction button.
  *
  * @param target the kind of content being reacted to
  * @param targetId the target's id
  */
 export function ReactionBar({ target, targetId }: ReactionBarProps) {
   const { t } = useTranslation()
-  // `member` is persisted across reloads, unlike the in-memory `isAuthenticated` flag which resets
-  // on a hard page load until some other authenticated request re-hydrates it (see PublicLayout).
+  // `member` is persisted across reloads, unlike the in-memory `isAuthenticated` flag that resets on a hard load.
   const isAuthenticated = useAuthStore((s) => s.member !== null)
-  const [pickerOpen, setPickerOpen] = useState(false)
+  const picker = useHoverPopover()
   const queryClient = useQueryClient()
   const queryKey = ["reactions", target, targetId]
 
@@ -101,9 +180,13 @@ export function ReactionBar({ target, targetId }: ReactionBarProps) {
 
   if (!summary) return null
 
-  /** Sets, switches, or removes (if already picked) the caller's reaction, optimistically. */
+  /**
+   * Sets, switches, or removes the caller's reaction optimistically.
+   *
+   * @param type the reaction type that was picked
+   */
   function handlePick(type: ReactionType) {
-    setPickerOpen(false)
+    picker.onOpenChange(false)
     if (!isAuthenticated) {
       toast.error(t("reactions.loginPrompt"))
       return
@@ -116,55 +199,36 @@ export function ReactionBar({ target, targetId }: ReactionBarProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {activeTypes.map((type) => {
-        const count = summary.counts[type] ?? 0
-        const names = summary.reactorNames[type] ?? []
-        const isMine = summary.myReaction === type
+      {activeTypes.map((type) => (
+        <ReactionPill
+          key={type}
+          type={type}
+          count={summary.counts[type] ?? 0}
+          names={summary.reactorNames[type] ?? []}
+          isMine={summary.myReaction === type}
+          disabled={pickMutation.isPending}
+          onToggle={() => handlePick(type)}
+        />
+      ))}
 
-        return (
-          <HoverCard key={type} openDelay={150}>
-            <HoverCardTrigger asChild>
-              <button
-                type="button"
-                disabled={pickMutation.isPending}
-                onClick={() => handlePick(type)}
-                className={cn(
-                  "flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-                  isMine ? "border-primary bg-primary/10" : "hover:bg-muted",
-                )}
-              >
-                <span>{REACTION_EMOJI[type]}</span>
-                <span className="text-muted-foreground text-xs">{count}</span>
-              </button>
-            </HoverCardTrigger>
-            <HoverCardContent className="w-56 p-0" align="start">
-              <div className="border-b px-3 py-2 text-sm font-medium">{t(`reactions.types.${type}`)}</div>
-              <div className="max-h-64 overflow-y-auto py-1">
-                {names.map((name, index) => (
-                  <div key={`${name}-${index}`} className="hover:bg-muted flex items-center gap-2 px-3 py-2">
-                    <Avatar className="size-7">
-                      <AvatarFallback className={colorOf(name)}>{initialsOf(name)}</AvatarFallback>
-                    </Avatar>
-                    <span className="truncate text-sm">{name}</span>
-                  </div>
-                ))}
-              </div>
-            </HoverCardContent>
-          </HoverCard>
-        )
-      })}
-
-      <HoverCard open={pickerOpen} onOpenChange={setPickerOpen} openDelay={150} closeDelay={150}>
-        <HoverCardTrigger asChild>
+      <Popover open={picker.open} onOpenChange={picker.onOpenChange}>
+        <PopoverTrigger asChild>
           <button
             type="button"
+            {...picker.hoverProps}
+            {...picker.triggerProps}
             aria-label={t("reactions.addReaction")}
             className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 cursor-pointer items-center justify-center rounded-full border transition-colors"
           >
             <SmilePlus className="size-4" />
           </button>
-        </HoverCardTrigger>
-        <HoverCardContent className="w-auto p-1.5" align="start">
+        </PopoverTrigger>
+        <PopoverContent
+          className="w-auto p-1.5"
+          align="start"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          {...picker.hoverProps}
+        >
           <div className="flex items-center gap-1">
             {REACTION_ORDER.map((type) => (
               <Tooltip key={type}>
@@ -185,8 +249,8 @@ export function ReactionBar({ target, targetId }: ReactionBarProps) {
               </Tooltip>
             ))}
           </div>
-        </HoverCardContent>
-      </HoverCard>
+        </PopoverContent>
+      </Popover>
     </div>
   )
 }
