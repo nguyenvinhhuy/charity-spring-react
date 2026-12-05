@@ -51,8 +51,8 @@ export function FacebookPageWidget({ pageUrl }: FacebookPageWidgetProps) {
           data-tabs=""
           data-width={width}
           data-height="130"
-          data-small-header="false"
-          data-hide-cover="false"
+          data-small-header="true"
+          data-hide-cover="true"
           data-show-facepile="false"
         >
           <blockquote cite={pageUrl} className="fb-xfbml-parse-ignore">

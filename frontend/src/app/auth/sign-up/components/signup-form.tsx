@@ -4,6 +4,7 @@ import type { TFunction } from "i18next"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router"
+import { ArrowLeft } from "lucide-react"
 import { z } from "zod"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -90,15 +91,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
           <Form {...form}>
             <form className="p-6 md:p-8" onSubmit={form.handleSubmit(onSubmit)}>
               <div className="flex flex-col gap-6">
-                <div className="mb-2 flex justify-center">
-                  <Link to="/" className="flex items-center gap-2 font-medium">
-                    <div className="flex size-8 items-center justify-center">
-                      <Logo size={24} />
-                    </div>
-                    <span className="text-xl">Hương Sen</span>
-                  </Link>
-                </div>
-                <div className="flex flex-col items-center text-center">
+                <div className="mb-4 flex flex-col items-center text-center">
                   <h1 className="text-2xl font-bold">{t("auth.createAccount")}</h1>
                   <p className="text-muted-foreground text-balance">{t("auth.signupSubtitle")}</p>
                 </div>
@@ -192,14 +185,27 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
           </Form>
 
           <div className="from-primary/15 to-primary/5 relative hidden flex-col items-center justify-center gap-4 bg-gradient-to-br p-8 md:flex">
-            <Logo size={72} />
-            <div className="text-center">
-              <p className="text-lg font-semibold">{t("auth.orgName")}</p>
-              <p className="text-muted-foreground text-sm text-balance">{t("auth.taglineSignup")}</p>
-            </div>
+            <Link
+              to="/"
+              aria-label={t("auth.backToHome")}
+              className="group flex flex-col items-center gap-4 transition-opacity hover:opacity-85"
+            >
+              <Logo size={150} />
+              <div className="text-center">
+                <p className="text-lg font-semibold underline-offset-4 group-hover:underline">{t("auth.orgName")}</p>
+                <p className="text-muted-foreground text-sm text-balance">{t("auth.tagline")}</p>
+              </div>
+            </Link>
           </div>
         </CardContent>
       </Card>
+      <Link
+        to="/"
+        className="text-muted-foreground hover:text-primary mx-auto flex items-center gap-1.5 text-sm transition-colors md:hidden"
+      >
+        <ArrowLeft className="size-4" />
+        {t("auth.backToHome")}
+      </Link>
       <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
         {t("auth.termsNotice")}
       </div>

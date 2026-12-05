@@ -12,6 +12,7 @@ import com.clb.charity.program.repository.BeneficiaryTotals;
 import com.clb.charity.program.repository.ProgramBeneficiaryRepository;
 import com.clb.charity.program.repository.ProgramRepository;
 import com.clb.charity.program.service.ProgramService;
+import com.clb.charity.statement.service.StatementService;
 import com.clb.charity.program.service.impl.ProgramInsightServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,9 @@ class ProgramInsightServiceImplTest {
     @Mock
     private CampaignService campaignService;
 
+    @Mock
+    private StatementService statementService;
+
     private final ProgramMapper programMapper = Mappers.getMapper(ProgramMapper.class);
 
     private ProgramInsightServiceImpl service;
@@ -54,7 +58,7 @@ class ProgramInsightServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new ProgramInsightServiceImpl(
-                programRepository, beneficiaryRepository, programMapper, programService, campaignService);
+                programRepository, beneficiaryRepository, programMapper, programService, campaignService, statementService);
     }
 
     private Program program(long id, String slug) {
@@ -116,8 +120,29 @@ class ProgramInsightServiceImplTest {
     }
 
     @Test
-    void delete_delegatesWhenNoCampaignUsesTheProgram() {
+    void delete_isRefusedWhileRecipientsStillBelongToTheProgram() {
         when(campaignService.existsByProgramId(PROGRAM_ID)).thenReturn(false);
+        when(beneficiaryRepository.existsByProgramId(PROGRAM_ID)).thenReturn(true);
+
+        assertThrows(ProgramDeletionNotAllowedException.class, () -> service.delete(PROGRAM_ID));
+        verify(programService, never()).delete(PROGRAM_ID);
+    }
+
+    @Test
+    void delete_isRefusedWhileAStatementStillReferencesTheProgram() {
+        when(campaignService.existsByProgramId(PROGRAM_ID)).thenReturn(false);
+        when(beneficiaryRepository.existsByProgramId(PROGRAM_ID)).thenReturn(false);
+        when(statementService.existsByProgramId(PROGRAM_ID)).thenReturn(true);
+
+        assertThrows(ProgramDeletionNotAllowedException.class, () -> service.delete(PROGRAM_ID));
+        verify(programService, never()).delete(PROGRAM_ID);
+    }
+
+    @Test
+    void delete_delegatesWhenNothingIsAttachedToTheProgram() {
+        when(campaignService.existsByProgramId(PROGRAM_ID)).thenReturn(false);
+        when(beneficiaryRepository.existsByProgramId(PROGRAM_ID)).thenReturn(false);
+        when(statementService.existsByProgramId(PROGRAM_ID)).thenReturn(false);
 
         service.delete(PROGRAM_ID);
 

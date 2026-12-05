@@ -33,6 +33,7 @@ import { ModeToggle } from "@/components/mode-toggle"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
 import { FacebookPageWidget } from "@/components/facebook-page-widget"
+import { FACEBOOK_PAGE_URL, MAPS_URL } from "@/shared/config/site"
 import { NotificationBell } from "@/components/notification-bell"
 import {
   DropdownMenu,
@@ -75,8 +76,6 @@ const NAV_LINKS: NavLinkItem[] = [...PRIMARY_NAV, STATEMENTS_NAV, ...ABOUT_NAV]
 
 /** Base classes of a desktop nav link; the active route gets the primary color. */
 const DESKTOP_LINK_CLASS = "hover:text-primary rounded-md px-3 py-2 transition-colors"
-
-const FACEBOOK_PAGE_URL = "https://www.facebook.com/TNHuongsen"
 
 interface PublicLayoutProps {
   children: ReactNode
@@ -371,31 +370,48 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
       </main>
 
       <footer className="bg-muted/30 border-t">
-        <div className="mx-auto max-w-5xl px-4 py-10 lg:px-6">
-          <div className="grid gap-8 sm:grid-cols-3">
-            <div className="flex flex-col items-center gap-4 text-center">
+        <div className="mx-auto max-w-6xl px-4 py-10 lg:px-6">
+          <div className="grid gap-10 sm:grid-cols-3">
+            <div className="flex flex-col items-start gap-4">
               <Link to="/" className="flex items-center gap-2 font-medium">
                 <Logo size={28} />
                 <span>Hương Sen</span>
               </Link>
               <p className="text-muted-foreground text-sm">{t("auth.tagline")}</p>
-              <ul className="flex w-fit flex-col gap-3 text-left text-sm">
+              <ul className="flex w-fit flex-col gap-3 text-sm">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="text-primary mt-0.5 size-4 shrink-0" />
-                  <span>{t("contactPublic.addressValue")}</span>
+                  <a
+                    href={MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors hover:underline"
+                  >
+                    {t("contactPublic.addressValue")}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Phone className="text-primary mt-0.5 size-4 shrink-0" />
-                  <span>{t("contactPublic.phoneValue")}</span>
+                  <a
+                    href={`tel:${t("contactPublic.phoneValue").replace(/\s/g, "")}`}
+                    className="hover:text-primary transition-colors hover:underline"
+                  >
+                    {t("contactPublic.phoneValue")}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Mail className="text-primary mt-0.5 size-4 shrink-0" />
-                  <span>{t("contactPublic.emailValue")}</span>
+                  <a
+                    href={`mailto:${t("contactPublic.emailValue")}`}
+                    className="hover:text-primary transition-colors hover:underline"
+                  >
+                    {t("contactPublic.emailValue")}
+                  </a>
                 </li>
               </ul>
             </div>
 
-            <div className="sm:border-border sm:border-l sm:pl-8">
+            <div>
               <h3 className="text-muted-foreground mb-4 text-xs font-semibold tracking-widest uppercase">
                 {t("footer.quickLinks")}
               </h3>
@@ -410,7 +426,7 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
               </ul>
             </div>
 
-            <div className="sm:border-border sm:border-l sm:pl-8">
+            <div>
               <h3 className="text-muted-foreground mb-4 text-xs font-semibold tracking-widest uppercase">
                 {t("footer.followUs")}
               </h3>

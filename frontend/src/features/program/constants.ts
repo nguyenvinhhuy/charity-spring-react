@@ -1,7 +1,6 @@
 import type { TFunction } from "i18next"
 import {
-  Building2,
-  CalendarDays,
+  CalendarHeart,
   Droplets,
   Flower2,
   Gift,
@@ -10,7 +9,6 @@ import {
   House,
   Moon,
   PartyPopper,
-  Repeat,
   Snowflake,
   Soup,
   Sparkles,
@@ -44,18 +42,42 @@ export const PROGRAM_ICONS: Record<string, LucideIcon> = {
 
 // The icon each group shows in its header.
 export const GROUP_ICONS: Record<ProgramGroup, LucideIcon> = {
-  REGULAR: Repeat,
-  ANNUAL: CalendarDays,
-  LONG_TERM: Building2,
+  REGULAR: HandHeart,
+  ANNUAL: CalendarHeart,
+  LONG_TERM: House,
   BUDDHIST: Flower2,
 }
 
-// Tailwind classes tinting a group's icon circle: three in the primary color and the Buddhist group in lotus pink.
+// Solid header colors of a group card (green, blue, orange, yellow), softened; yellow keeps its chroma so it stays clean.
+export const GROUP_HEADER_CLASSES: Record<ProgramGroup, string> = {
+  REGULAR: "bg-[oklch(0.68_0.11_152)] text-white",
+  ANNUAL: "bg-[oklch(0.66_0.13_256)] text-white",
+  LONG_TERM: "bg-[oklch(0.72_0.14_50)] text-white",
+  BUDDHIST: "bg-[oklch(0.93_0.14_100)] text-yellow-950",
+}
+
+// Solid dot / thin accent colors of a group, used on chips; yellow is deeper so a small dot still shows on white.
+export const GROUP_DOT_CLASSES: Record<ProgramGroup, string> = {
+  REGULAR: "bg-[oklch(0.68_0.11_152)]",
+  ANNUAL: "bg-[oklch(0.66_0.13_256)]",
+  LONG_TERM: "bg-[oklch(0.72_0.14_50)]",
+  BUDDHIST: "bg-[oklch(0.86_0.17_95)]",
+}
+
+// Top border of a group's cards.
+export const GROUP_BORDER_TOP_CLASSES: Record<ProgramGroup, string> = {
+  REGULAR: "border-t-[oklch(0.68_0.11_152)]",
+  ANNUAL: "border-t-[oklch(0.66_0.13_256)]",
+  LONG_TERM: "border-t-[oklch(0.72_0.14_50)]",
+  BUDDHIST: "border-t-[oklch(0.86_0.17_95)]",
+}
+
+// Tailwind classes tinting a group's small icon circle, same hues as the header.
 export const GROUP_TINT_CLASSES: Record<ProgramGroup, string> = {
   REGULAR: "bg-primary/10 text-primary",
-  ANNUAL: "bg-primary/10 text-primary",
-  LONG_TERM: "bg-primary/10 text-primary",
-  BUDDHIST: "bg-pink-500/10 text-pink-600 dark:text-pink-400",
+  ANNUAL: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+  LONG_TERM: "bg-orange-500/10 text-orange-700 dark:text-orange-400",
+  BUDDHIST: "bg-yellow-400/20 text-yellow-700 dark:text-yellow-400",
 }
 
 /**
@@ -76,6 +98,22 @@ export function groupLabel(t: TFunction, group: ProgramGroup): string {
  */
 export function groupDescription(t: TFunction, group: ProgramGroup): string {
   return t(`programs.groupDescription.${group}`)
+}
+
+/**
+ * Sums the raised amount, donors and recipients over a list of programs.
+ *
+ * @param programs the programs to sum, usually one group
+ */
+export function sumProgramStats(programs: ProgramSummary[]): { raised: number; donors: number; recipients: number } {
+  return programs.reduce(
+    (sum, p) => ({
+      raised: sum.raised + p.stats.totalRaised,
+      donors: sum.donors + p.stats.donorCount,
+      recipients: sum.recipients + p.stats.beneficiaryCount,
+    }),
+    { raised: 0, donors: 0, recipients: 0 },
+  )
 }
 
 /**

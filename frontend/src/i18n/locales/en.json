@@ -54,8 +54,8 @@
     "creating": "Creating...",
     "haveAccount": "Already have an account?",
     "termsNotice": "By continuing, you agree to our Terms of Service and Privacy Policy.",
+    "backToHome": "Back to home",
     "tagline": "Gathering love, growing happiness.",
-    "taglineSignup": "Together we create kind things.",
     "orgName": "Hương Sen Charity Club",
     "loginSuccess": "Welcome {{name}}",
     "signupSuccess": "Account created successfully",
@@ -558,6 +558,11 @@
     "description": "Updates and stories from the club",
     "searchPlaceholder": "Search by title...",
     "empty": "No news yet",
+    "filterAll": "All",
+    "readMore": "Read more",
+    "emptyFilteredTitle": "No matching posts",
+    "emptyFilteredHint": "Try removing a filter or changing the search keyword.",
+    "clearFilters": "Clear filters",
     "loading": "Loading...",
     "notFound": "Post not found",
     "backToList": "Back to news",
@@ -882,8 +887,10 @@
     "breadcrumbCampaigns": "Campaigns",
     "otherCampaigns": "More from this program",
     "donateNow": "Donate now",
+    "donate": "Donate",
+    "emptyTitle": "No matching campaigns",
+    "viewCompleted": "View completed campaigns",
     "saveQr": "Save QR code",
-    "saveQrHint": "Save the image, then scan it from your gallery in your banking app.",
     "saveQrFailed": "Could not save the QR code"
   },
   "home": {
@@ -916,6 +923,7 @@
     "ctaHaveAccount": "Already have an account?",
     "ctaMemberTitle": "Thank you for being with us, {{name}}",
     "ctaMemberSubtitle": "Pick a campaign that is running now and help the club spread love.",
+    "ctaStaffSubtitle": "Manage campaigns, programs, statements and content in the admin area.",
     "ctaMemberButton": "See running campaigns",
     "ctaStaffButton": "Go to dashboard",
     "trustTransparent": "Transparent about every contribution",
@@ -937,6 +945,31 @@
     "milestone3Desc": "Connected generous hearts and carried out transparent charity work.",
     "milestone4Title": "Digital transparency",
     "milestone4Desc": "Launched an online campaign management platform, publishing donation progress in real time.",
+    "commitmentsTitle": "Our transparency commitments",
+    "commitmentsSubtitle": "Three things we do so every contribution can be verified.",
+    "commitments": {
+      "statements": {
+        "title": "Public statements",
+        "body": "Income and expense statements are published so anyone can check them.",
+        "link": "View statements"
+      },
+      "direct": {
+        "title": "Direct donations",
+        "body": "Every gift goes straight to the club's bank account through VietQR; the website never holds money.",
+        "link": "View campaigns"
+      },
+      "recipients": {
+        "title": "Open recipient lists",
+        "body": "Recipients are listed for each program, with shortened names to protect their privacy.",
+        "link": "View programs"
+      }
+    },
+    "programsTitle": "What we do",
+    "programsSubtitle": "The club's work is organized into four groups of programs.",
+    "ctaTitle": "Walk with the club",
+    "ctaSubtitle": "Follow the statements, send us a question, or join our charity activities in person.",
+    "ctaStatements": "View statements",
+    "ctaContact": "Contact us",
     "teamBadge": "Leadership",
     "teamTitle": "Our team"
   },
@@ -951,7 +984,14 @@
     "emailLabel": "Email",
     "emailValue": "huongsenhoi.dn@gmail.com",
     "formTitle": "Send us a message",
+    "facebookLabel": "Facebook",
+    "facebookValue": "Message us on our page",
+    "faqHint": "The answer may already be there:",
+    "faqLink": "See the FAQs",
+    "responseTime": "We usually reply within 1–2 working days.",
     "form": {
+      "successTitle": "Message sent",
+      "sendAnother": "Send another message",
       "fullNameLabel": "Full name",
       "emailLabel": "Email",
       "subjectLabel": "Subject",
@@ -1071,6 +1111,9 @@
       "BUDDHIST": "Supporting Buddhist activities"
     },
     "viewGroupCampaigns": "See this group's campaigns",
+    "viewDetail": "View details",
+    "groupCount_one": "{{count}} program",
+    "groupCount_other": "{{count}} programs",
     "activeBadge": "Fundraising now",
     "campaignCount_one": "{{count}} campaign",
     "campaignCount_other": "{{count}} campaigns",
@@ -1178,7 +1221,8 @@
       "hint": "Upload this round's statement PDF; it shows at the end of the post and on the Statements page.",
       "add": "Add PDF file",
       "remove": "Remove this file",
-      "partialFailure": "The post was saved but {{count}} statement file(s) failed to upload. Add them again under Statements."
+      "partialFailure": "The post was saved but {{count}} statement file(s) failed to upload. Add them again under Statements.",
+      "invalidYear": "Statement year must be {{min}} or later."
     }
   },
   "programsManage": {

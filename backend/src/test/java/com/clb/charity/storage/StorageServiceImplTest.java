@@ -17,6 +17,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Map;
 
@@ -200,5 +202,35 @@ class StorageServiceImplTest {
         String url = "https://res.cloudinary.com/cloud/image/upload/v1/clb-media/x.png";
 
         storageService.deleteByUrl(url);
+    }
+
+    @Test
+    void deleteByUrl_insideTransaction_waitsForCommit() throws Exception {
+        when(cloudinary.uploader()).thenReturn(uploader);
+        String url = "https://res.cloudinary.com/cloud/image/upload/v1/clb-media/x.png";
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            storageService.deleteByUrl(url);
+            verifyNoInteractions(uploader);
+
+            TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
+            verify(uploader).destroy(eq("clb-media/x"), anyMap());
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void deleteByUrl_insideRolledBackTransaction_keepsTheAsset() {
+        String url = "https://res.cloudinary.com/cloud/image/upload/v1/clb-media/x.png";
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            storageService.deleteByUrl(url);
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(sync -> sync.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+        verifyNoInteractions(cloudinary);
     }
 }

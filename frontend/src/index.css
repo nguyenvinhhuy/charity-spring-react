@@ -123,6 +123,18 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  /* Even out heading lines and keep a lone word off the last line of paragraphs. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
 }
 
 /* Ensure consistent font rendering across different DPI levels */
@@ -190,6 +202,35 @@ html {
 
 .animate-partners-scroll:hover {
   animation-play-state: paused;
+}
+
+/* Bell ring: swings for the first 20% of a 5s cycle (1s), then rests for 4s. */
+@keyframes bell-ring {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  3% {
+    transform: rotate(16deg);
+  }
+  7% {
+    transform: rotate(-14deg);
+  }
+  11% {
+    transform: rotate(10deg);
+  }
+  15% {
+    transform: rotate(-6deg);
+  }
+  18% {
+    transform: rotate(3deg);
+  }
+}
+
+.animate-bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 5s ease-in-out infinite;
 }
 
 /* Fades the scrolling cards out at both edges with a mask, since an overlay tint would discolor them. */

@@ -28,6 +28,7 @@ import {
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { DonationPanel } from "@/app/public/campaigns/components/donation-panel"
 import { CampaignCard } from "@/shared/components/campaign-card"
+import { RichOrPlainText } from "@/shared/components/rich-or-plain-text"
 import { daysLeft } from "@/shared/lib/campaign-days"
 import { Progress } from "@/components/ui/progress"
 import {
@@ -165,9 +166,10 @@ export default function PublicCampaignDetailPage() {
             </p>
           )}
 
-          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
-            {localized(i18n.language, campaign.description, campaign.descriptionEn)}
-          </p>
+          <RichOrPlainText
+            text={localized(i18n.language, campaign.description, campaign.descriptionEn)}
+            className="text-sm leading-relaxed"
+          />
 
           {campaign.images.length > 0 && (
             <div className="flex flex-col gap-3">

@@ -56,6 +56,11 @@ public class StatementServiceImpl implements StatementService {
     }
 
     @Override
+    public boolean existsByProgramId(Long programId) {
+        return statementRepository.existsByProgramId(programId);
+    }
+
+    @Override
     public StatementSummaryResponse summary() {
         List<Statement> latest = statementRepository.findMostRecentPeriod(PageRequest.of(0, 1));
         Integer latestYear = latest.isEmpty() ? null : latest.getFirst().getPeriodYear();

@@ -8,8 +8,7 @@ import { motion } from "motion/react"
 import { listPosts } from "@/api/posts"
 import type { PostSummary } from "@/types/post"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { SectionHeader } from "@/shared/components/section-header"
 import { localized } from "@/app/campaigns/components/campaign-constants"
 
 const LATEST_COUNT = 3
@@ -45,20 +44,9 @@ export function HomeLatestNews() {
   if (posts.length === 0) return null
 
   return (
-    <section className="-mx-4 border-t bg-muted/30 lg:-mx-6">
-      <div className="mx-auto max-w-6xl px-4 py-16 lg:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2">
-              <Newspaper className="size-3" />
-              {t("home.latestNewsBadge")}
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("home.latestNewsTitle")}</h2>
-          </div>
-          <Button variant="ghost" asChild>
-            <Link to="/news">{t("home.viewAll")}</Link>
-          </Button>
-        </div>
+    <section className="py-12 sm:py-16">
+      <div>
+        <SectionHeader title={t("home.latestNewsTitle")} action={{ to: "/news", label: t("home.viewAll") }} />
         <motion.div
           className="divide-border/70 flex flex-col divide-y"
           initial="hidden"
@@ -77,8 +65,8 @@ export function HomeLatestNews() {
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Newspaper className="text-muted-foreground/40 size-8" />
+                    <div className="from-primary/15 via-primary/5 to-secondary/40 flex h-full w-full items-center justify-center bg-gradient-to-br">
+                      <Newspaper className="text-primary/40 size-8" />
                     </div>
                   )}
                 </div>

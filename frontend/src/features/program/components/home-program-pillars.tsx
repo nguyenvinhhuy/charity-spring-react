@@ -2,23 +2,22 @@
 
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
-import { ChevronRight, Layers } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { motion } from "motion/react"
 import { formatVnd, localized } from "@/app/campaigns/components/campaign-constants"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { cn } from "@/lib/utils"
-import { ProgramIcon } from "@/features/program/components/program-icon"
+import { SectionHeader } from "@/shared/components/section-header"
 import {
+  GROUP_HEADER_CLASSES,
   GROUP_ICONS,
-  GROUP_TINT_CLASSES,
   PROGRAM_GROUPS,
   groupDescription,
   groupLabel,
   groupPrograms,
+  sumProgramStats,
 } from "@/features/program/constants"
 import { useProgramsQuery } from "@/features/program/hooks"
 import type { ProgramGroup, ProgramSummary } from "@/features/program/types"
@@ -36,9 +35,8 @@ function ProgramRow({ program }: { program: ProgramSummary }) {
   return (
     <Link
       to={`/programs/${program.slug}`}
-      className="hover:bg-muted/70 group flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors"
+      className="hover:bg-muted/60 group flex min-h-14 items-center gap-3 px-5 py-2 transition-colors"
     >
-      <ProgramIcon icon={program.icon} group={program.programGroup} thumbnailUrl={program.thumbnailUrl} />
       <span className="min-w-0 flex-1">
         <span className="group-hover:text-primary block truncate text-sm font-medium transition-colors">
           {localized(i18n.language, program.name, program.nameEn)}
@@ -63,21 +61,15 @@ function ProgramRow({ program }: { program: ProgramSummary }) {
  */
 function GroupTotals({ programs }: { programs: ProgramSummary[] }) {
   const { t } = useTranslation()
-  const totals = programs.reduce(
-    (sum, p) => ({
-      raised: sum.raised + p.stats.totalRaised,
-      donors: sum.donors + p.stats.donorCount,
-      recipients: sum.recipients + p.stats.beneficiaryCount,
-    }),
-    { raised: 0, donors: 0, recipients: 0 },
-  )
+  const totals = sumProgramStats(programs)
+  if (totals.raised === 0 && totals.donors === 0 && totals.recipients === 0) return null
   const items = [
     { label: t("programs.stats.raised"), value: formatVnd(totals.raised) },
     { label: t("programs.stats.donors"), value: totals.donors.toLocaleString() },
     { label: t("programs.stats.recipients"), value: totals.recipients.toLocaleString() },
   ]
   return (
-    <dl className="mt-auto grid grid-cols-3 gap-2 border-t pt-4">
+    <dl className="bg-muted/40 grid grid-cols-3 gap-2 border-t px-5 py-4">
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt className="text-muted-foreground truncate text-xs">{item.label}</dt>
@@ -98,33 +90,31 @@ function GroupPillar({ group, programs }: { group: ProgramGroup; programs: Progr
   const { t } = useTranslation()
   const GroupIcon = GROUP_ICONS[group]
   return (
-    <Card className="h-full">
-      <CardContent className="flex h-full flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <span
-            className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", GROUP_TINT_CLASSES[group])}
-          >
-            <GroupIcon className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="font-semibold">{groupLabel(t, group)}</h3>
-            <p className="text-muted-foreground text-sm">{groupDescription(t, group)}</p>
-          </div>
+    <Card className="h-full gap-0 overflow-hidden py-0">
+      <div className={cn("flex items-center gap-4 px-5 py-5", GROUP_HEADER_CLASSES[group])}>
+        <GroupIcon className="size-10 shrink-0 opacity-90" strokeWidth={1.5} />
+        <div className="min-w-0">
+          <h3 className="text-2xl font-bold tracking-tight">{groupLabel(t, group)}</h3>
+          <p className="text-sm opacity-85">
+            {t("programs.groupCount", { count: programs.length })} · {groupDescription(t, group)}
+          </p>
         </div>
-        <div className="flex flex-col">
-          {programs.map((program) => (
-            <ProgramRow key={program.id} program={program} />
-          ))}
-        </div>
+      </div>
+      <div className="divide-border/70 flex flex-col divide-y">
+        {programs.map((program) => (
+          <ProgramRow key={program.id} program={program} />
+        ))}
+      </div>
+      <div className="mt-auto flex flex-col">
         {group === "REGULAR" && <GroupTotals programs={programs} />}
         <Link
           to={`/campaigns?group=${group}`}
-          className="text-primary mt-auto inline-flex items-center gap-1 text-sm font-medium hover:underline"
+          className="text-primary hover:bg-muted/60 flex items-center justify-between border-t px-5 py-3.5 text-sm font-medium transition-colors"
         >
           {t("programs.viewGroupCampaigns")}
           <ChevronRight className="size-4" />
         </Link>
-      </CardContent>
+      </div>
     </Card>
   )
 }
@@ -137,30 +127,22 @@ export function HomeProgramPillars() {
   const grouped = groupPrograms(data ?? [])
 
   return (
-    <section id="programs" className="mx-auto max-w-6xl scroll-mt-20 py-16">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Badge variant="outline" className="mb-3 flex w-fit items-center gap-2">
-            <Layers className="size-3" />
-            {t("programs.homeBadge")}
-          </Badge>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("programs.homeTitle")}</h2>
-          <p className="text-muted-foreground mt-2 max-w-2xl">{t("programs.homeSubtitle")}</p>
-        </div>
-        <Button variant="ghost" asChild>
-          <Link to="/programs">{t("home.viewAll")}</Link>
-        </Button>
-      </div>
+    <section id="programs" className="scroll-mt-20 py-12 sm:py-16">
+      <SectionHeader
+        title={t("programs.homeTitle")}
+        subtitle={t("programs.homeSubtitle")}
+        action={{ to: "/programs", label: t("home.viewAll") }}
+      />
 
       {isLoading ? (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {Array.from({ length: SKELETON_COUNT }, (_, i) => (
             <Skeleton key={i} className="h-72 rounded-xl" />
           ))}
         </div>
       ) : (
         <motion.div
-          className="grid gap-6 lg:grid-cols-2"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-2"
           initial="hidden"
           whileInView="show"
           viewport={revealOnce}

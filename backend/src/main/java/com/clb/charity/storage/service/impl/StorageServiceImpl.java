@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -128,6 +130,29 @@ public class StorageServiceImpl implements StorageService {
         if (publicId == null) {
             return;
         }
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            destroy(publicId, secureUrl);
+            return;
+        }
+        // Deleting before commit would leave the row pointing at a missing file if the transaction rolls back.
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            /**
+             * Deletes the asset once the transaction that dropped its reference has committed.
+             */
+            @Override
+            public void afterCommit() {
+                destroy(publicId, secureUrl);
+            }
+        });
+    }
+
+    /**
+     * Destroys one Cloudinary asset, logging instead of throwing on failure.
+     *
+     * @param publicId the asset's Cloudinary public id
+     * @param secureUrl the asset's delivery URL, used to pick its resource type
+     */
+    private void destroy(String publicId, String secureUrl) {
         try {
             cloudinary.uploader().destroy(publicId, ObjectUtils.asMap("resource_type", resourceTypeOf(secureUrl)));
         } catch (Exception ex) {

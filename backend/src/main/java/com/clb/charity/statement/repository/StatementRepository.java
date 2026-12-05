@@ -15,6 +15,8 @@ import java.util.List;
 @Repository
 public interface StatementRepository extends JpaRepository<Statement, Long> {
 
+    boolean existsByProgramId(Long programId);
+
     /**
      * Searches statements by optional year and owner, newest period first.
      *

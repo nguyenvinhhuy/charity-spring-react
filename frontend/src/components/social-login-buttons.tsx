@@ -25,9 +25,13 @@ function FacebookIcon() {
   )
 }
 
-/** Renders "continue with Google/Facebook" buttons that start the backend OAuth2 flow. */
+// Social login is off until the backend runs with the "oauth" profile; without it the endpoints answer with raw JSON.
+const SOCIAL_LOGIN_ENABLED = import.meta.env.VITE_SOCIAL_LOGIN_ENABLED === "true"
+
+/** Renders "continue with Google/Facebook" buttons that start the backend OAuth2 flow, hidden unless enabled. */
 export function SocialLoginButtons() {
   const { t } = useTranslation()
+  if (!SOCIAL_LOGIN_ENABLED) return null
   return (
     <>
       <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">

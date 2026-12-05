@@ -19,7 +19,17 @@ members to manage campaigns, posts, and members.
 | PDF | iText 7 |
 | Frontend | React 19 + TypeScript, Vite, TailwindCSS v3, Shadcn/ui |
 | Data/forms | TanStack Query v5, React Hook Form + Zod, Zustand (auth) |
-| Editor | Tiptap |
+| Editor | Tiptap 3 |
+
+## Features
+
+- **Campaigns**: public list filtered by program group / program / status (state kept in the URL),
+  detail page with VietQR, copyable bank details, photo album and statements; mobile donate drawer.
+- **Programs**: 4 groups (regular, annual, long-term, Buddhist) with 14 programs, each with
+  donors and supported recipients (names masked server-side).
+- **Statements**: PDF financial statements (`/statements`), attachable to posts, campaigns and programs.
+- **News**: rich-text posts with inline figures, captioned photo albums and lightbox.
+- Bilingual (vi default, en), light/dark theme, comments and reactions.
 
 ## Repository layout
 
@@ -27,7 +37,7 @@ members to manage campaigns, posts, and members.
 charity-spring-react/
 ├── docker-compose.yml      # PostgreSQL (+ backend/frontend) for local dev
 ├── render.yaml             # Render Blueprint for the deployed backend
-├── .github/workflows/      # CI, deploy (Render + Vercel), keep-alive cron
+├── .github/workflows/      # CI, deploy (Render + Vercel)
 ├── setup.md                # CI/CD deployment setup guide (Vercel/Render/Supabase/Cloudinary)
 ├── backend/                # Spring Boot + Java modular monolith
 └── frontend/               # React + TypeScript (Vite)
@@ -47,6 +57,7 @@ com.clb.charity/
 ├── post/                   # …same layout
 ├── member/
 ├── auth/
+├── program/  statement/  media/  settings/  …
 ├── report/   storage/   vietqr/
 └── CharityApplication.java
 ```
@@ -130,8 +141,9 @@ npm run dev
 | `JWT_SECRET` | — (**required**) | Base64 HS256 secret (≥ 32 bytes) |
 | `CLOUDINARY_CLOUD_NAME` | — (**required**) | Cloudinary account cloud name |
 | `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | — (**required**) | Cloudinary API credentials |
-| `CLOUDINARY_UPLOAD_FOLDER` | `clb-media` | Folder prefix for uploaded images |
+| `CLOUDINARY_UPLOAD_FOLDER` | `clb-media` | Folder prefix for uploaded images and PDF statements |
 | `CORS_ORIGINS` | `http://localhost:5173` | Allowed frontend origin(s) |
+| `JAVA_TOOL_OPTIONS` | — | Render only: `-Xmx300m -Djdk.tls.client.protocols=TLSv1.2` (Supabase TLS workaround) |
 
 ## User roles
 
@@ -144,8 +156,8 @@ npm run dev
 
 ## API overview
 
-Base path: `/api/v1`. Success responses return DTOs / Spring `Page` directly (no
-envelope). Errors use **RFC 9457 ProblemDetail**.
+Base path: `/api/v1`. Success responses return DTOs directly (no envelope);
+paginated endpoints return `{content, page: {size, number, totalElements, totalPages}}`. Errors use **RFC 9457 ProblemDetail**.
 
 ### Auth
 | Method | Path | Access |
@@ -158,9 +170,9 @@ envelope). Errors use **RFC 9457 ProblemDetail**.
 ### Campaigns
 | Method | Path | Access |
 |---|---|---|
-| GET | `/campaigns` | public (filters: `status`, `category`, paging) |
+| GET | `/campaigns` | public (filters: `status`, `category`, `programId`, `group`, paging) |
 | GET | `/campaigns/{slug}` | public |
-| GET | `/campaigns/{slug}/qr` | public — proxied VietQR PNG |
+| GET | `/campaigns/{slug}/qr` | public — proxied VietQR SVG |
 | POST | `/campaigns` | CONTRIBUTOR, ADMIN |
 | PUT | `/campaigns/{id}` | CONTRIBUTOR, ADMIN |
 | PATCH | `/campaigns/{id}/status` | ADMIN |
@@ -176,6 +188,23 @@ envelope). Errors use **RFC 9457 ProblemDetail**.
 | PUT | `/posts/{id}` | CONTRIBUTOR, ADMIN |
 | PATCH | `/posts/{id}/publish` | ADMIN |
 
+### Programs
+| Method | Path | Access |
+|---|---|---|
+| GET | `/programs`, `/programs/{slug}` | public |
+| GET | `/programs/{slug}/campaigns`, `/donors`, `/beneficiaries` | public (recipient names masked) |
+| GET | `/programs/manage` | CONTRIBUTOR, ADMIN |
+| POST/PUT | `/programs`, `/programs/{id}` | ADMIN |
+| DELETE | `/programs/{id}` | ADMIN (only with no campaigns, recipients or statements attached, else `409`) |
+| GET/POST/PUT/DELETE | `/programs/{id}/beneficiaries…` | ADMIN (full names) |
+
+### Statements
+| Method | Path | Access |
+|---|---|---|
+| GET | `/statements`, `/statements/years`, `/statements/summary` | public |
+| POST/PUT | `/statements`, `/statements/{id}` | CONTRIBUTOR, ADMIN |
+| DELETE | `/statements/{id}` | ADMIN |
+
 ### Members
 | Method | Path | Access |
 |---|---|---|
@@ -190,6 +219,7 @@ envelope). Errors use **RFC 9457 ProblemDetail**.
 | GET | `/reports/campaigns/{id}/pdf` | MEMBER, CONTRIBUTOR, ADMIN |
 | GET | `/reports/campaigns/export` | MEMBER, CONTRIBUTOR, ADMIN (CSV) |
 | POST | `/media` | CONTRIBUTOR, ADMIN (image upload, ≤ 5 MB) |
+| POST | `/media/documents` | CONTRIBUTOR, ADMIN (PDF upload, ≤ 10 MB) |
 
 ## Campaign lifecycle
 
@@ -204,11 +234,15 @@ campaigns can be deleted.
 ## VietQR
 
 QR images use the free public VietQR endpoint (no API key, no merchant
-registration). The backend proxies it to avoid CORS:
+registration). The backend proxies it to avoid CORS, using the QR-only template
+(bank details are shown by the app, not inside the image):
 
 ```
-https://img.vietqr.io/image/MB-{accountNo}-compact2.png?amount={amount}&addInfo={desc}&accountName={name}
+https://img.vietqr.io/image/MB-{accountNo}-qr_only.svg?amount={amount}&addInfo={desc}&accountName={name}
 ```
+
+The frontend draws the club logo over the center of the code (where VietQR puts its own mark) and
+lets donors save the QR, logo included, as a PNG.
 
 ## Deployment & CI/CD
 
@@ -220,7 +254,9 @@ Supabase (Postgres)**, **Storage → Cloudinary**. GitHub Actions
 |---|---|---|
 | `ci.yml` | push/PR to `main` | builds + tests backend (Maven) and frontend (npm) |
 | `deploy.yml` | push to `main` | re-runs the same checks, then (only if they pass) calls the Render + Vercel deploy hooks |
-| `keepalive.yml` | cron, every 14 min | pings the backend's `/actuator/health` so Render's free tier doesn't sleep it |
+
+Render's free tier sleeps after ~15 min idle (cold start ≈ 3 min); there is no keep-alive
+workflow, so use an external uptime monitor on `/actuator/health` if needed.
 
 First-time setup (creating accounts, wiring env vars/secrets) is a one-time manual
 process — see **[setup.md](setup.md)** for the full step-by-step guide.

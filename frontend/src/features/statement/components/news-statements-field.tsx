@@ -19,6 +19,8 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024
 const MAX_PENDING = 10
 const EXISTING_SIZE = 50
 const WHOLE_YEAR = "all"
+// Earliest period year the backend accepts (StatementRequest's @Min).
+const MIN_YEAR = 2000
 
 interface PendingStatement {
   key: string
@@ -29,12 +31,14 @@ interface PendingStatement {
 }
 
 export interface NewsStatementsHandle {
-  /** Uploads and attaches every pending file to the given post; resolves with how many failed. */
+  // Checks every queued file's period, flagging invalid ones; true when all can be uploaded.
+  validate: () => boolean
+  // Uploads and attaches every pending file to the given post; resolves with how many failed.
   commit: (postId: number) => Promise<number>
 }
 
 interface NewsStatementsFieldProps {
-  /** The post being edited, whose already-attached statements are listed read-only; omit when creating. */
+  // The post being edited, whose already-attached statements are listed read-only; omit when creating.
   postId?: number
   ref?: Ref<NewsStatementsHandle>
 }
@@ -49,6 +53,7 @@ export function NewsStatementsField({ postId, ref }: NewsStatementsFieldProps) {
   const { t, i18n } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<PendingStatement[]>([])
+  const [showErrors, setShowErrors] = useState(false)
 
   const { data: existing } = useQuery({
     queryKey: ["statements", "embedded", { postId }],
@@ -58,6 +63,17 @@ export function NewsStatementsField({ postId, ref }: NewsStatementsFieldProps) {
 
   // PDFs upload only after the post is saved, so a failed upload never loses the article.
   useImperativeHandle(ref, () => ({
+    /**
+     * Flags queued files whose year is invalid and reports whether every file is ready to upload.
+     *
+     * @return true when no queued file has an invalid year
+     */
+    validate() {
+      const valid = pending.every((item) => isValidYear(item.year))
+      setShowErrors(!valid)
+      if (!valid) toast.error(t("statements.newsField.invalidYear", { min: MIN_YEAR }))
+      return valid
+    },
     /**
      * Uploads every queued PDF and attaches it to the post.
      *
@@ -195,6 +211,7 @@ export function NewsStatementsField({ postId, ref }: NewsStatementsFieldProps) {
               value={item.year}
               onChange={(e) => update(item.key, { year: e.target.value })}
               aria-label={t("statements.form.year")}
+              aria-invalid={showErrors && !isValidYear(item.year)}
             />
           </div>
         </div>
@@ -210,4 +227,15 @@ export function NewsStatementsField({ postId, ref }: NewsStatementsFieldProps) {
       <p className="text-muted-foreground text-xs">{t("statements.form.privacyNote")}</p>
     </div>
   )
+}
+
+/**
+ * Tells whether a typed period year is a whole number the backend accepts.
+ *
+ * @param year the year as typed
+ * @return true when it is an integer of at least the minimum year
+ */
+function isValidYear(year: string) {
+  const value = Number(year)
+  return year.trim() !== "" && Number.isInteger(value) && value >= MIN_YEAR
 }

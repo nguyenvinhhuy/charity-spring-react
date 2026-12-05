@@ -19,6 +19,7 @@ import { useAccumulatedPages } from "@/features/program/hooks"
 import type { ProgramDetail } from "@/features/program/types"
 import { listStatements } from "@/features/statement/api"
 import { StatementsSection } from "@/features/statement/components/statements-section"
+import { RichOrPlainText } from "@/shared/components/rich-or-plain-text"
 
 const CAMPAIGN_PAGE_SIZE = 12
 const ROW_PAGE_SIZE = 20
@@ -178,7 +179,7 @@ export default function ProgramDetailPage() {
         {description && (
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{t("programs.about")}</h2>
-            <p className="text-muted-foreground max-w-3xl break-words whitespace-pre-line">{description}</p>
+            <RichOrPlainText text={description} className="text-muted-foreground max-w-3xl" />
           </section>
         )}
 

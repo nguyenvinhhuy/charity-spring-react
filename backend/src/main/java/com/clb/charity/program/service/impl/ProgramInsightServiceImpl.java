@@ -19,6 +19,7 @@ import com.clb.charity.program.repository.ProgramBeneficiaryRepository;
 import com.clb.charity.program.repository.ProgramRepository;
 import com.clb.charity.program.service.ProgramInsightService;
 import com.clb.charity.program.service.ProgramService;
+import com.clb.charity.statement.service.StatementService;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -36,11 +37,16 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ProgramInsightServiceImpl implements ProgramInsightService {
 
+    private static final String ATTACHED_CAMPAIGNS = "campaigns";
+    private static final String ATTACHED_RECIPIENTS = "recipients";
+    private static final String ATTACHED_STATEMENTS = "statements";
+
     private final ProgramRepository programRepository;
     private final ProgramBeneficiaryRepository beneficiaryRepository;
     private final ProgramMapper programMapper;
     private final ProgramService programService;
     private final CampaignService campaignService;
+    private final StatementService statementService;
 
     @Override
     public List<ProgramSummaryResponse> listPublic(@Nullable ProgramGroup group) {
@@ -84,8 +90,15 @@ public class ProgramInsightServiceImpl implements ProgramInsightService {
     @Override
     @Transactional
     public void delete(Long id) {
+        // Recipients would cascade away silently and statements would point at a missing program, so refuse instead.
         if (campaignService.existsByProgramId(id)) {
-            throw new ProgramDeletionNotAllowedException();
+            throw new ProgramDeletionNotAllowedException(ATTACHED_CAMPAIGNS);
+        }
+        if (beneficiaryRepository.existsByProgramId(id)) {
+            throw new ProgramDeletionNotAllowedException(ATTACHED_RECIPIENTS);
+        }
+        if (statementService.existsByProgramId(id)) {
+            throw new ProgramDeletionNotAllowedException(ATTACHED_STATEMENTS);
         }
         programService.delete(id);
     }

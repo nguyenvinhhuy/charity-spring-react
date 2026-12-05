@@ -7,12 +7,14 @@ import { campaignQrUrl } from "@/api/campaigns"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/shared/components/copy-button"
 import { MoneyInput } from "@/shared/components/money-input"
+import { QrWithLogo } from "@/shared/components/qr-with-logo"
+import { drawQrLogo } from "@/shared/lib/qr-logo"
 import type { CampaignDetail } from "@/types/campaign"
 
 const QR_EXPORT_PX = 800
 
 /**
- * Downloads the QR image as a PNG so it can be opened from a banking app's gallery picker.
+ * Downloads the QR image, with the club logo on it, as a PNG so it can be opened from a banking app's gallery picker.
  *
  * @param url the QR image URL
  * @param filename the saved file name
@@ -32,6 +34,7 @@ async function saveQrAsPng(url: string, filename: string) {
     ctx.fillStyle = "#fff"
     ctx.fillRect(0, 0, QR_EXPORT_PX, QR_EXPORT_PX)
     ctx.drawImage(img, 0, 0, QR_EXPORT_PX, QR_EXPORT_PX)
+    await drawQrLogo(ctx, QR_EXPORT_PX)
     const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
     if (!png) throw new Error("no png")
     const link = document.createElement("a")
@@ -42,6 +45,25 @@ async function saveQrAsPng(url: string, filename: string) {
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
+}
+
+/**
+ * Renders one labelled bank detail with its value underneath and an optional copy button.
+ *
+ * @param label the detail's name
+ * @param value the detail's value
+ * @param copyable whether to show a copy button next to the value
+ */
+function InfoRow({ label, value, copyable = false }: { label: string; value: string; copyable?: boolean }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd className="flex items-center justify-between gap-2">
+        <span className="min-w-0 font-medium break-words">{value}</span>
+        {copyable && <CopyButton text={value} label={label} />}
+      </dd>
+    </div>
+  )
 }
 
 interface DonationPanelProps {
@@ -81,35 +103,19 @@ export function DonationPanel({ campaign, amount, onAmountChange }: DonationPane
         />
       </div>
 
-      <img src={qrUrl} alt="VietQR" className="mx-auto w-full max-w-56 rounded-md border" />
+      <QrWithLogo src={qrUrl} />
       <Button type="button" variant="outline" className="w-full" onClick={handleSave}>
         <Download />
         {t("campaignsPublic.saveQr")}
       </Button>
-      <p className="text-muted-foreground -mt-2 text-center text-xs">{t("campaignsPublic.saveQrHint")}</p>
 
-      <div className="flex flex-col gap-1 text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground shrink-0">{t("campaignsPublic.bankAccountNo")}</span>
-          <span className="flex min-w-0 items-center gap-1">
-            <span className="min-w-0 text-right font-medium break-all">{campaign.bankAccountNo}</span>
-            <CopyButton text={campaign.bankAccountNo} label={t("campaignsPublic.bankAccountNo")} />
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground shrink-0">{t("campaignsPublic.bankAccountName")}</span>
-          <span className="min-w-0 text-right font-medium break-words">{campaign.bankAccountName}</span>
-        </div>
+      <dl className="flex flex-col gap-3 text-sm">
+        <InfoRow label={t("campaignsPublic.bankAccountNo")} value={campaign.bankAccountNo} copyable />
+        <InfoRow label={t("campaignsPublic.bankAccountName")} value={campaign.bankAccountName} />
         {campaign.qrDescription && (
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground shrink-0">{t("campaignsPublic.transferNote")}</span>
-            <span className="flex min-w-0 items-center gap-1">
-              <span className="min-w-0 text-right font-medium break-words">{campaign.qrDescription}</span>
-              <CopyButton text={campaign.qrDescription} label={t("campaignsPublic.transferNote")} />
-            </span>
-          </div>
+          <InfoRow label={t("campaignsPublic.transferNote")} value={campaign.qrDescription} copyable />
         )}
-      </div>
+      </dl>
 
       {campaign.thienNguyenUrl && (
         <Button asChild variant="outline" className="w-full">

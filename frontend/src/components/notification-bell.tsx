@@ -9,6 +9,7 @@ import { vi as viLocale, enUS } from "date-fns/locale"
 import { Bell, Check, Loader2, Megaphone, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -254,7 +255,7 @@ export function NotificationBell() {
               className="relative cursor-pointer"
               aria-label={t("notifications.title")}
             >
-              <Bell />
+              <Bell className={cn(unreadCount > 0 && "animate-bell-ring")} />
               {unreadCount > 0 && (
                 <span className="bg-destructive text-destructive-foreground absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
                   {unreadCount > 9 ? "9+" : unreadCount}

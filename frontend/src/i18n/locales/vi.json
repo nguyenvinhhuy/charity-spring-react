@@ -54,8 +54,8 @@
     "creating": "Đang tạo...",
     "haveAccount": "Đã có tài khoản?",
     "termsNotice": "Khi tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật.",
+    "backToHome": "Về trang chủ",
     "tagline": "Góp nhặt yêu thương, gieo trồng hạnh phúc",
-    "taglineSignup": "Cùng nhau tạo nên những điều tử tế.",
     "orgName": "Câu lạc bộ Thiện Nguyện Hương Sen",
     "loginSuccess": "Xin chào {{name}}",
     "signupSuccess": "Tạo tài khoản thành công",
@@ -558,6 +558,11 @@
     "description": "Cập nhật hoạt động và câu chuyện từ CLB",
     "searchPlaceholder": "Tìm theo tiêu đề...",
     "empty": "Chưa có tin tức nào",
+    "filterAll": "Tất cả",
+    "readMore": "Đọc tiếp",
+    "emptyFilteredTitle": "Không tìm thấy bài viết phù hợp",
+    "emptyFilteredHint": "Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.",
+    "clearFilters": "Xóa bộ lọc",
     "loading": "Đang tải...",
     "notFound": "Không tìm thấy bài viết",
     "backToList": "Quay lại danh sách tin tức",
@@ -881,8 +886,10 @@
     "breadcrumbCampaigns": "Chiến dịch",
     "otherCampaigns": "Các đợt khác của chương trình",
     "donateNow": "Ủng hộ ngay",
+    "donate": "Ủng hộ",
+    "emptyTitle": "Chưa có chiến dịch phù hợp",
+    "viewCompleted": "Xem chiến dịch đã hoàn thành",
     "saveQr": "Lưu mã QR",
-    "saveQrHint": "Lưu ảnh rồi mở app ngân hàng để quét từ thư viện ảnh.",
     "saveQrFailed": "Không lưu được mã QR"
   },
   "home": {
@@ -915,6 +922,7 @@
     "ctaHaveAccount": "Đã có tài khoản?",
     "ctaMemberTitle": "Cảm ơn {{name}} đã đồng hành",
     "ctaMemberSubtitle": "Hãy chọn một chiến dịch đang diễn ra để cùng CLB lan tỏa yêu thương.",
+    "ctaStaffSubtitle": "Quản lý chiến dịch, chương trình, sao kê và nội dung tại trang quản trị.",
     "ctaMemberButton": "Xem chiến dịch đang diễn ra",
     "ctaStaffButton": "Vào trang quản trị",
     "trustTransparent": "Minh bạch trong từng khoản đóng góp",
@@ -936,6 +944,31 @@
     "milestone3Desc": "Kết nối những tấm lòng hảo tâm, thực hiện thiện nguyện minh bạch.",
     "milestone4Title": "Số hóa minh bạch",
     "milestone4Desc": "Ra mắt nền tảng quản lý chiến dịch trực tuyến, công khai tiến độ quyên góp theo thời gian thực.",
+    "commitmentsTitle": "Cam kết minh bạch",
+    "commitmentsSubtitle": "Ba điều chúng tôi làm để mọi đóng góp đều có thể kiểm chứng.",
+    "commitments": {
+      "statements": {
+        "title": "Sao kê công khai",
+        "body": "Sao kê thu – chi được đăng công khai để mọi người cùng đối chiếu.",
+        "link": "Xem sao kê"
+      },
+      "direct": {
+        "title": "Quyên góp trực tiếp",
+        "body": "Mọi khoản ủng hộ chuyển thẳng vào tài khoản của CLB qua VietQR, website không giữ tiền.",
+        "link": "Xem chiến dịch"
+      },
+      "recipients": {
+        "title": "Công khai người nhận hỗ trợ",
+        "body": "Danh sách người nhận hỗ trợ được đăng theo từng chương trình, tên rút gọn để bảo vệ riêng tư.",
+        "link": "Xem chương trình"
+      }
+    },
+    "programsTitle": "Chúng tôi làm gì",
+    "programsSubtitle": "Hoạt động của CLB chia thành bốn nhóm chương trình.",
+    "ctaTitle": "Cùng đồng hành với CLB",
+    "ctaSubtitle": "Theo dõi sao kê, gửi câu hỏi cho chúng tôi hoặc trực tiếp tham gia các hoạt động thiện nguyện.",
+    "ctaStatements": "Xem sao kê",
+    "ctaContact": "Liên hệ",
     "teamBadge": "Ban chủ nhiệm",
     "teamTitle": "Đội ngũ của chúng tôi"
   },
@@ -950,7 +983,14 @@
     "emailLabel": "Email",
     "emailValue": "huongsenhoi.dn@gmail.com",
     "formTitle": "Gửi tin nhắn cho chúng tôi",
+    "facebookLabel": "Facebook",
+    "facebookValue": "Nhắn tin qua fanpage",
+    "faqHint": "Có thể câu trả lời đã có sẵn:",
+    "faqLink": "Xem câu hỏi thường gặp",
+    "responseTime": "Chúng tôi thường phản hồi trong 1–2 ngày làm việc.",
     "form": {
+      "successTitle": "Đã gửi tin nhắn",
+      "sendAnother": "Gửi tin nhắn khác",
       "fullNameLabel": "Họ và tên",
       "emailLabel": "Email",
       "subjectLabel": "Chủ đề",
@@ -1070,6 +1110,8 @@
       "BUDDHIST": "Đồng hành cùng các hoạt động Phật sự"
     },
     "viewGroupCampaigns": "Xem chiến dịch nhóm này",
+    "groupCount": "{{count}} chương trình",
+    "viewDetail": "Xem chi tiết",
     "activeBadge": "Đang quyên góp",
     "campaignCount": "{{count}} đợt",
     "stats": {
@@ -1175,7 +1217,8 @@
       "hint": "Tải lên file PDF sao kê của đợt này; file sẽ hiện ở cuối bài và trong trang Sao kê.",
       "add": "Thêm file PDF",
       "remove": "Bỏ file này",
-      "partialFailure": "Bài đã lưu nhưng {{count}} file sao kê chưa tải lên được. Hãy thêm lại trong mục Sao kê."
+      "partialFailure": "Bài đã lưu nhưng {{count}} file sao kê chưa tải lên được. Hãy thêm lại trong mục Sao kê.",
+      "invalidYear": "Năm của file sao kê phải từ {{min}} trở đi."
     }
   },
   "programsManage": {

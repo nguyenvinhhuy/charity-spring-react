@@ -26,6 +26,14 @@ public interface StatementService {
                                  @Nullable Long postId, Pageable pageable);
 
     /**
+     * Tells whether any statement is linked to the program.
+     *
+     * @param programId the program id
+     * @return true when at least one statement references the program
+     */
+    boolean existsByProgramId(Long programId);
+
+    /**
      * Lists the distinct years that have at least one statement, newest first.
      *
      * @return the years in descending order

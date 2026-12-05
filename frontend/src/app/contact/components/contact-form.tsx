@@ -3,16 +3,20 @@
 import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { TFunction } from "i18next"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
+import { CircleCheck } from "lucide-react"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
 import { submitInquiry } from "@/api/inquiries"
 import { getErrorMessage } from "@/api/axios"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+
+const MESSAGE_MAX = 1000
 
 /**
  * Builds the contact form's zod schema with localized validation messages.
@@ -21,19 +25,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
  */
 function buildContactSchema(t: TFunction) {
   return z.object({
-    fullName: z
-      .string()
-      .min(1, t("contactPublic.form.fullNameRequired"))
-      .max(150, t("contactPublic.form.fullNameMax")),
+    fullName: z.string().min(1, t("contactPublic.form.fullNameRequired")).max(150, t("contactPublic.form.fullNameMax")),
     email: z.email(t("contactPublic.form.emailInvalid")),
-    subject: z
-      .string()
-      .min(1, t("contactPublic.form.subjectRequired"))
-      .max(200, t("contactPublic.form.subjectMax")),
+    subject: z.string().min(1, t("contactPublic.form.subjectRequired")).max(200, t("contactPublic.form.subjectMax")),
     message: z
       .string()
       .min(1, t("contactPublic.form.messageRequired"))
-      .max(1000, t("contactPublic.form.messageMax")),
+      .max(MESSAGE_MAX, t("contactPublic.form.messageMax")),
     // Honeypot: never shown to real users; a bot that autofills every input trips this.
     website: z.string().optional(),
   })
@@ -60,6 +58,8 @@ export function ContactForm() {
     resolver: zodResolver(contactSchema),
     defaultValues: EMPTY_VALUES,
   })
+  const [sent, setSent] = useState(false)
+  const messageLength = useWatch({ control: form.control, name: "message" }).length
 
   /**
    * Submits the form to the Inquiry API, resetting on success.
@@ -76,11 +76,28 @@ export function ContactForm() {
         website: values.website,
         formRenderedAtMs,
       })
-      toast.success(t("contactPublic.form.success"))
       form.reset(EMPTY_VALUES)
+      setSent(true)
     } catch (err) {
       toast.error(getErrorMessage(err))
     }
+  }
+
+  if (sent) {
+    return (
+      <div role="status" className="flex flex-col items-center gap-4 py-10 text-center">
+        <span className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+          <CircleCheck className="size-7" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <h3 className="text-lg font-semibold">{t("contactPublic.form.successTitle")}</h3>
+          <p className="text-muted-foreground max-w-md text-sm">{t("contactPublic.form.success")}</p>
+        </div>
+        <Button variant="outline" onClick={() => setSent(false)}>
+          {t("contactPublic.form.sendAnother")}
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -132,9 +149,19 @@ export function ContactForm() {
             <FormItem>
               <FormLabel>{t("contactPublic.form.messageLabel")}</FormLabel>
               <FormControl>
-                <Textarea rows={5} {...field} />
+                <Textarea rows={8} className="min-h-40" {...field} />
               </FormControl>
-              <FormMessage />
+              <div className="flex items-start justify-between gap-2">
+                <FormMessage />
+                <span
+                  className={cn(
+                    "ml-auto text-xs tabular-nums",
+                    messageLength > MESSAGE_MAX ? "text-destructive" : "text-muted-foreground",
+                  )}
+                >
+                  {messageLength}/{MESSAGE_MAX}
+                </span>
+              </div>
             </FormItem>
           )}
         />

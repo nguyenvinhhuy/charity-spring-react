@@ -17,7 +17,7 @@ export function AboutStory() {
   const { t } = useTranslation()
 
   return (
-    <section className="mx-auto max-w-4xl py-16">
+    <section className="mx-auto max-w-4xl py-12">
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("aboutPublic.storyTitle")}</h2>
         <p className="text-muted-foreground mt-3">{t("aboutPublic.storyBody")}</p>

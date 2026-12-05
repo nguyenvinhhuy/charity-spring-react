@@ -356,6 +356,12 @@ don't add a new flat file to the old `types/`, `api/`, or `components/` location
   check it against this list rather than assuming the base component already
   handles it.
 
+### 5.4 Mobile overflow & literal requests
+- Mobile single-column grids need `grid-cols-1`, else the implicit `auto` column expands the viewport.
+- Check overflow under mobile emulation via `innerWidth` vs device width, not `scrollWidth`.
+- "Bỏ" / "remove" means delete, not move or restyle.
+- VietQR uses the `qr_only` template; bank details are app-rendered rows.
+
 ---
 
 ## 6. Build & run
@@ -405,6 +411,12 @@ Seeded admin: `admin@clb.vn` / `Admin@123`.
 > leave it for the user to notice their disk filling up. Before reporting "just
 > this one leftover image," diff `docker images` against `docker-compose.yml`'s
 > `image:`/`build:` entries — don't eyeball-guess the count.
+
+> ⚠️ Admin login is rate-limited (5/15 min → 429): restart `clb_backend` + `clb_frontend` to reset.
+> Also restart `clb_frontend` after any backend rebuild.
+
+> ⚠️ Render: free tier spins down after ~15 min idle. `JAVA_TOOL_OPTIONS` lives only on Render:
+> `-Xmx300m -Djdk.tls.client.protocols=TLSv1.2` (Supabase TLS workaround).
 
 ---
 
@@ -460,6 +472,7 @@ Seeded admin: `admin@clb.vn` / `Admin@123`.
   `<span>` first, or its own `data-state` gets silently overwritten — see §5.3.
 - ✅ Every new clickable primitive gets `cursor-pointer` in its base
   className — check it against the known-missed list in §5.3.
+- ✅ Mobile grids need `grid-cols-1`; "bỏ" means remove, not move — see §5.4.
 - ❌ Never add `Co-Authored-By` (or any attribution/"Generated with" line) to commit
   messages or PR descriptions — the message is exactly what the user approved.
 - ❌ Never leave a stray `*;C` junk folder in the repo root after `docker build`

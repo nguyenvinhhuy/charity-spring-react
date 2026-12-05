@@ -9,6 +9,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.jspecify.annotations.Nullable;
 
+import java.net.URI;
 import java.util.Optional;
 
 /**
@@ -20,14 +21,15 @@ public class VietQrServiceImpl implements VietQrService {
 
     private static final String BASE_URL = "https://img.vietqr.io/image";
     private static final String BANK_CODE = "MB";
-    private static final String TEMPLATE = "compact2";
+    private static final String TEMPLATE = "qr_only";
 
     private final RestClient restClient;
 
     @Override
     public byte[] generateQr(String accountNo, String accountName, @Nullable Long amount, @Nullable String description) {
         // VietQR now only serves SVG (every .png/.jpg request 301s to .svg), so request it directly instead of relying on the redirect.
-        String url = UriComponentsBuilder
+        // A pre-encoded URI (not a String) keeps RestClient from encoding it again, which turned spaces into "20".
+        URI uri = UriComponentsBuilder
                 .fromUriString(BASE_URL + "/" + BANK_CODE + "-" + accountNo + "-" + TEMPLATE + ".svg")
                 .queryParamIfPresent("amount",
                         Optional.ofNullable(amount).filter(a -> a > 0))
@@ -36,9 +38,10 @@ public class VietQrServiceImpl implements VietQrService {
                 .queryParamIfPresent("accountName",
                         Optional.ofNullable(accountName).filter(n -> !n.isBlank()))
                 .encode()
-                .toUriString();
+                .build()
+                .toUri();
         try {
-            byte[] body = restClient.get().uri(url).retrieve().body(byte[].class);
+            byte[] body = restClient.get().uri(uri).retrieve().body(byte[].class);
             if (body == null || body.length == 0) {
                 throw new StorageException("VietQR service returned an empty image");
             }

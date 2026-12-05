@@ -37,7 +37,7 @@ public interface StorageService {
     UploadDocumentResponse uploadDocument(MultipartFile file, Long memberId);
 
     /**
-     * Deletes a previously uploaded image or document by its public URL, best-effort.
+     * Deletes an uploaded image or document by its public URL, best-effort, once the current transaction commits.
      *
      * @param secureUrl the URL previously returned by {@link #upload} or {@link #uploadDocument}, or null/blank
      */

@@ -27,6 +27,8 @@ public interface ProgramBeneficiaryRepository extends JpaRepository<ProgramBenef
             """)
     Page<ProgramBeneficiary> findByProgram(@Param("programId") Long programId, Pageable pageable);
 
+    boolean existsByProgramId(Long programId);
+
     /**
      * Counts a program's beneficiaries and sums their support amounts, per program.
      *

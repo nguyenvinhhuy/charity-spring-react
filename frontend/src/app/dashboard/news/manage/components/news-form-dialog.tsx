@@ -179,6 +179,8 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
    * @param values the validated form values
    */
   async function onSubmit(values: NewsFormValues) {
+    // Checked before any upload so an invalid statement year never leaves orphan files behind.
+    if (statementsRef.current && !statementsRef.current.validate()) return
     let thumbnailUrl: string | null
     let images: ImageInput[]
     try {
