@@ -95,12 +95,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <div className="flex items-center">
-                        <FormLabel>{t("auth.password")}</FormLabel>
-                        <Link to="/auth/forgot-password" className="ml-auto text-sm underline-offset-2 hover:underline">
-                          {t("auth.forgotPassword")}
-                        </Link>
-                      </div>
+                      <FormLabel>{t("auth.password")}</FormLabel>
                       <FormControl>
                         <Input type="password" autoComplete="current-password" {...field} />
                       </FormControl>

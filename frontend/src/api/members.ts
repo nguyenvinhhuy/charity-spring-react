@@ -103,6 +103,16 @@ export async function forceLogoutMember(id: number): Promise<void> {
 }
 
 /**
+ * Set a new password for a member and sign them out everywhere (admin only).
+ *
+ * @param id member id
+ * @param newPassword the new raw password, which must satisfy the shared password policy
+ */
+export async function resetMemberPassword(id: number, newPassword: string): Promise<void> {
+  await api.put(`/members/${id}/password`, { newPassword })
+}
+
+/**
  * Permanently delete a deactivated member, reattributing any content they created to the caller (admin only).
  *
  * @param id member id

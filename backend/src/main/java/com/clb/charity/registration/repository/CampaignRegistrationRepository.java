@@ -11,6 +11,8 @@ import java.util.Optional;
 @Repository
 public interface CampaignRegistrationRepository extends JpaRepository<CampaignRegistration, Long> {
 
+    boolean existsByCampaignId(Long campaignId);
+
     long countByCampaignId(Long campaignId);
 
     Optional<CampaignRegistration> findByCampaignIdAndMemberId(Long campaignId, Long memberId);

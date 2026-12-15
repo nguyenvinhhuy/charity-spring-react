@@ -1,6 +1,7 @@
 {
   "language": {
     "title": "Language",
+    "switchTo": "Switch to {{language}}",
     "vi": "Tiếng Việt",
     "en": "English"
   },
@@ -184,7 +185,8 @@
     },
     "deleteDialog": {
       "title": "Delete campaign?",
-      "description": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone."
+      "description": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "startedNotice": "A started campaign can only be deleted once it has no donations left (delete them under Donations), its hand-entered progress is back to 0, it has no registrations, and no statements or support recipients are linked to it."
     },
     "status": {
       "DRAFT": "Draft",
@@ -275,7 +277,38 @@
       "empty": "No donations recorded yet",
       "added": "Donation added",
       "deleted": "Donation deleted",
-      "amountMustBePositive": "Amount must be greater than 0"
+      "amountMustBePositive": "Amount must be greater than 0",
+      "import": {
+        "button": "Import from statement",
+        "title": "Import donations from a statement",
+        "description": "Choose an MB Bank statement .xlsx to record many donations for \"{{title}}\" at once.",
+        "chooseFile": "Choose statement file",
+        "chooseAnother": "Choose another file",
+        "reading": "Reading file...",
+        "summary": "Incoming rows: {{total}} (new: {{fresh}}, already recorded: {{duplicates}}, outgoing rows skipped: {{debits}}).",
+        "skippedLongRefs_one": "{{count}} row was skipped because its transaction number is longer than 255 characters.",
+        "skippedLongRefs_other": "{{count}} rows were skipped because their transaction number is longer than 255 characters.",
+        "repeatedInFile_one": "{{count}} row with a repeated transaction number in the file was merged into one.",
+        "repeatedInFile_other": "{{count}} rows with a repeated transaction number in the file were merged into one.",
+      "selectAll": "Select all new rows",
+        "selectRow": "Select this row",
+        "status": "Status",
+        "statusNew": "New",
+        "statusDuplicate": "Recorded",
+        "statusOtherCampaign": "Imported in: {{title}}",
+        "selected_one": "Will import {{count}} row, total",
+        "selected_other": "Will import {{count}} rows, total",
+        "confirm_one": "Import {{count}} row",
+        "confirm_other": "Import {{count}} rows",
+        "importing": "Importing...",
+        "done_one": "Imported {{count}} row, total {{amount}}",
+        "done_other": "Imported {{count}} rows, total {{amount}}",
+        "error": {
+          "unreadable": "The file could not be read. Choose the .xlsx statement downloaded from MB Bank.",
+          "noHeader": "No transaction table found. Choose an MB Bank account statement file.",
+          "noRows": "The file has no valid incoming rows, or has too many rows (max 500)."
+        }
+      }
     },
     "registrations": {
       "title": "Manage registrants",
@@ -328,7 +361,7 @@
       "passwordMin": "Password must be at least {{min}} characters"
     },
     "editDialog": {
-      "trigger": "Member settings",
+      "trigger": "Edit member",
       "accountSection": "Account",
       "teamSection": "Public display",
       "roleLabel": "Role",
@@ -345,10 +378,31 @@
       "forceLogoutConfirmDescription": "This member will need to sign in again on every device. Their current session may still work for up to 15 minutes due to how access tokens work.",
       "forceLogoutConfirming": "Logging out...",
       "forceLogoutSuccess": "Revoked every session for this member",
+      "resetPasswordLabel": "Password",
+      "resetPasswordHint": "Set a new password when the member forgot theirs.",
+      "selfResetPasswordLocked": "Change your own password in your Profile.",
+      "resetPasswordButton": "Reset",
+      "resetPasswordDialog": {
+        "title": "Reset {{name}}'s password",
+        "description": "The password is shown so you can send it to the member. They will be signed out of every device and must sign in again with the new password.",
+        "passwordLabel": "New password",
+        "generate": "Generate",
+        "copyLabel": "new password",
+        "confirm": "Reset password",
+        "confirming": "Resetting...",
+        "success": "Password reset. Send the new password to the member."
+      },
       "deleteTrigger": "Delete member",
+      "deleteSelfLocked": "You cannot delete your own account.",
       "deleteDialog": {
-        "title": "Delete member?",
-        "description": "This permanently deletes this deactivated account. Campaigns, posts, FAQs, events, and donations they created will be reassigned to you."
+        "title": "Delete {{name}}?",
+        "activeNotice": "This account is active. It must be deactivated before deletion; the member will be signed out of every device.",
+        "irreversible": "Permanent deletion, this cannot be undone.",
+        "reassign": "Campaigns, posts, FAQs, events, and donations they created will be reassigned to you.",
+        "deactivateHint": "Only want to block sign-in? Deactivate instead of deleting.",
+        "openEdit": "Open the edit dialog",
+        "confirmActive": "Deactivate and delete",
+        "confirmInactive": "Delete permanently"
       },
       "leadershipTitleLabel": "Team display title",
       "leadershipTitlePlaceholder": "E.g. President",
@@ -1028,6 +1082,8 @@
       "REGISTRATION_CANCELLED": "{{actor}} cancelled their registration for \"{{title}}\"",
       "REGISTRATION_REMOVED": "You were removed from the registration list for \"{{title}}\"",
       "DONATION_RECEIVED": "{{actor}} donated to campaign \"{{title}}\"",
+      "DONATIONS_IMPORTED_one": "{{count}} new donation was imported into campaign \"{{title}}\"",
+      "DONATIONS_IMPORTED_other": "{{count}} new donations were imported into campaign \"{{title}}\"",
       "INQUIRY_RECEIVED": "{{actor}} sent an inquiry: {{title}}"
     },
     "preferenceLabels": {
@@ -1037,6 +1093,7 @@
       "REGISTRATION_CANCELLED": "Someone cancels their registration",
       "REGISTRATION_REMOVED": "You are removed from a registration list",
       "DONATION_RECEIVED": "A new donation arrives on your campaign",
+      "DONATIONS_IMPORTED": "Donations are bulk-imported from a statement into your campaign",
       "INQUIRY_RECEIVED": "A new inquiry arrives",
       "BROADCAST": "General announcements from the club"
     }

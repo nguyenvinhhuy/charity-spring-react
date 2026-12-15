@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import { useMutation, keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight, Search, Settings, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Pencil, Search, Trash2, TriangleAlert } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { BaseLayout } from "@/components/layouts/base-layout"
-import { deleteMember, listMembers } from "@/api/members"
+import { deleteMember, listMembers, setMemberActive } from "@/api/members"
 import { getErrorMessage } from "@/api/axios"
 import { useAuthStore } from "@/store/authStore"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
@@ -91,13 +91,21 @@ export default function UsersPage() {
   const members = data?.content ?? []
 
   const deleteMutation = useMutation({
-    mutationFn: (member: Member) => deleteMember(member.id),
+    mutationFn: async (member: Member) => {
+      // The backend only deletes deactivated accounts, so an active one is deactivated first.
+      if (member.isActive) await setMemberActive(member.id, false)
+      await deleteMember(member.id)
+    },
     onSuccess: async () => {
       toast.success(t("users.deleteToastSuccess"))
       await refreshMembers()
       setDeleteTarget(null)
     },
-    onError: (err) => toast.error(getErrorMessage(err)),
+    onError: async (err) => {
+      toast.error(getErrorMessage(err))
+      // A failure after the deactivation step leaves the member deactivated, so the list must reflect that.
+      await refreshMembers()
+    },
   })
 
   return (
@@ -221,12 +229,29 @@ export default function UsersPage() {
                                   aria-label={t("users.editDialog.trigger")}
                                   onClick={() => setEditTarget(member)}
                                 >
-                                  <Settings />
+                                  <Pencil />
                                 </Button>
                               </TooltipTrigger>
                               <TooltipContent>{t("users.editDialog.trigger")}</TooltipContent>
                             </Tooltip>
-                            {!member.isActive && (
+                            {member.id === currentMember?.id ? (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  {/* A disabled button swallows hover events, so the span carries the tooltip. */}
+                                  <span className="inline-flex" tabIndex={0}>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      aria-label={t("users.editDialog.deleteSelfLocked")}
+                                      disabled
+                                    >
+                                      <Trash2 />
+                                    </Button>
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>{t("users.editDialog.deleteSelfLocked")}</TooltipContent>
+                              </Tooltip>
+                            ) : (
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
@@ -299,9 +324,31 @@ export default function UsersPage() {
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("users.editDialog.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("users.editDialog.deleteDialog.description")}</DialogDescription>
+            <DialogTitle>
+              {t("users.editDialog.deleteDialog.title", { name: deleteTarget?.fullName ?? "" })}
+            </DialogTitle>
+            <DialogDescription>{t("users.editDialog.deleteDialog.irreversible")}</DialogDescription>
           </DialogHeader>
+          {deleteTarget?.isActive && (
+            <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>{t("users.editDialog.deleteDialog.activeNotice")}</span>
+            </div>
+          )}
+          <p className="text-muted-foreground text-sm">{t("users.editDialog.deleteDialog.reassign")}</p>
+          <p className="text-muted-foreground text-sm">
+            {t("users.editDialog.deleteDialog.deactivateHint")}{" "}
+            <button
+              type="button"
+              className="text-primary cursor-pointer underline-offset-4 hover:underline"
+              onClick={() => {
+                setEditTarget(deleteTarget)
+                setDeleteTarget(null)
+              }}
+            >
+              {t("users.editDialog.deleteDialog.openEdit")}
+            </button>
+          </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("common.cancel")}
@@ -311,7 +358,11 @@ export default function UsersPage() {
               onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget)}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? t("common.deleting") : t("common.delete")}
+              {deleteMutation.isPending
+                ? t("common.deleting")
+                : deleteTarget?.isActive
+                  ? t("users.editDialog.deleteDialog.confirmActive")
+                  : t("users.editDialog.deleteDialog.confirmInactive")}
             </Button>
           </DialogFooter>
         </DialogContent>

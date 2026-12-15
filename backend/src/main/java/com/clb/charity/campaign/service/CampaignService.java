@@ -4,6 +4,7 @@ import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
+import com.clb.charity.campaign.dto.request.ImportDonationsRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
 import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
 import com.clb.charity.campaign.dto.response.CampaignRegistrationContext;
@@ -11,6 +12,8 @@ import com.clb.charity.campaign.dto.response.CampaignStatsResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.dto.response.DonationResponse;
 import com.clb.charity.campaign.dto.response.DonorSummaryResponse;
+import com.clb.charity.campaign.dto.response.ExistingDonationRefResponse;
+import com.clb.charity.campaign.dto.response.ImportDonationsResponse;
 import com.clb.charity.campaign.dto.response.ProgramCampaignStats;
 import com.clb.charity.campaign.dto.response.PublicCampaignStatsResponse;
 import com.clb.charity.common.model.Granularity;
@@ -117,7 +120,8 @@ public interface CampaignService {
     CampaignDetailResponse updateProgress(Long id, long currentAmount, int donorCount);
 
     /**
-     * Deletes a campaign, allowed only while it is in DRAFT status.
+     * Deletes a campaign that is DRAFT, or started with no donations, raised amount or registrations, and has no
+     * statements or recipients linked.
      *
      * @param id the campaign id
      */
@@ -141,6 +145,26 @@ public interface CampaignService {
      * @return the created donation
      */
     DonationResponse addDonation(Long campaignId, CreateDonationRequest request, @Nullable Long createdBy);
+
+    /**
+     * Records many bank-statement rows as donations in one transaction, skipping rows already imported.
+     *
+     * @param campaignId the campaign id
+     * @param request the statement rows
+     * @param createdBy id of the member importing, or null
+     * @return how many rows were recorded and skipped, and the amount added
+     */
+    ImportDonationsResponse importDonations(Long campaignId, ImportDonationsRequest request, @Nullable Long createdBy);
+
+    /**
+     * Returns which of the given bank transaction numbers are already recorded for the campaign's bank account,
+     * in this or any other campaign.
+     *
+     * @param campaignId the campaign the import is for
+     * @param refs the transaction numbers to look up
+     * @return the existing ones, each with the campaign that holds it
+     */
+    List<ExistingDonationRefResponse> findExistingDonationRefs(Long campaignId, List<String> refs);
 
     /**
      * Deletes a donation and reverses its contribution to the campaign's cached totals.

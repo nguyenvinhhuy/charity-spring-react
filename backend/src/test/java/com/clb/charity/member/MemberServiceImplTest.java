@@ -2,7 +2,9 @@ package com.clb.charity.member;
 
 import com.clb.charity.common.exception.MemberDeletionNotAllowedException;
 import com.clb.charity.common.exception.MemberNotFoundException;
+import com.clb.charity.common.exception.PasswordChangeException;
 import com.clb.charity.member.domain.Member;
+import com.clb.charity.member.dto.request.ResetPasswordRequest;
 import com.clb.charity.member.event.MemberSessionsRevokedEvent;
 import com.clb.charity.member.mapper.MemberMapper;
 import com.clb.charity.member.repository.MemberRepository;
@@ -21,7 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -66,6 +70,46 @@ class MemberServiceImplTest {
         memberService.forceLogout(MEMBER_ID);
 
         verify(eventPublisher).publishEvent(new MemberSessionsRevokedEvent(MEMBER_ID));
+    }
+
+    @Test
+    void resetPassword_setsEncodedPasswordAndRevokesSessions() {
+        Member member = new Member();
+        member.setId(MEMBER_ID);
+        member.setPasswordHash("old-hash");
+        when(memberRepository.findById(MEMBER_ID)).thenReturn(Optional.of(member));
+        when(passwordEncoder.encode("New@Pass1")).thenReturn("new-hash");
+
+        memberService.resetPassword(MEMBER_ID, ADMIN_ID, new ResetPasswordRequest("New@Pass1"));
+
+        assertEquals("new-hash", member.getPasswordHash());
+        verify(memberRepository).save(member);
+        verify(eventPublisher).publishEvent(new MemberSessionsRevokedEvent(MEMBER_ID));
+    }
+
+    @Test
+    void resetPassword_unknownMember_throwsMemberNotFound() {
+        when(memberRepository.findById(MEMBER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(MemberNotFoundException.class,
+                () -> memberService.resetPassword(MEMBER_ID, ADMIN_ID, new ResetPasswordRequest("New@Pass1")));
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void resetPassword_ownAccount_throwsAndChangesNothing() {
+        Member admin = new Member();
+        admin.setId(ADMIN_ID);
+        admin.setPasswordHash("old-hash");
+        when(memberRepository.findById(ADMIN_ID)).thenReturn(Optional.of(admin));
+
+        assertThrows(PasswordChangeException.class,
+                () -> memberService.resetPassword(ADMIN_ID, ADMIN_ID, new ResetPasswordRequest("New@Pass1")));
+
+        assertEquals("old-hash", admin.getPasswordHash());
+        verify(memberRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     @Test

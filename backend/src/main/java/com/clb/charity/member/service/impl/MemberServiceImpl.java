@@ -8,6 +8,7 @@ import com.clb.charity.member.domain.AuthProvider;
 import com.clb.charity.member.domain.Member;
 import com.clb.charity.member.domain.Role;
 import com.clb.charity.member.dto.request.ChangePasswordRequest;
+import com.clb.charity.member.dto.request.ResetPasswordRequest;
 import com.clb.charity.member.dto.request.CreateMemberRequest;
 import com.clb.charity.member.dto.request.UpdateProfileRequest;
 import com.clb.charity.member.dto.request.UpdateTeamProfileRequest;
@@ -129,6 +130,20 @@ public class MemberServiceImpl implements MemberService {
         member.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         memberRepository.save(member);
         // Any refresh token issued before this change must stop working immediately.
+        eventPublisher.publishEvent(new MemberSessionsRevokedEvent(id));
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(Long id, Long actingAdminId, ResetPasswordRequest request) {
+        Member member = memberRepository.findById(id)
+                .orElseThrow(() -> new MemberNotFoundException(String.valueOf(id)));
+        if (id.equals(actingAdminId)) {
+            throw new PasswordChangeException("Use the change-password form to change your own password");
+        }
+        member.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        memberRepository.save(member);
+        // The old password may be compromised, so every refresh token issued before the reset must stop working.
         eventPublisher.publishEvent(new MemberSessionsRevokedEvent(id));
     }
 

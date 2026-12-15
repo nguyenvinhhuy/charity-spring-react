@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Trash2 } from "lucide-react"
+import { Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { addDonation, deleteDonation, listDonations } from "@/api/donations"
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { ImportDonationsDialog } from "@/features/donation/components/import-donations-dialog"
 import { formatVnd } from "./campaign-constants"
 
 interface DonationsDialogProps {
@@ -53,6 +54,7 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
   const [amount, setAmount] = useState("")
   const [donorName, setDonorName] = useState("")
   const [donatedAt, setDonatedAt] = useState(today())
+  const [importOpen, setImportOpen] = useState(false)
 
   // Resets the fields during render rather than in an effect so React never paints the stale values first.
   const [wasOpen, setWasOpen] = useState(false)
@@ -152,6 +154,13 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
           </Button>
         </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+            <Upload />
+            {t("campaigns.donations.import.button")}
+          </Button>
+        </div>
+
         <div className="text-muted-foreground text-sm">
           {t("campaigns.donations.totalRecorded")}{" "}
           <span className="text-foreground font-medium">{formatVnd(total)}</span>
@@ -216,6 +225,15 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
           </Button>
         </DialogFooter>
       </DialogContent>
+      <ImportDonationsDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        campaign={campaign}
+        onImported={() => {
+          refreshDonations()
+          onChanged()
+        }}
+      />
     </Dialog>
   )
 }

@@ -6,7 +6,9 @@ import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.response.ProgramCampaignStats;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,6 +31,16 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
     void incrementViewCount(@Param("id") Long id);
 
     boolean existsByProgramId(Long programId);
+
+    /**
+     * Loads a campaign under a write lock so concurrent money changes on it queue up instead of overwriting.
+     *
+     * @param id the campaign id
+     * @return the locked campaign, if it exists
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Campaign c where c.id = :id")
+    Optional<Campaign> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Searches campaigns by optional status, category, text, program and program group.

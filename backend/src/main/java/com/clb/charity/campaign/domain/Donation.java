@@ -42,6 +42,14 @@ public class Donation {
     @Column(columnDefinition = "text")
     private @Nullable String note;
 
+    // Bank transaction number when imported from a statement, used to skip duplicates on re-import.
+    @Column(name = "external_ref", length = 255)
+    private @Nullable String externalRef;
+
+    // Bank account that received an imported donation, so a transaction counts once even across campaigns.
+    @Column(name = "source_account", length = 50)
+    private @Nullable String sourceAccount;
+
     /** Member id who recorded this donation. */
     @Column(name = "created_by")
     private @Nullable Long createdBy;

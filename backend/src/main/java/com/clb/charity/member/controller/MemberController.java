@@ -3,6 +3,7 @@ package com.clb.charity.member.controller;
 import com.clb.charity.common.security.AuthPrincipal;
 import com.clb.charity.member.domain.Role;
 import com.clb.charity.member.dto.request.CreateMemberRequest;
+import com.clb.charity.member.dto.request.ResetPasswordRequest;
 import com.clb.charity.member.dto.request.UpdateActiveRequest;
 import com.clb.charity.member.dto.request.UpdateRoleRequest;
 import com.clb.charity.member.dto.request.UpdateTeamProfileRequest;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -141,6 +143,24 @@ public class MemberController {
     @PatchMapping("/{id}/team-profile")
     public MemberResponse updateTeamProfile(@PathVariable Long id, @Valid @RequestBody UpdateTeamProfileRequest request) {
         return memberService.updateTeamProfile(id, request);
+    }
+
+    /**
+     * Sets a new password for a member who forgot theirs and signs them out everywhere.
+     *
+     * @param id the member id
+     * @param request the new password
+     * @param principal the authenticated admin performing the reset
+     * @return an empty 204 response
+     */
+    @Operation(summary = "Reset a member's password (admin)")
+    @PutMapping("/{id}/password")
+    public ResponseEntity<Void> resetPassword(
+            @PathVariable Long id,
+            @Valid @RequestBody ResetPasswordRequest request,
+            @AuthenticationPrincipal AuthPrincipal principal) {
+        memberService.resetPassword(id, principal.memberId(), request);
+        return ResponseEntity.noContent().build();
     }
 
     /**

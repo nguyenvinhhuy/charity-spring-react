@@ -104,6 +104,8 @@ public class SecurityConfig {
                         // ── Campaigns ─────────────────────────────────────
                         // Donations (money) are admin-only; listing them requires authentication.
                         .requestMatchers(HttpMethod.POST, API + "/campaigns/*/donations").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, API + "/campaigns/*/donations/import",
+                                API + "/campaigns/*/donations/import/check").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, API + "/campaigns/*/donations/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, API + "/campaigns/*/donations")
                         .hasAnyRole("MEMBER", "CONTRIBUTOR", "ADMIN")
@@ -171,6 +173,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, API + "/members/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, API + "/members/*/team-profile").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, API + "/members/*/force-logout").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, API + "/members/*/password").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, API + "/members/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, API + "/members").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, API + "/members").hasRole("ADMIN")

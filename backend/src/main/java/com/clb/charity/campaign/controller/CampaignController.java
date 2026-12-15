@@ -4,7 +4,9 @@ import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
+import com.clb.charity.campaign.dto.request.CheckDonationRefsRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
+import com.clb.charity.campaign.dto.request.ImportDonationsRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
 import com.clb.charity.campaign.dto.request.UpdateProgressRequest;
 import com.clb.charity.campaign.dto.request.UpdateStatusRequest;
@@ -12,6 +14,8 @@ import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
 import com.clb.charity.campaign.dto.response.CampaignRegistrationContext;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.dto.response.DonationResponse;
+import com.clb.charity.campaign.dto.response.ExistingDonationRefResponse;
+import com.clb.charity.campaign.dto.response.ImportDonationsResponse;
 import com.clb.charity.campaign.dto.response.PublicCampaignStatsResponse;
 import com.clb.charity.campaign.service.CampaignService;
 import com.clb.charity.comment.dto.request.CreateCommentRequest;
@@ -58,6 +62,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 
 @RestController
@@ -197,12 +202,13 @@ public class CampaignController {
     }
 
     /**
-     * Deletes a DRAFT campaign.
+     * Deletes a campaign that is DRAFT, or started with no donations, raised amount or registrations, and has no
+     * statements or recipients linked.
      *
      * @param id the campaign id
      * @return an empty 204 response
      */
-    @Operation(summary = "Delete a DRAFT campaign (ADMIN)")
+    @Operation(summary = "Delete a DRAFT campaign, or a started one with nothing recorded on it (ADMIN)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         campaignService.delete(id);
@@ -238,6 +244,37 @@ public class CampaignController {
             @AuthenticationPrincipal AuthPrincipal principal) {
         DonationResponse created = campaignService.addDonation(id, request, principal.memberId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    /**
+     * Records many bank-statement rows as donations of a campaign, skipping rows already imported.
+     *
+     * @param id the campaign id
+     * @param request the statement rows
+     * @param principal the authenticated principal
+     * @return the import outcome
+     */
+    @Operation(summary = "Import donations from a bank statement (ADMIN)")
+    @PostMapping("/{id}/donations/import")
+    public ImportDonationsResponse importDonations(
+            @PathVariable Long id,
+            @Valid @RequestBody ImportDonationsRequest request,
+            @AuthenticationPrincipal AuthPrincipal principal) {
+        return campaignService.importDonations(id, request, principal.memberId());
+    }
+
+    /**
+     * Returns which bank transaction numbers are already recorded for the campaign's bank account.
+     *
+     * @param id the campaign the import is for
+     * @param request the transaction numbers to look up
+     * @return the existing ones, each with the campaign that holds it
+     */
+    @Operation(summary = "Check which statement rows were already imported (ADMIN)")
+    @PostMapping("/{id}/donations/import/check")
+    public List<ExistingDonationRefResponse> checkDonationRefs(@PathVariable Long id,
+                                                               @Valid @RequestBody CheckDonationRefsRequest request) {
+        return campaignService.findExistingDonationRefs(id, request.refs());
     }
 
     /**

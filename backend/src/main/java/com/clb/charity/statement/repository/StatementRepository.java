@@ -17,6 +17,8 @@ public interface StatementRepository extends JpaRepository<Statement, Long> {
 
     boolean existsByProgramId(Long programId);
 
+    boolean existsByCampaignId(Long campaignId);
+
     /**
      * Searches statements by optional year and owner, newest period first.
      *

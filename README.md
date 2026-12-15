@@ -25,6 +25,9 @@ members to manage campaigns, posts, and members.
 
 - **Campaigns**: public list filtered by program group / program / status (state kept in the URL),
   detail page with VietQR, copyable bank details, photo album and statements; mobile donate drawer.
+- **Donations**: ADMIN records cash donations by hand, or uploads an MB Bank `.xlsx` statement to record bank
+  transfers in bulk. The file is read in the browser, duplicates are detected by transaction number (also across
+  campaigns sharing a bank account), and rows can be previewed and unticked before importing.
 - **Programs**: 4 groups (regular, annual, long-term, Buddhist) with 14 programs, each with
   donors and supported recipients (names masked server-side).
 - **Statements**: PDF financial statements (`/statements`), attachable to posts, campaigns and programs.
@@ -177,7 +180,12 @@ paginated endpoints return `{content, page: {size, number, totalElements, totalP
 | PUT | `/campaigns/{id}` | CONTRIBUTOR, ADMIN |
 | PATCH | `/campaigns/{id}/status` | ADMIN |
 | PATCH | `/campaigns/{id}/progress` | ADMIN |
-| DELETE | `/campaigns/{id}` | ADMIN (DRAFT only) |
+| GET | `/campaigns/{id}/donations` | MEMBER, CONTRIBUTOR, ADMIN |
+| POST | `/campaigns/{id}/donations` | ADMIN |
+| DELETE | `/campaigns/{id}/donations/{donationId}` | ADMIN |
+| POST | `/campaigns/{id}/donations/import` | ADMIN — bulk import (max 500 rows), skips transaction numbers already recorded |
+| POST | `/campaigns/{id}/donations/import/check` | ADMIN — reports which transaction numbers exist and in which campaign |
+| DELETE | `/campaigns/{id}` | ADMIN (DRAFT, or started with no donations, raised amount or registrations; nothing linked) |
 
 ### Posts
 | Method | Path | Access |
@@ -228,8 +236,10 @@ DRAFT → ACTIVE → COMPLETED
               └→ CLOSED → ARCHIVED
 ```
 
-Only ADMIN changes status; invalid transitions return `400`. Only `DRAFT`
-campaigns can be deleted.
+Only ADMIN changes status; invalid transitions return `400`. A campaign can be
+deleted while `DRAFT`, or once started only when it has no donations, no raised
+amount and no registrations; statements or support recipients linked to it
+always block deletion.
 
 ## VietQR
 

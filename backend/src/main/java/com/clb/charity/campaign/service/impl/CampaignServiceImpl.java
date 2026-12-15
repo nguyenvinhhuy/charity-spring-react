@@ -9,6 +9,8 @@ import com.clb.charity.campaign.dto.request.CampaignFilter;
 import com.clb.charity.campaign.dto.request.CampaignImageRequest;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.CreateDonationRequest;
+import com.clb.charity.campaign.dto.request.ImportDonationItem;
+import com.clb.charity.campaign.dto.request.ImportDonationsRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
 import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
 import com.clb.charity.campaign.dto.response.CampaignRegistrationContext;
@@ -16,12 +18,15 @@ import com.clb.charity.campaign.dto.response.CampaignStatsResponse;
 import com.clb.charity.campaign.dto.response.CampaignSummaryResponse;
 import com.clb.charity.campaign.dto.response.DonationResponse;
 import com.clb.charity.campaign.dto.response.DonorSummaryResponse;
+import com.clb.charity.campaign.dto.response.ExistingDonationRefResponse;
+import com.clb.charity.campaign.dto.response.ImportDonationsResponse;
 import com.clb.charity.campaign.dto.response.ProgramCampaignStats;
 import com.clb.charity.campaign.dto.response.PublicCampaignStatsResponse;
 import com.clb.charity.campaign.mapper.CampaignMapper;
 import com.clb.charity.campaign.mapper.DonationMapper;
 import com.clb.charity.campaign.repository.CampaignRepository;
 import com.clb.charity.campaign.repository.DonationRepository;
+import com.clb.charity.campaign.service.CampaignDeletionGuard;
 import com.clb.charity.campaign.service.CampaignService;
 import com.clb.charity.common.exception.CampaignCapacityRequiredException;
 import com.clb.charity.common.exception.CampaignDeletionNotAllowedException;
@@ -59,6 +64,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -89,6 +95,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final NotificationService notificationService;
     private final StorageService storageService;
     private final ProgramService programService;
+    private final List<CampaignDeletionGuard> deletionGuards;
 
     @Override
     public Page<CampaignSummaryResponse> list(CampaignFilter filter, Pageable pageable) {
@@ -147,7 +154,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Transactional
     public CampaignDetailResponse update(Long id, UpdateCampaignRequest request, Role requesterRole) {
         validateCapacityPairing(request.capacity(), request.eventStartDate());
-        Campaign campaign = loadById(id);
+        Campaign campaign = loadByIdForUpdate(id);
         if (!Objects.equals(campaign.getProgramId(), request.programId())) {
             validateProgramExists(request.programId());
         }
@@ -172,7 +179,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public CampaignDetailResponse changeStatus(Long id, CampaignStatus target) {
-        Campaign campaign = loadById(id);
+        Campaign campaign = loadByIdForUpdate(id);
         CampaignStatus current = campaign.getStatus();
         if (current == target) {
             return toDetail(campaign);
@@ -192,7 +199,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public CampaignDetailResponse updateProgress(Long id, long currentAmount, int donorCount) {
-        Campaign campaign = loadById(id);
+        Campaign campaign = loadByIdForUpdate(id);
         campaign.setCurrentAmount(currentAmount);
         campaign.setDonorCount(donorCount);
         return toDetail(campaignRepository.save(campaign));
@@ -201,9 +208,23 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Campaign campaign = loadById(id);
+        Campaign campaign = loadByIdForUpdate(id);
+        // A started campaign is only deletable once nothing real hangs off it, so no figures or sign-ups vanish.
         if (campaign.getStatus() != CampaignStatus.DRAFT) {
-            throw new CampaignDeletionNotAllowedException(campaign.getStatus().name());
+            if (donationRepository.existsByCampaignId(id)) {
+                throw new CampaignDeletionNotAllowedException("This campaign is '" + campaign.getStatus().name()
+                        + "' and still has donations; delete its donations first");
+            }
+            if (campaign.getCurrentAmount() > 0 || campaign.getDonorCount() > 0) {
+                throw new CampaignDeletionNotAllowedException("This campaign is '" + campaign.getStatus().name()
+                        + "' and still has a raised amount recorded; reset its progress to zero first");
+            }
+        }
+        // Other features report what still references the campaign by id, so no cross-feature table is read here.
+        for (CampaignDeletionGuard guard : deletionGuards) {
+            guard.blockingReason(id).ifPresent(reason -> {
+                throw new CampaignDeletionNotAllowedException(reason);
+            });
         }
         reactionService.deleteAllForTarget(ReactionTargetType.CAMPAIGN, id);
         commentService.deleteAllForTarget(CommentTargetType.CAMPAIGN, id);
@@ -376,7 +397,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public DonationResponse addDonation(Long campaignId, CreateDonationRequest request, @Nullable Long createdBy) {
-        Campaign campaign = loadById(campaignId);
+        Campaign campaign = loadByIdForUpdate(campaignId);
         Donation donation = donationMapper.toEntity(request);
         donation.setCampaignId(campaignId);
         donation.setCreatedBy(createdBy);
@@ -395,13 +416,67 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     @Transactional
+    public ImportDonationsResponse importDonations(Long campaignId, ImportDonationsRequest request,
+                                                   @Nullable Long createdBy) {
+        Campaign campaign = loadByIdForUpdate(campaignId);
+        List<String> refs = request.items().stream().map(ImportDonationItem::externalRef).toList();
+        Set<String> seen = donationRepository.findBySourceAccountAndExternalRefIn(campaign.getBankAccountNo(), refs)
+                .stream().map(Donation::getExternalRef).collect(Collectors.toCollection(HashSet::new));
+        List<Donation> fresh = new ArrayList<>();
+        for (ImportDonationItem item : request.items()) {
+            // Set.add is false for a ref already stored or repeated earlier in this same batch.
+            if (!seen.add(item.externalRef())) {
+                continue;
+            }
+            Donation donation = new Donation();
+            donation.setCampaignId(campaignId);
+            donation.setAmount(item.amount());
+            String name = item.donorName() == null ? null : item.donorName().trim();
+            donation.setDonorName(name == null || name.isEmpty() ? null : name);
+            donation.setDonatedAt(item.donatedAt());
+            donation.setExternalRef(item.externalRef());
+            donation.setSourceAccount(campaign.getBankAccountNo());
+            donation.setCreatedBy(createdBy);
+            fresh.add(donation);
+        }
+        long total = fresh.stream().mapToLong(Donation::getAmount).sum();
+        if (fresh.isEmpty()) {
+            return new ImportDonationsResponse(0, request.items().size(), 0);
+        }
+        donationRepository.saveAll(fresh);
+        campaign.setCurrentAmount(campaign.getCurrentAmount() + total);
+        campaign.setDonorCount(campaign.getDonorCount() + fresh.size());
+        campaignRepository.save(campaign);
+        if (campaign.getCreatedBy() != null && !campaign.getCreatedBy().equals(createdBy)) {
+            notificationService.notify(campaign.getCreatedBy(), NotificationType.DONATIONS_IMPORTED, null,
+                    NotificationReferenceType.CAMPAIGN, campaign.getId(), campaign.getTitle(),
+                    String.valueOf(fresh.size()));
+        }
+        return new ImportDonationsResponse(fresh.size(), request.items().size() - fresh.size(), total);
+    }
+
+    @Override
+    public List<ExistingDonationRefResponse> findExistingDonationRefs(Long campaignId, List<String> refs) {
+        Campaign campaign = loadById(campaignId);
+        List<Donation> found = donationRepository.findBySourceAccountAndExternalRefIn(campaign.getBankAccountNo(), refs);
+        Map<Long, String> titles = campaignRepository
+                .findAllById(found.stream().map(Donation::getCampaignId).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(Campaign::getId, Campaign::getTitle));
+        return found.stream()
+                .map(d -> new ExistingDonationRefResponse(d.getExternalRef(), d.getCampaignId(),
+                        titles.getOrDefault(d.getCampaignId(), "")))
+                .toList();
+    }
+
+    @Override
+    @Transactional
     public void deleteDonation(Long campaignId, Long donationId) {
+        Campaign campaign = loadByIdForUpdate(campaignId);
         Donation donation = donationRepository.findById(donationId)
                 .orElseThrow(() -> new DonationNotFoundException(String.valueOf(donationId)));
         if (!donation.getCampaignId().equals(campaignId)) {
             throw new DonationNotFoundException(String.valueOf(donationId));
         }
-        Campaign campaign = loadById(campaignId);
         campaign.setCurrentAmount(Math.max(0, campaign.getCurrentAmount() - donation.getAmount()));
         campaign.setDonorCount(Math.max(0, campaign.getDonorCount() - 1));
         campaignRepository.save(campaign);
@@ -535,6 +610,17 @@ public class CampaignServiceImpl implements CampaignService {
      */
     private Campaign loadById(Long id) {
         return campaignRepository.findById(id)
+                .orElseThrow(() -> new CampaignNotFoundException(String.valueOf(id)));
+    }
+
+    /**
+     * Loads a campaign under a write lock, or throws when it is not found.
+     *
+     * @param id the campaign id
+     * @return the locked campaign
+     */
+    private Campaign loadByIdForUpdate(Long id) {
+        return campaignRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new CampaignNotFoundException(String.valueOf(id)));
     }
 

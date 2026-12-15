@@ -16,6 +16,7 @@ interface UseSessionBootstrapOptions {
  */
 export function useSessionBootstrap({ enabled = true }: UseSessionBootstrapOptions = {}) {
   const accessToken = useAuthStore((s) => s.accessToken)
+  const member = useAuthStore((s) => s.member)
   const setMember = useAuthStore((s) => s.setMember)
   const clear = useAuthStore((s) => s.clear)
 
@@ -36,8 +37,12 @@ export function useSessionBootstrap({ enabled = true }: UseSessionBootstrapOptio
     if (query.isError) clear()
   }, [query.isSuccess, query.isError, query.data, setMember, clear])
 
+  // The refresh stores the token while the retried request is still running, and the member lands even later via effect.
+  const profilePending = query.isSuccess && !member
+  const requestPending = query.isPending && (!accessToken || query.fetchStatus === "fetching")
+
   return {
-    restoring: enabled && !accessToken && query.isPending,
+    restoring: enabled && (requestPending || profilePending),
     inFlight: query.fetchStatus === "fetching",
   }
 }

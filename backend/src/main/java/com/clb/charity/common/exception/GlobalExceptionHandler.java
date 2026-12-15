@@ -2,6 +2,7 @@ package com.clb.charity.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,6 +17,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,6 +28,9 @@ import java.util.Map;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    // PostgreSQL SQLSTATE for a unique_violation.
+    private static final String UNIQUE_VIOLATION_SQL_STATE = "23505";
 
     /** All domain exceptions carry their own status/title/type. */
     @ExceptionHandler(ApiException.class)
@@ -60,6 +65,31 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("timestamp", Instant.now());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problem);
+    }
+
+    /**
+     * Reports a unique-key violation, such as a concurrent duplicate, as a 409 conflict, and any other integrity
+     * violation as the generic server error so real bugs stay visible.
+     *
+     * @param ex the integrity violation
+     * @param request the failing request
+     * @return the RFC 9457 problem body
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> handleDataConflict(DataIntegrityViolationException ex,
+                                                            HttpServletRequest request) {
+        if (!(ex.getMostSpecificCause() instanceof SQLException sql)
+                || !UNIQUE_VIOLATION_SQL_STATE.equals(sql.getSQLState())) {
+            return handleUnexpected(ex, request);
+        }
+        log.warn("Unique constraint violation: {}", sql.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "The data conflicts with existing records; reload and try again");
+        problem.setTitle("Data Conflict");
+        problem.setType(URI.create(ProblemTypes.BASE + "/data-conflict"));
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("timestamp", Instant.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     /** Fallback for anything unexpected. */

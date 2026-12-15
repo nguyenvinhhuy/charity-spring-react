@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import { Lock, LogOut } from "lucide-react"
+import { KeyRound, Lock, LogOut } from "lucide-react"
 import { forceLogoutMember, setMemberActive, updateMemberRole, updateTeamProfile } from "@/api/members"
 import { getErrorMessage } from "@/api/axios"
 import { colorOf, initialsOf } from "@/lib/avatar"
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { ResetPasswordDialog } from "./reset-password-dialog"
 import {
   Dialog,
   DialogContent,
@@ -52,6 +53,7 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
   const [leadershipTitle, setLeadershipTitle] = useState("")
   const [teamDisplayOrder, setTeamDisplayOrder] = useState("")
   const [confirmingForceLogout, setConfirmingForceLogout] = useState(false)
+  const [resettingPassword, setResettingPassword] = useState(false)
 
   // Resets the fields the moment a (possibly different) member is opened for editing, computed
   // during render instead of an effect so React doesn't paint the stale values first.
@@ -167,6 +169,27 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
 
                 <div className="flex items-center justify-between gap-4 p-4">
                   <div className="min-w-0">
+                    <Label>{t("users.editDialog.resetPasswordLabel")}</Label>
+                    <p className="text-foreground/70 mt-0.5 flex items-center gap-1 text-sm">
+                      {isSelf && <Lock className="size-3 shrink-0" />}
+                      {isSelf ? t("users.editDialog.selfResetPasswordLocked") : t("users.editDialog.resetPasswordHint")}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-36 shrink-0"
+                    disabled={isSelf}
+                    onClick={() => setResettingPassword(true)}
+                  >
+                    <KeyRound className="size-4" />
+                    {t("users.editDialog.resetPasswordButton")}
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 p-4">
+                  <div className="min-w-0">
                     <Label htmlFor="member-active">{t("users.editDialog.activeLabel")}</Label>
                     <p className="text-foreground/70 mt-0.5 flex items-center gap-1 text-sm">
                       {isSelf && <Lock className="size-3 shrink-0" />}
@@ -240,6 +263,8 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
           </DialogFooter>
         </div>
       </DialogContent>
+
+      <ResetPasswordDialog member={resettingPassword ? member : null} onOpenChange={setResettingPassword} />
 
       <Dialog open={confirmingForceLogout} onOpenChange={setConfirmingForceLogout}>
         <DialogContent>

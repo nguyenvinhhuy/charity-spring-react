@@ -83,6 +83,24 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 },
               ]
             : []),
+          ...(isAdmin
+            ? [
+                {
+                  title: t("nav.programsManage"),
+                  url: "/dashboard/programs",
+                  icon: Layers,
+                },
+              ]
+            : []),
+          ...(canManageCampaigns
+            ? [
+                {
+                  title: t("nav.statementsManage"),
+                  url: "/dashboard/statements",
+                  icon: FileText,
+                },
+              ]
+            : []),
           ...(canManageCampaigns
             ? [
                 {
@@ -134,24 +152,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   title: t("nav.partnersManage"),
                   url: "/dashboard/partners",
                   icon: Handshake,
-                },
-              ]
-            : []),
-          ...(canManageCampaigns
-            ? [
-                {
-                  title: t("nav.statementsManage"),
-                  url: "/dashboard/statements",
-                  icon: FileText,
-                },
-              ]
-            : []),
-          ...(isAdmin
-            ? [
-                {
-                  title: t("nav.programsManage"),
-                  url: "/dashboard/programs",
-                  icon: Layers,
                 },
               ]
             : []),

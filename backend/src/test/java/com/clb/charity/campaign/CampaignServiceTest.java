@@ -12,11 +12,15 @@ import com.clb.charity.campaign.domain.CampaignCategory;
 import com.clb.charity.campaign.domain.CampaignStatus;
 import com.clb.charity.campaign.dto.request.CreateCampaignRequest;
 import com.clb.charity.campaign.dto.request.UpdateCampaignRequest;
+import com.clb.charity.campaign.dto.request.ImportDonationItem;
+import com.clb.charity.campaign.dto.request.ImportDonationsRequest;
 import com.clb.charity.campaign.dto.response.CampaignDetailResponse;
+import com.clb.charity.campaign.dto.response.ImportDonationsResponse;
 import com.clb.charity.campaign.mapper.CampaignMapper;
 import com.clb.charity.campaign.mapper.DonationMapper;
 import com.clb.charity.campaign.repository.CampaignRepository;
 import com.clb.charity.campaign.repository.DonationRepository;
+import com.clb.charity.campaign.service.CampaignDeletionGuard;
 import com.clb.charity.campaign.service.impl.CampaignServiceImpl;
 import com.clb.charity.common.exception.CampaignDeletionNotAllowedException;
 import com.clb.charity.common.exception.CampaignNotFoundException;
@@ -38,12 +42,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,6 +58,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -90,6 +98,9 @@ class CampaignServiceTest {
     @Mock
     private ProgramService programService;
 
+    @Mock
+    private CampaignDeletionGuard deletionGuard;
+
     // Use the real generated MapStruct mappers so slug/status mapping is exercised.
     private final CampaignMapper campaignMapper = Mappers.getMapper(CampaignMapper.class);
     private final DonationMapper donationMapper = Mappers.getMapper(DonationMapper.class);
@@ -101,7 +112,7 @@ class CampaignServiceTest {
         campaignService = new CampaignServiceImpl(
                 campaignRepository, donationRepository, campaignMapper, donationMapper, vietQrService,
                 reactionService, commentService, registrationService, clubSettingsService, notificationService,
-                storageService, programService);
+                storageService, programService, List.of(deletionGuard));
     }
 
     private CreateCampaignRequest sampleRequest() {
@@ -112,6 +123,9 @@ class CampaignServiceTest {
                 50_000_000L, "1234567890", "CLB Thiện Nguyện", "ung ho",
                 null, CampaignCategory.CHILDREN, null, LocalDate.of(2026, 1, 1), null, null, null, null);
     }
+
+    // Bank account of the sample campaign built by sampleRequest().
+    private static final String ACCOUNT = "1234567890";
 
     private Campaign draftCampaign() {
         Campaign campaign = campaignMapper.toEntity(sampleRequest());
@@ -156,7 +170,7 @@ class CampaignServiceTest {
     @Test
     void update_nonAdminKeepsExistingBankAccount() {
         Campaign campaign = draftCampaign();
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UpdateCampaignRequest request = new UpdateCampaignRequest(
@@ -217,7 +231,7 @@ class CampaignServiceTest {
     void update_nullImagesLeavesAlbumUntouched() {
         Campaign campaign = draftCampaign();
         campaign.getImages().add(image(campaign, "https://x/a.jpg", 0));
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CampaignDetailResponse result = campaignService.update(1L, updateRequestWith(null, null), Role.ADMIN);
@@ -232,7 +246,7 @@ class CampaignServiceTest {
         campaign.getImages().add(image(campaign, "https://x/a.jpg", 0));
         campaign.getImages().add(image(campaign, "https://x/b.jpg", 1));
         campaign.getImages().add(image(campaign, "https://x/c.jpg", 2));
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CampaignDetailResponse result = campaignService.update(1L, updateRequestWith(null, List.of(
@@ -253,7 +267,7 @@ class CampaignServiceTest {
     void update_doesNotDeleteOldThumbnailStillUsedInAlbum() {
         Campaign campaign = draftCampaign();
         campaign.setThumbnailUrl("https://x/cover.jpg");
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         campaignService.update(1L, updateRequestWith("https://x/new.jpg",
@@ -266,7 +280,7 @@ class CampaignServiceTest {
     void update_deletesReplacedThumbnail() {
         Campaign campaign = draftCampaign();
         campaign.setThumbnailUrl("https://x/old.jpg");
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         campaignService.update(1L, updateRequestWith("https://x/new.jpg", null), Role.ADMIN);
@@ -284,7 +298,7 @@ class CampaignServiceTest {
     @Test
     void changeStatus_allowsDraftToActive() {
         Campaign campaign = draftCampaign();
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
         when(campaignRepository.save(any(Campaign.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CampaignDetailResponse result = campaignService.changeStatus(1L, CampaignStatus.ACTIVE);
@@ -295,7 +309,7 @@ class CampaignServiceTest {
     @Test
     void changeStatus_rejectsInvalidJump() {
         Campaign campaign = draftCampaign();
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
 
         assertThrows(InvalidStatusTransitionException.class,
                 () -> campaignService.changeStatus(1L, CampaignStatus.COMPLETED));
@@ -303,10 +317,54 @@ class CampaignServiceTest {
     }
 
     @Test
-    void delete_rejectsNonDraftCampaign() {
+    void delete_rejectsStartedCampaignThatStillHasDonations() {
         Campaign campaign = draftCampaign();
         campaign.setStatus(CampaignStatus.ACTIVE);
-        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.existsByCampaignId(1L)).thenReturn(true);
+
+        assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
+        verify(campaignRepository, never()).delete(any());
+    }
+
+    @Test
+    void delete_allowsStartedCampaignOnceDonationsAreGone() {
+        Campaign campaign = draftCampaign();
+        campaign.setStatus(CampaignStatus.ACTIVE);
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.existsByCampaignId(1L)).thenReturn(false);
+
+        campaignService.delete(1L);
+
+        verify(campaignRepository).delete(campaign);
+    }
+
+    @Test
+    void delete_allowsDraftCampaignWithoutCheckingDonations() {
+        Campaign campaign = draftCampaign();
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+
+        campaignService.delete(1L);
+
+        verify(donationRepository, never()).existsByCampaignId(any());
+        verify(campaignRepository).delete(campaign);
+    }
+
+    @Test
+    void delete_rejectsCampaignWithLinkedStatements() {
+        Campaign campaign = draftCampaign();
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(deletionGuard.blockingReason(1L)).thenReturn(Optional.of("Statements are still linked"));
+
+        assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
+        verify(campaignRepository, never()).delete(any());
+    }
+
+    @Test
+    void delete_rejectsCampaignWithLinkedBeneficiaries() {
+        Campaign campaign = draftCampaign();
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(deletionGuard.blockingReason(1L)).thenReturn(Optional.of("Support recipients are still linked"));
 
         assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
         verify(campaignRepository, never()).delete(any());
@@ -367,5 +425,130 @@ class CampaignServiceTest {
         donation.setAmount(amount);
         donation.setDonatedAt(donatedAt);
         return donation;
+    }
+
+    private static Donation donationWithRef(String ref) {
+        Donation donation = new Donation();
+        donation.setCampaignId(2L);
+        donation.setExternalRef(ref);
+        return donation;
+    }
+
+    private static ImportDonationItem importItem(String ref, long amount) {
+        return new ImportDonationItem(ref, amount, "  Nguyen Van A ", LocalDate.of(2026, 12, 3));
+    }
+
+    @Test
+    void importDonations_recordsNewRowsAndUpdatesTotalsOnce() {
+        Campaign campaign = draftCampaign();
+        campaign.setCurrentAmount(1_000);
+        campaign.setDonorCount(2);
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.findBySourceAccountAndExternalRefIn(eq(ACCOUNT), any())).thenReturn(List.of());
+
+        ImportDonationsResponse result = campaignService.importDonations(1L,
+                new ImportDonationsRequest(List.of(importItem("FT1", 500), importItem("FT2", 700))), 9L);
+
+        assertEquals(2, result.imported());
+        assertEquals(0, result.duplicates());
+        assertEquals(1_200, result.totalAmount());
+        assertEquals(2_200, campaign.getCurrentAmount());
+        assertEquals(4, campaign.getDonorCount());
+        verify(donationRepository).saveAll(anyIterable());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void importDonations_storesCampaignAccountRefAndTrimmedNameOnEachRow() {
+        Campaign campaign = draftCampaign();
+        campaign.setId(1L);
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.findBySourceAccountAndExternalRefIn(eq(ACCOUNT), any())).thenReturn(List.of());
+
+        campaignService.importDonations(1L, new ImportDonationsRequest(List.of(importItem("FT1", 500))), 9L);
+
+        ArgumentCaptor<Iterable<Donation>> saved = ArgumentCaptor.forClass(Iterable.class);
+        verify(donationRepository).saveAll(saved.capture());
+        List<Donation> rows = new ArrayList<>();
+        saved.getValue().forEach(rows::add);
+        assertEquals(1, rows.size());
+        assertEquals(ACCOUNT, rows.get(0).getSourceAccount());
+        assertEquals("FT1", rows.get(0).getExternalRef());
+        assertEquals(1L, rows.get(0).getCampaignId());
+        assertEquals("Nguyen Van A", rows.get(0).getDonorName());
+        assertEquals(9L, rows.get(0).getCreatedBy());
+    }
+
+    @Test
+    void importDonations_skipsRefsAlreadyStoredOrRepeatedInBatch() {
+        Campaign campaign = draftCampaign();
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.findBySourceAccountAndExternalRefIn(eq(ACCOUNT), any()))
+                .thenReturn(List.of(donationWithRef("FT1")));
+
+        ImportDonationsResponse result = campaignService.importDonations(1L, new ImportDonationsRequest(
+                new ArrayList<>(List.of(importItem("FT1", 500), importItem("FT2", 700), importItem("FT2", 700)))), 9L);
+
+        assertEquals(1, result.imported());
+        assertEquals(2, result.duplicates());
+        assertEquals(700, result.totalAmount());
+        assertEquals(1, campaign.getDonorCount());
+    }
+
+    @Test
+    void importDonations_allDuplicatesChangesNothing() {
+        Campaign campaign = draftCampaign();
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.findBySourceAccountAndExternalRefIn(eq(ACCOUNT), any()))
+                .thenReturn(List.of(donationWithRef("FT1")));
+
+        ImportDonationsResponse result = campaignService.importDonations(1L,
+                new ImportDonationsRequest(List.of(importItem("FT1", 500))), 9L);
+
+        assertEquals(0, result.imported());
+        assertEquals(1, result.duplicates());
+        verify(donationRepository, never()).saveAll(anyIterable());
+        verify(campaignRepository, never()).save(any());
+    }
+
+    @Test
+    void delete_rejectsStartedCampaignWithRaisedAmountButNoDonationRows() {
+        Campaign campaign = draftCampaign();
+        campaign.setStatus(CampaignStatus.ACTIVE);
+        campaign.setCurrentAmount(5_000_000);
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+
+        assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
+        verify(campaignRepository, never()).delete(any());
+    }
+
+    @Test
+    void delete_rejectsStartedCampaignWithRegistrations() {
+        Campaign campaign = draftCampaign();
+        campaign.setStatus(CampaignStatus.ACTIVE);
+        when(campaignRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(deletionGuard.blockingReason(1L)).thenReturn(Optional.of("Registrations remain"));
+
+        assertThrows(CampaignDeletionNotAllowedException.class, () -> campaignService.delete(1L));
+        verify(campaignRepository, never()).delete(any());
+    }
+
+    @Test
+    void findExistingDonationRefs_reportsWhichCampaignHoldsEachRef() {
+        Campaign campaign = draftCampaign();
+        Campaign other = draftCampaign();
+        other.setId(2L);
+        other.setTitle("Other drive");
+        when(campaignRepository.findById(1L)).thenReturn(Optional.of(campaign));
+        when(donationRepository.findBySourceAccountAndExternalRefIn(eq(ACCOUNT), eq(List.of("FT1", "FT2"))))
+                .thenReturn(List.of(donationWithRef("FT1")));
+        when(campaignRepository.findAllById(any())).thenReturn(List.of(other));
+
+        var result = campaignService.findExistingDonationRefs(1L, List.of("FT1", "FT2"));
+
+        assertEquals(1, result.size());
+        assertEquals("FT1", result.get(0).externalRef());
+        assertEquals(2L, result.get(0).campaignId());
+        assertEquals("Other drive", result.get(0).campaignTitle());
     }
 }

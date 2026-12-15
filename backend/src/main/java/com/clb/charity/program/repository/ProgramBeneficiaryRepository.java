@@ -29,6 +29,8 @@ public interface ProgramBeneficiaryRepository extends JpaRepository<ProgramBenef
 
     boolean existsByProgramId(Long programId);
 
+    boolean existsByCampaignId(Long campaignId);
+
     /**
      * Counts a program's beneficiaries and sums their support amounts, per program.
      *

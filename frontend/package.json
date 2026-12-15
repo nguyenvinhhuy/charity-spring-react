@@ -65,6 +65,7 @@
     "react-mentions": "^4.4.10",
     "react-resizable-panels": "^3.0.4",
     "react-router": "^8.5.3",
+    "read-excel-file": "^9.3.27",
     "recharts": "3.10.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",

@@ -2,7 +2,18 @@
 
 import { useState } from "react"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowRightLeft, ChevronLeft, ChevronRight, HandCoins, Pencil, Plus, Search, Trash2, Users } from "lucide-react"
+import {
+  ArrowRightLeft,
+  ChevronLeft,
+  ChevronRight,
+  HandCoins,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  TriangleAlert,
+  Users,
+} from "lucide-react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { BaseLayout } from "@/components/layouts/base-layout"
@@ -226,7 +237,7 @@ export default function CampaignsPage() {
                 ) : (
                   campaigns.map((campaign) => {
                     const transitions = allowedTransitions(campaign.status)
-                    const canDelete = isAdmin && campaign.status === "DRAFT"
+                    const canDelete = isAdmin
                     return (
                       <TableRow key={campaign.id}>
                         <TableCell className="pl-4">
@@ -429,6 +440,12 @@ export default function CampaignsPage() {
               {t("campaigns.deleteDialog.description", { title: deleteTarget?.title })}
             </DialogDescription>
           </DialogHeader>
+          {deleteTarget && deleteTarget.status !== "DRAFT" && (
+            <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>{t("campaigns.deleteDialog.startedNotice")}</span>
+            </div>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("common.cancel")}

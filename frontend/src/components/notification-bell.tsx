@@ -104,6 +104,8 @@ export function NotificationBell() {
           return t("notifications.types.REGISTRATION_REMOVED", { title })
         case "DONATION_RECEIVED":
           return t("notifications.types.DONATION_RECEIVED", { actor, title })
+        case "DONATIONS_IMPORTED":
+          return t("notifications.types.DONATIONS_IMPORTED", { count: Number(n.detail ?? 0), title })
         case "INQUIRY_RECEIVED":
           return t("notifications.types.INQUIRY_RECEIVED", { actor, title })
         default:
@@ -257,7 +259,7 @@ export function NotificationBell() {
             >
               <Bell className={cn(unreadCount > 0 && "animate-bell-ring")} />
               {unreadCount > 0 && (
-                <span className="bg-destructive text-destructive-foreground absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
+                <span className="animate-badge-pulse bg-destructive text-destructive-foreground absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}

@@ -12,6 +12,17 @@ import java.util.List;
 @Repository
 public interface DonationRepository extends JpaRepository<Donation, Long> {
 
+    boolean existsByCampaignId(Long campaignId);
+
+    /**
+     * Finds donations already recorded, in any campaign, for the given bank transaction numbers on one account.
+     *
+     * @param sourceAccount the receiving bank account number
+     * @param refs the transaction numbers to look up
+     * @return the matching donations
+     */
+    List<Donation> findBySourceAccountAndExternalRefIn(String sourceAccount, Collection<String> refs);
+
     Page<Donation> findByCampaignIdOrderByDonatedAtDescIdDesc(Long campaignId, Pageable pageable);
 
     List<Donation> findByCampaignIdOrderByDonatedAtDescIdDesc(Long campaignId);

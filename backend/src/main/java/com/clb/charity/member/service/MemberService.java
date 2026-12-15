@@ -3,6 +3,7 @@ package com.clb.charity.member.service;
 import com.clb.charity.member.domain.AuthProvider;
 import com.clb.charity.member.domain.Role;
 import com.clb.charity.member.dto.request.ChangePasswordRequest;
+import com.clb.charity.member.dto.request.ResetPasswordRequest;
 import com.clb.charity.member.dto.request.CreateMemberRequest;
 import com.clb.charity.member.dto.request.UpdateProfileRequest;
 import com.clb.charity.member.dto.request.UpdateTeamProfileRequest;
@@ -85,6 +86,15 @@ public interface MemberService {
      * @param request the current and new passwords
      */
     void changePassword(Long id, ChangePasswordRequest request);
+
+    /**
+     * Sets a new password for a member without knowing the old one and revokes every session they have.
+     *
+     * @param id the member whose password is reset
+     * @param actingAdminId the id of the admin performing the reset (an admin cannot reset their own here)
+     * @param request the new password
+     */
+    void resetPassword(Long id, Long actingAdminId, ResetPasswordRequest request);
 
     /**
      * Revokes every refresh token issued to a member, ending their session on any device within
