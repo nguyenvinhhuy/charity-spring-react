@@ -263,7 +263,7 @@ Supabase (Postgres)**, **Storage → Cloudinary**. GitHub Actions
 | Workflow | Trigger | Does |
 |---|---|---|
 | `ci.yml` | push/PR to `main` | builds + tests backend (Maven) and frontend (npm) |
-| `deploy.yml` | push to `main` | re-runs the same checks, then (only if they pass) calls the Render + Vercel deploy hooks |
+| `deploy.yml` | push to `main`, manual run | per changed side only (`backend/**` → Render, `frontend/**` → Vercel; a manual run does both): re-runs that side's checks, then (only if they pass) calls its deploy hook |
 
 Render's free tier sleeps after ~15 min idle (cold start ≈ 3 min); there is no keep-alive
 workflow, so use an external uptime monitor on `/actuator/health` if needed.
