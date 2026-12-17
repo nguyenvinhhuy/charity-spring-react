@@ -10,17 +10,9 @@ import type { PostSummary } from "@/types/post"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { SectionHeader } from "@/shared/components/section-header"
 import { localized } from "@/app/campaigns/components/campaign-constants"
+import { formatDate } from "@/shared/lib/date-format"
 
 const LATEST_COUNT = 3
-
-/**
- * Formats an ISO date string as a short localized date.
- *
- * @param iso the ISO timestamp
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
-}
 
 /** Renders up to 3 published posts as a preview grid on the home page, linking to the public news list/detail. */
 export function HomeLatestNews() {

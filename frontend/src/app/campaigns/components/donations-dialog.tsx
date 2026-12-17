@@ -24,6 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ImportDonationsDialog } from "@/features/donation/components/import-donations-dialog"
 import { formatVnd } from "./campaign-constants"
+import { formatDate } from "@/shared/lib/date-format"
 
 interface DonationsDialogProps {
   open: boolean
@@ -193,7 +194,7 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
             ) : (
               donations.map((d) => (
                 <TableRow key={d.id}>
-                  <TableCell className="pl-4">{new Date(d.donatedAt).toLocaleDateString("vi-VN")}</TableCell>
+                  <TableCell className="pl-4">{formatDate(d.donatedAt)}</TableCell>
                   <TableCell className="break-words whitespace-normal">
                     {d.donorName ?? t("campaigns.donations.anonymous")}
                   </TableCell>

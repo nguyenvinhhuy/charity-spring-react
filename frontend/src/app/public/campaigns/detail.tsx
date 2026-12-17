@@ -39,15 +39,7 @@ import {
   statusLabel,
   STATUS_BADGE_CLASSES,
 } from "@/app/campaigns/components/campaign-constants"
-
-/**
- * Formats an ISO date string as a Vietnamese short date.
- *
- * @param iso the ISO 8601 date string
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
-}
+import { formatDate } from "@/shared/lib/date-format"
 
 const RELATED_SIZE = 4
 

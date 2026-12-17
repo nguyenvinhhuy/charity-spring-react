@@ -10,6 +10,7 @@ import type { RegistrationSummary } from "@/types/registration"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
+import { formatDate } from "@/shared/lib/date-format"
 
 // No WebSocket/SSE infrastructure exists yet, so other viewers' registrations only surface via
 // this periodic poll rather than instantly.
@@ -19,11 +20,6 @@ interface CampaignRegistrationCardProps {
   campaignId: number
   capacity: number
   eventStartDate: string
-}
-
-/** Formats an ISO date string as a Vietnamese short date. */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
 }
 
 /** Returns the last day a registration for this event may still be cancelled (1 day before it starts). */

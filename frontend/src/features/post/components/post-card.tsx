@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import type { PostSummary } from "@/types/post"
+import { formatDate } from "@/shared/lib/date-format"
 
 // Tags shown on a card before the rest are dropped, so the chip row never wraps the card.
 const MAX_CARD_TAGS = 2
@@ -19,7 +20,7 @@ const MAX_CARD_TAGS = 2
  * @param lang the active i18n language code
  */
 function formatPostDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN")
+  return formatDate(iso, lang)
 }
 
 interface PostCardProps {

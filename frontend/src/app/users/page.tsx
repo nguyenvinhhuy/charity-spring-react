@@ -32,6 +32,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { CreateMemberDialog } from "./components/create-member-dialog"
 import { MemberEditDialog } from "./components/member-edit-dialog"
 import { ROLE_BADGE_CLASSES, STATUS_BADGE_ACTIVE, STATUS_BADGE_INACTIVE } from "./components/role-constants"
+import { formatDate } from "@/shared/lib/date-format"
 
 const PAGE_SIZE = 10
 const ALL = "ALL"
@@ -45,15 +46,6 @@ const ROLE_OPTIONS: Role[] = ["ADMIN", "CONTRIBUTOR", "MEMBER"]
  */
 function initial(fullName: string): string {
   return fullName.trim().charAt(0).toUpperCase() || "?"
-}
-
-/**
- * Formats an ISO date string as a Vietnamese short date.
- *
- * @param iso the ISO date string
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
 }
 
 /** Renders the user management page: a paginated table of members with role and status controls. */

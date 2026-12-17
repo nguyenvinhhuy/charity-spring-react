@@ -17,15 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import { ArticleContent } from "@/features/media/components/article-content"
 import { PhotoAlbum } from "@/features/media/components/photo-album"
 import { StatementsSection } from "@/features/statement/components/statements-section"
-
-/**
- * Formats an ISO date string as a Vietnamese short date.
- *
- * @param iso the ISO 8601 date string
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
-}
+import { formatDate } from "@/shared/lib/date-format"
 
 /** Renders the public news detail page: a single published post's full sanitized content. */
 export default function NewsDetailPage() {

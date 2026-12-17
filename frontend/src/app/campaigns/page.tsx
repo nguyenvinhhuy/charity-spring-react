@@ -53,18 +53,10 @@ import {
 import { CampaignFormDialog } from "./components/campaign-form-dialog"
 import { DonationsDialog } from "./components/donations-dialog"
 import { RegistrationsDialog } from "./components/registrations-dialog"
+import { formatDate } from "@/shared/lib/date-format"
 
 const PAGE_SIZE = 10
 const ALL = "ALL"
-
-/**
- * Formats an ISO date string as a Vietnamese short date.
- *
- * @param iso the ISO 8601 date string
- */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("vi-VN")
-}
 
 /** Renders the campaign management page: a filterable, paginated list with create, edit, status and donation actions. */
 export default function CampaignsPage() {
@@ -351,6 +343,10 @@ export default function CampaignsPage() {
                                   ))}
                                 </DropdownMenuContent>
                               </DropdownMenu>
+                            )}
+                            {/* Keeps the status slot when there is no transition so icons stay in one column. */}
+                            {isAdmin && transitions.length === 0 && (
+                              <span aria-hidden="true" className="size-9 shrink-0" />
                             )}
 
                             {canDelete && (

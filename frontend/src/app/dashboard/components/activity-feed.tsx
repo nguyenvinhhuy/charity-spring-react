@@ -6,6 +6,7 @@ import type { TFunction } from "i18next"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type { ActivityItem, ActivityType } from "@/types/dashboard"
 import { formatVnd } from "@/app/campaigns/components/campaign-constants"
+import { formatDate } from "@/shared/lib/date-format"
 
 interface ActivityFeedProps {
   items: ActivityItem[]
@@ -36,7 +37,7 @@ function actionText(t: TFunction, item: ActivityItem): string {
 
 /** Formats an ISO timestamp as a Vietnamese short date, or an empty string when absent. */
 function formatWhen(at: string | null): string {
-  return at ? new Date(at).toLocaleDateString("vi-VN") : ""
+  return at ? formatDate(at) : ""
 }
 
 /**

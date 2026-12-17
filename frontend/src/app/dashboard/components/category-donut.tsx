@@ -21,12 +21,15 @@ interface CategoryDonutProps {
 export function CategoryDonut({ items }: CategoryDonutProps) {
   const { t } = useTranslation()
 
-  const data = items.map((item, index) => ({
-    key: item.category,
-    label: categoryLabel(t, item.category),
-    amount: item.amount,
-    fill: CHART_COLORS[index % CHART_COLORS.length],
-  }))
+  // Largest category first so it takes the lead green and pink goes to the runner-up.
+  const data = [...items]
+    .sort((a, b) => b.amount - a.amount)
+    .map((item, index) => ({
+      key: item.category,
+      label: categoryLabel(t, item.category),
+      amount: item.amount,
+      fill: CHART_COLORS[index % CHART_COLORS.length],
+    }))
 
   const chartConfig: ChartConfig = {
     amount: { label: t("dashboard.categoryDonut.amountLabel") },

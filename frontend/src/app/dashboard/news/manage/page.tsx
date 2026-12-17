@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NewsFormDialog } from "./components/news-form-dialog"
+import { formatDate } from "@/shared/lib/date-format"
 
 const PAGE_SIZE = 10
 const ALL = "ALL"
@@ -32,8 +33,8 @@ const ALL = "ALL"
  *
  * @param iso the ISO 8601 date string, or null when the post has never been published
  */
-function formatDate(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleDateString("vi-VN") : "—"
+function formatPublishedDate(iso: string | null): string {
+  return iso ? formatDate(iso) : "—"
 }
 
 export default function NewsManagePage() {
@@ -221,7 +222,7 @@ export default function NewsManagePage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>{formatDate(post.publishedAt)}</TableCell>
+                      <TableCell>{formatPublishedDate(post.publishedAt)}</TableCell>
                       <TableCell className="pr-4 text-center">
                         <Tooltip>
                           <TooltipTrigger asChild>

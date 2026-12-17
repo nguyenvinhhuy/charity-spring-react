@@ -27,6 +27,7 @@ import { ProgramFormDialog } from "@/features/program/components/program-form-di
 import { ProgramIcon } from "@/features/program/components/program-icon"
 import { groupLabel } from "@/features/program/constants"
 import type { ProgramDetail } from "@/features/program/types"
+import { STATUS_BADGE_ACTIVE, STATUS_BADGE_INACTIVE } from "@/lib/status-badges"
 
 /** Admin page listing every program with edit, recipients and delete actions. */
 export default function ProgramsManagePage() {
@@ -134,7 +135,7 @@ export default function ProgramsManagePage() {
                       <TableCell className="text-right">{program.stats.campaignCount}</TableCell>
                       <TableCell className="text-right">{program.stats.beneficiaryCount}</TableCell>
                       <TableCell>
-                        <Badge variant={program.active ? "default" : "secondary"}>
+                        <Badge className={program.active ? STATUS_BADGE_ACTIVE : STATUS_BADGE_INACTIVE}>
                           {program.active ? t("programsManage.status.active") : t("programsManage.status.hidden")}
                         </Badge>
                       </TableCell>

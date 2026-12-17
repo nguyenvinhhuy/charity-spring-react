@@ -9,6 +9,7 @@ import { CampaignCard } from "@/shared/components/campaign-card"
 import type { AccumulatedPages } from "@/features/program/hooks"
 import type { DonorSummary, PublicBeneficiary } from "@/features/program/types"
 import type { CampaignSummary } from "@/types/campaign"
+import { formatDate } from "@/shared/lib/date-format"
 
 /**
  * Renders the "load more" button under an accumulating list; renders nothing when there are no more pages.
@@ -35,7 +36,7 @@ function LoadMore({ pages }: { pages: AccumulatedPages<unknown> }) {
  * @param lang the active i18n language code
  */
 function shortDate(iso: string, lang: string): string {
-  return new Date(iso).toLocaleDateString(lang.startsWith("en") ? "en-GB" : "vi-VN")
+  return formatDate(iso, lang)
 }
 
 /**
