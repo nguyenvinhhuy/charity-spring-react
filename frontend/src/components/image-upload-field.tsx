@@ -91,7 +91,7 @@ export function ImageUploadField({
         onClick={() => fileInputRef.current?.click()}
         className={cn(
           "group relative mx-auto flex w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-dashed text-center transition-colors",
-          isSquare ? "aspect-square max-w-40" : "aspect-[3/2] max-w-xs",
+          isSquare ? "aspect-square max-w-40" : "aspect-[3/2] sm:max-w-xs",
           displayUrl ? "border-transparent" : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50",
           isSquare && displayUrl && "bg-muted",
           uploading && "pointer-events-none",

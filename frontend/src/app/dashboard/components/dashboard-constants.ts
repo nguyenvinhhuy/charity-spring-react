@@ -1,12 +1,3 @@
-import type { Role } from "@/types/common"
-
-/** Display order for roles: highest privilege first. */
-export const ROLE_ORDER: Record<Role, number> = {
-  ADMIN: 0,
-  CONTRIBUTOR: 1,
-  MEMBER: 2,
-}
-
 /** The five categorical chart CSS variables cycled through by donut/pie slices. */
 export const CHART_COLORS = [
   "var(--chart-1)",

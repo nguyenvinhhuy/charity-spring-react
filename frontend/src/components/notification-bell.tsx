@@ -5,7 +5,6 @@ import { type InfiniteData, useInfiniteQuery, useMutation, useQueryClient } from
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { formatDistanceToNow } from "date-fns"
-import { vi as viLocale, enUS } from "date-fns/locale"
 import { Bell, Check, Loader2, Megaphone, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -37,6 +36,8 @@ import {
   markNotificationRead,
 } from "@/api/notifications"
 import { getErrorMessage } from "@/api/axios"
+import { dateFnsLocale } from "@/shared/lib/date-locale"
+import { focusFirstField } from "@/shared/lib/dialog-focus"
 import { isLastPage, type Page } from "@/types/common"
 import type { AppNotification } from "@/types/notification"
 
@@ -79,7 +80,7 @@ export function NotificationBell() {
   const queryClient = useQueryClient()
 
   const scrollRef = useRef<HTMLDivElement>(null)
-  const dateLocale = i18n.language.startsWith("vi") ? viLocale : enUS
+  const dateLocale = dateFnsLocale(i18n.language)
 
   const isAdmin = member?.role === "ADMIN"
 
@@ -268,7 +269,7 @@ export function NotificationBell() {
         </TooltipTrigger>
         <TooltipContent>{t("notifications.title")}</TooltipContent>
       </Tooltip>
-      <PopoverContent align="end" className="w-[calc(100vw-2rem)] p-0 sm:w-96">
+      <PopoverContent align="end" className="w-[calc(100vw-2rem)] p-0 sm:w-96" onOpenAutoFocus={focusFirstField}>
         <div className="flex items-center justify-between gap-2 p-3">
           <h3 className="text-sm font-semibold">{t("notifications.title")}</h3>
           <div className="flex items-center gap-1">

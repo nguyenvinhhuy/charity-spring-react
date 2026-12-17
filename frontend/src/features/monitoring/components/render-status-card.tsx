@@ -2,7 +2,6 @@
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { formatDistanceToNow } from "date-fns"
-import { vi as viLocale, enUS } from "date-fns/locale"
 import { useTranslation } from "react-i18next"
 import { Server } from "lucide-react"
 import {
@@ -14,6 +13,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { CHART_COLORS } from "@/app/dashboard/components/dashboard-constants"
+import { dateFnsLocale } from "@/shared/lib/date-locale"
 import { formatChartTick } from "../lib"
 import { ServiceStatusCard } from "./service-status-card"
 import type { MetricRange, RenderStatus, SystemStatus } from "../types"
@@ -39,7 +39,7 @@ function toSystemStatus(status: RenderStatus["status"]): SystemStatus {
 /** Monitoring card for the Render-hosted backend: status, last deploy, and a CPU/memory trend chart. */
 export function RenderStatusCard({ status, range }: RenderStatusCardProps) {
   const { t, i18n } = useTranslation()
-  const dateLocale = i18n.language === "vi" ? viLocale : enUS
+  const dateLocale = dateFnsLocale(i18n.language)
 
   const chartConfig = {
     cpu: { label: t("monitoring.render.cpu"), color: CHART_COLORS[0] },

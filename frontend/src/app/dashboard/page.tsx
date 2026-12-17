@@ -8,14 +8,12 @@ import { getDashboardSummary } from "@/api/dashboard"
 import type { Granularity } from "@/types/common"
 import { StatCards } from "./components/stat-cards"
 import { DonationsTrend } from "./components/donations-trend"
-import { CategoryDonut } from "./components/category-donut"
-import { CampaignProgressChart } from "./components/campaign-progress-chart"
-import { MembersDonut } from "./components/members-donut"
+import { CategoryBreakdown } from "./components/category-breakdown"
 import { TopCampaigns } from "./components/top-campaigns"
 import { ActivityFeed } from "./components/activity-feed"
 import { QuickActions } from "./components/quick-actions"
 
-/** Renders the admin dashboard: headline stats, donation trends, campaign progress, and recent activity. */
+/** Renders the admin dashboard: headline stats, the donation trend, top campaigns, activity and category split. */
 export default function DashboardPage() {
   const { t } = useTranslation()
   const [granularity, setGranularity] = useState<Granularity>("MONTH")
@@ -48,19 +46,14 @@ export default function DashboardPage() {
                   onGranularityChange={setGranularity}
                 />
               </div>
-              <CategoryDonut items={data.amountByCategory} />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:gap-6 @5xl:grid-cols-3">
-              <div className="@5xl:col-span-2">
-                <CampaignProgressChart items={data.campaignProgress} />
-              </div>
-              <MembersDonut items={data.membersByRole} />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:gap-6 @5xl:grid-cols-2">
               <TopCampaigns items={data.campaignProgress} />
-              <ActivityFeed items={data.recentActivity} />
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-4 md:gap-6 @5xl:grid-cols-3">
+              <div className="@5xl:col-span-2">
+                <ActivityFeed items={data.recentActivity} />
+              </div>
+              <CategoryBreakdown items={data.amountByCategory} />
             </div>
           </div>
         ) : (

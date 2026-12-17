@@ -159,7 +159,9 @@
     },
     "copyLabel": "Copy {{label}}",
     "copied": "Copied",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "pickDate": "Pick a date",
+    "clearDate": "Clear date"
   },
   "campaigns": {
     "title": "Campaign management",
@@ -290,7 +292,7 @@
         "skippedLongRefs_other": "{{count}} rows were skipped because their transaction number is longer than 255 characters.",
         "repeatedInFile_one": "{{count}} row with a repeated transaction number in the file was merged into one.",
         "repeatedInFile_other": "{{count}} rows with a repeated transaction number in the file were merged into one.",
-      "selectAll": "Select all new rows",
+        "selectAll": "Select all new rows",
         "selectRow": "Select this row",
         "status": "Status",
         "statusNew": "New",
@@ -453,21 +455,9 @@
       "amountLabel": "Donations",
       "tooltipCount": "{{count}} donations"
     },
-    "categoryDonut": {
+    "categoryBreakdown": {
       "title": "Donations by category",
-      "description": "Amount distribution by field",
-      "amountLabel": "Amount"
-    },
-    "campaignProgress": {
-      "title": "Campaign progress",
-      "description": "Percentage of goal reached",
-      "percentLabel": "Progress"
-    },
-    "membersDonut": {
-      "title": "Members by role",
-      "description": "Club member distribution",
-      "countLabel": "Count",
-      "count": "{{count}} people"
+      "description": "Amount distribution by field"
     },
     "topCampaigns": {
       "title": "Top campaigns",
@@ -1285,7 +1275,6 @@
   "programsManage": {
     "title": "Manage programs",
     "description": "Create and edit programs and their support recipients.",
-    "total": "{{count}} programs",
     "add": "Add program",
     "edit": "Edit program",
     "recipients": "Support recipients",

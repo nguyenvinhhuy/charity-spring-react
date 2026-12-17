@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DateInput } from "@/shared/components/date-input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -166,18 +167,16 @@ export function EventForm({ event, open, onOpenChange, onSave, onDelete, saving 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <Label>{t("calendar.startDate")}</Label>
-              <Input
-                type="date"
+              <DateInput
                 value={form.eventStartDate}
-                onChange={(e) => setForm((f) => ({ ...f, eventStartDate: e.target.value }))}
+                onChange={(value) => setForm((f) => ({ ...f, eventStartDate: value }))}
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>{t("calendar.endDate")}</Label>
-              <Input
-                type="date"
+              <DateInput
                 value={form.eventEndDate}
-                onChange={(e) => setForm((f) => ({ ...f, eventEndDate: e.target.value }))}
+                onChange={(value) => setForm((f) => ({ ...f, eventEndDate: value }))}
               />
             </div>
           </div>

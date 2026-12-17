@@ -27,7 +27,6 @@ import { ProgramFormDialog } from "@/features/program/components/program-form-di
 import { ProgramIcon } from "@/features/program/components/program-icon"
 import { groupLabel } from "@/features/program/constants"
 import type { ProgramDetail } from "@/features/program/types"
-import { STATUS_BADGE_ACTIVE, STATUS_BADGE_INACTIVE } from "@/lib/status-badges"
 
 /** Admin page listing every program with edit, recipients and delete actions. */
 export default function ProgramsManagePage() {
@@ -79,7 +78,7 @@ export default function ProgramsManagePage() {
     <BaseLayout title={t("programsManage.title")} description={t("programsManage.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <span className="text-muted-foreground text-sm">{t("programsManage.total", { count: programs.length })}</span>
+          <span className="text-muted-foreground text-sm">{t("common.total", { count: programs.length })}</span>
           <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("programsManage.add")}
@@ -135,7 +134,7 @@ export default function ProgramsManagePage() {
                       <TableCell className="text-right">{program.stats.campaignCount}</TableCell>
                       <TableCell className="text-right">{program.stats.beneficiaryCount}</TableCell>
                       <TableCell>
-                        <Badge className={program.active ? STATUS_BADGE_ACTIVE : STATUS_BADGE_INACTIVE}>
+                        <Badge variant={program.active ? "default" : "secondary"}>
                           {program.active ? t("programsManage.status.active") : t("programsManage.status.hidden")}
                         </Badge>
                       </TableCell>

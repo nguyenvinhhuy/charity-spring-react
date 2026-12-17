@@ -16,6 +16,7 @@ import { useAuthStore } from "@/store/authStore"
 import type { CampaignDetail, CampaignSummary, CreateCampaignRequest } from "@/types/campaign"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DateInput } from "@/shared/components/date-input"
 import { MoneyInput } from "@/shared/components/money-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -579,7 +580,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                       <FormItem>
                         <FormLabel>{t("campaigns.form.startDateLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -593,7 +594,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                       <FormItem>
                         <FormLabel>{t("campaigns.form.endDateLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -613,7 +614,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                       <FormItem>
                         <FormLabel>{t("campaigns.form.eventStartDateLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -627,7 +628,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                       <FormItem>
                         <FormLabel>{t("campaigns.form.eventEndDateLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

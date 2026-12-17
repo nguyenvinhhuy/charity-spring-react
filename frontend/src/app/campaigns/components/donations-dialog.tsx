@@ -10,6 +10,7 @@ import { getErrorMessage } from "@/api/axios"
 import type { CampaignSummary } from "@/types/campaign"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DateInput } from "@/shared/components/date-input"
 import { MoneyInput } from "@/shared/components/money-input"
 import { Label } from "@/components/ui/label"
 import {
@@ -148,7 +149,7 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="don-date">{t("campaigns.donations.dateLabel")}</Label>
-            <Input id="don-date" type="date" value={donatedAt} onChange={(e) => setDonatedAt(e.target.value)} />
+            <DateInput id="don-date" value={donatedAt} onChange={setDonatedAt} />
           </div>
           <Button type="button" onClick={handleAdd} disabled={addMutation.isPending}>
             {addMutation.isPending ? t("campaigns.donations.adding") : t("campaigns.donations.addButton")}

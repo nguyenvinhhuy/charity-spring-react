@@ -12,6 +12,9 @@ interface ActivityFeedProps {
   items: ActivityItem[]
 }
 
+// The feed shows only the latest few so the card never needs its own scrollbar.
+const VISIBLE_COUNT = 6
+
 const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
   CAMPAIGN_CREATED: Megaphone,
   DONATION_ADDED: HandCoins,
@@ -35,13 +38,17 @@ function actionText(t: TFunction, item: ActivityItem): string {
   }
 }
 
-/** Formats an ISO timestamp as a Vietnamese short date, or an empty string when absent. */
+/**
+ * Formats an ISO timestamp as a short date, or an empty string when absent.
+ *
+ * @param at ISO timestamp or null
+ */
 function formatWhen(at: string | null): string {
   return at ? formatDate(at) : ""
 }
 
 /**
- * Renders a scrollable feed of recent activity with a type icon, actor, action and time.
+ * Renders the latest recent-activity entries with a type icon, actor, action and time.
  *
  * @param items the recent activity items, most recent first
  */
@@ -58,8 +65,8 @@ export function ActivityFeed({ items }: ActivityFeedProps) {
         {items.length === 0 ? (
           <p className="text-muted-foreground py-10 text-center text-sm">{t("dashboard.activityFeed.empty")}</p>
         ) : (
-          <ul className="flex max-h-[360px] flex-col gap-4 overflow-y-auto pr-1">
-            {items.map((item, index) => {
+          <ul className="flex flex-col gap-4">
+            {items.slice(0, VISIBLE_COUNT).map((item, index) => {
               const Icon = ACTIVITY_ICONS[item.type]
               const when = formatWhen(item.at)
               return (

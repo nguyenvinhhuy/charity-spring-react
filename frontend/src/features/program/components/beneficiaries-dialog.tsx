@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DateInput } from "@/shared/components/date-input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -243,11 +244,10 @@ export function BeneficiariesDialog({ program, onOpenChange, onChanged }: Benefi
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="beneficiary-date">{t("programsManage.beneficiaries.date")}</Label>
-                  <Input
+                  <DateInput
                     id="beneficiary-date"
-                    type="date"
                     value={values.supportedOn}
-                    onChange={(e) => setField("supportedOn", e.target.value)}
+                    onChange={(value) => setField("supportedOn", value)}
                   />
                 </div>
               </div>

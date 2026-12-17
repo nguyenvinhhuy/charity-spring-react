@@ -18,6 +18,7 @@ import { useAuthStore } from "@/store/authStore"
 import { PublicLayout } from "@/components/layouts/public-layout"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { DateInput } from "@/shared/components/date-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
@@ -345,7 +346,7 @@ export default function ProfileSettingsPage() {
                       <FormItem>
                         <FormLabel>{t("profile.dateOfBirth")}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

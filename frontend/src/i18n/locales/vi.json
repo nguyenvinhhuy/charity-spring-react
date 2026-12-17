@@ -159,7 +159,9 @@
     },
     "copyLabel": "Sao chép {{label}}",
     "copied": "Đã sao chép",
-    "copyFailed": "Không sao chép được"
+    "copyFailed": "Không sao chép được",
+    "pickDate": "Chọn ngày",
+    "clearDate": "Xóa ngày"
   },
   "campaigns": {
     "title": "Quản lý chiến dịch",
@@ -288,7 +290,7 @@
         "summary": "{{total}} khoản tiền vào: {{fresh}} mới, {{duplicates}} đã có. Đã bỏ qua {{debits}} khoản chi.",
         "skippedLongRefs": "{{count}} dòng bị bỏ qua vì mã giao dịch dài quá 255 ký tự.",
         "repeatedInFile": "{{count}} dòng trùng mã giao dịch trong file đã được gộp thành một.",
-      "selectAll": "Chọn tất cả khoản mới",
+        "selectAll": "Chọn tất cả khoản mới",
         "selectRow": "Chọn khoản này",
         "status": "Trạng thái",
         "statusNew": "Mới",
@@ -448,21 +450,9 @@
       "amountLabel": "Quyên góp",
       "tooltipCount": "{{count}} lượt ủng hộ"
     },
-    "categoryDonut": {
+    "categoryBreakdown": {
       "title": "Quyên góp theo danh mục",
-      "description": "Phân bổ số tiền theo lĩnh vực",
-      "amountLabel": "Số tiền"
-    },
-    "campaignProgress": {
-      "title": "Tiến độ chiến dịch",
-      "description": "Phần trăm mục tiêu đã đạt được",
-      "percentLabel": "Tiến độ"
-    },
-    "membersDonut": {
-      "title": "Thành viên theo vai trò",
-      "description": "Phân bổ thành viên CLB",
-      "countLabel": "Số lượng",
-      "count": "{{count}} người"
+      "description": "Phân bổ số tiền theo lĩnh vực"
     },
     "topCampaigns": {
       "title": "Top chiến dịch",
@@ -1275,7 +1265,6 @@
   "programsManage": {
     "title": "Quản lý chương trình",
     "description": "Tạo, sửa chương trình thiện nguyện và danh sách người nhận hỗ trợ.",
-    "total": "{{count}} chương trình",
     "add": "Thêm chương trình",
     "edit": "Sửa chương trình",
     "recipients": "Danh sách hỗ trợ",

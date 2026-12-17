@@ -301,7 +301,7 @@ export function ProgramFormDialog({ open, onOpenChange, program, onSaved }: Prog
 
             <div className="flex flex-col gap-1.5">
               <Label>{t("programsManage.form.thumbnail")}</Label>
-              <div className="max-w-xs">
+              <div className="sm:max-w-xs">
                 <ImageUploadField ref={thumbnailRef} value={thumbnailUrl} />
               </div>
             </div>

@@ -36,8 +36,8 @@ export function DonationsTrend({ data, granularity, onGranularityChange }: Donat
   } satisfies ChartConfig
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <Card className="h-full">
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
         <div>
           <CardTitle>{t("dashboard.donationsTrend.title")}</CardTitle>
           <CardDescription>{t("dashboard.donationsTrend.description")}</CardDescription>
@@ -56,21 +56,27 @@ export function DonationsTrend({ data, granularity, onGranularityChange }: Donat
         </Select>
       </CardHeader>
       <CardContent className="p-0 pt-4">
-        <div className="px-6 pb-6">
-          <ChartContainer config={chartConfig} className="h-[220px] w-full">
-            <AreaChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+        <div className="px-2 pb-6 sm:px-6">
+          <ChartContainer config={chartConfig} className="h-[280px] w-full">
+            <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-amount)" stopOpacity={0.4} />
+                  <stop offset="5%" stopColor="var(--color-amount)" stopOpacity={0.25} />
                   <stop offset="95%" stopColor="var(--color-amount)" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted/30" />
-              <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+              <CartesianGrid vertical={false} className="stroke-border" />
+              <XAxis
+                dataKey="period"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 12 }}
+                padding={{ left: 8, right: 16 }}
+              />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                width={56}
+                width={40}
                 tick={{ fontSize: 12 }}
                 tickFormatter={(value: number) => compactVnd(value)}
               />

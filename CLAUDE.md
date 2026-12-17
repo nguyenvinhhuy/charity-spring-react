@@ -321,8 +321,11 @@ exported `api` functions, passing/returning ids.
 - **Scroll before you judge**: in any scrolling dialog/table, scroll to the bottom and
   confirm the header, title and footer behave — a first-screen screenshot hides this
   class of bug.
-- If a design decision is subjective (spacing density, layout balance, how much
-  decoration) and you are not sure it matches what the user pictures, ask first.
+- **Polish upgrades, never strips**: when polishing or redesigning (including the
+  `unslop-ui` skill), restyle the user's existing elements — icons, rank badges,
+  gradients, colors, decorations — so they match the new look; never delete them, they
+  were designed on purpose. Removing or replacing one, and any other subjective call
+  (spacing density, layout balance, how much decoration), needs the user's yes first.
 
 ### 5.2 Admin table & dialog UI patterns
 - **Never** use a generic "..." (`MoreHorizontal`) overflow menu for row actions.
@@ -498,6 +501,10 @@ Before reporting any task done, run the items that apply and report any you skip
   `json.dumps` or Playwright), never `curl -d` from Git Bash/PowerShell (it turns
   accented characters into `?` in the DB). Read it back to verify, and delete all
   test data (`Zz...` campaigns etc.) when done.
+- A campaign's `current_amount`/`donor_count` are cached totals of its `donations` rows. Test
+  scripts add and delete donations through the API (`deleteDonation` keeps both in step), never
+  by SQL or `PATCH /campaigns/{id}/progress`. If rows were touched any other way, recompute both
+  from `donations` before finishing and check they match the ledger.
 
 **Consistency sweeps**
 - When asked to fix one occurrence of a wording/pattern, grep the whole source (not
