@@ -5,6 +5,8 @@ import { QrCode, Search, TrendingUp } from "lucide-react"
 import { motion } from "motion/react"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { SectionHeader } from "@/shared/components/section-header"
+import { PageSection, type PageSectionTone } from "@/shared/components/page-section"
+import { HomeTransparency } from "./home-transparency"
 
 const STEPS = [
   { icon: Search, titleKey: "home.step1Title", descKey: "home.step1Desc" },
@@ -16,12 +18,16 @@ const STEPS = [
 const CONNECTOR_CLASSES =
   "sm:after:absolute sm:after:top-7 sm:after:left-[calc(50%+2.25rem)] sm:after:w-[calc(100%-2.5rem)] sm:after:border-t-2 sm:after:border-dashed sm:after:border-primary/30 sm:last:after:hidden"
 
-/** Renders the 3-step donation flow as centered, numbered icon circles joined by a dashed line. */
-export function HomeHowItWorks() {
+/**
+ * Renders the 3-step donation flow as numbered icon circles joined by a dashed line, followed by the proof panel.
+ *
+ * @param tone whether the section sits on the page background or on a muted band
+ */
+export function HomeHowItWorks({ tone = "plain" }: { tone?: PageSectionTone }) {
   const { t } = useTranslation()
 
   return (
-    <section className="py-12 sm:py-16">
+    <PageSection tone={tone}>
       <SectionHeader title={t("home.howItWorksTitle")} subtitle={t("home.howItWorksSubtitle")} align="center" />
 
       <motion.ol
@@ -48,6 +54,8 @@ export function HomeHowItWorks() {
           </motion.li>
         ))}
       </motion.ol>
-    </section>
+
+      <HomeTransparency />
+    </PageSection>
   )
 }

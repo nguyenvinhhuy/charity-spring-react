@@ -1,4 +1,5 @@
 import logoUrl from "@/assets/images/logo.png"
+import { EMBLEM_OFFSET_RATIO } from "@/components/logo"
 
 // Share of the QR width covered by the club logo; wide enough to hide the VietQR mark in the code's center.
 export const QR_LOGO_RATIO = 0.22
@@ -22,5 +23,5 @@ export async function drawQrLogo(ctx: CanvasRenderingContext2D, size: number) {
   ctx.arc(center, center, diameter / 2, 0, Math.PI * 2)
   ctx.fill()
   const inner = diameter * (1 - LOGO_PADDING_RATIO * 2)
-  ctx.drawImage(logo, center - inner / 2, center - inner / 2, inner, inner)
+  ctx.drawImage(logo, center - inner / 2 + inner * EMBLEM_OFFSET_RATIO, center - inner / 2, inner, inner)
 }

@@ -932,7 +932,7 @@
     "saveQrFailed": "Không lưu được mã QR"
   },
   "home": {
-    "heroSubtitle": "Cùng theo dõi minh bạch từng chiến dịch và đồng hành cùng CLB trên hành trình sẻ chia yêu thương.",
+    "heroSubtitle": "Cùng theo_dõi minh_bạch từng chiến_dịch và đồng_hành cùng CLB trên hành_trình sẻ_chia yêu_thương.",
     "heroCtaCampaigns": "Xem chiến dịch",
     "heroCtaPrograms": "Tìm hiểu chương trình",
     "statsRaised": "Tổng quyên góp",
@@ -965,7 +965,18 @@
     "ctaMemberButton": "Xem chiến dịch đang diễn ra",
     "ctaStaffButton": "Vào trang quản trị",
     "trustTransparent": "Minh bạch trong từng khoản đóng góp",
-    "trustCommunity": "Đồng hành cùng cộng đồng"
+    "trustCommunity": "Đồng hành cùng cộng đồng",
+    "featuredCampaignsSubtitle": "Những chiến dịch đang cần sự chung tay của bạn.",
+    "latestNewsSubtitle": "Hoạt động và câu chuyện mới nhất từ CLB.",
+    "heroNowRaising": "Đang quyên góp",
+    "statsPrograms": "Chương trình hoạt động",
+    "statsBandTitle": "Mỗi khoản đóng góp đều được ghi lại",
+    "statsBandLink": "Xem sao kê",
+    "transparencyDirect": "Tiền ủng hộ chuyển thẳng vào tài khoản CLB qua VietQR, website không giữ tiền.",
+    "transparencyStatementsTitle": "Sao kê mới nhất",
+    "heroScanToDonate": "Quét để ủng hộ",
+    "heroGoal": "Mục tiêu {{amount}}",
+    "heroNoCampaign": "Hiện chưa có chiến dịch nào đang quyên góp."
   },
   "aboutPublic": {
     "title": "Giới thiệu",

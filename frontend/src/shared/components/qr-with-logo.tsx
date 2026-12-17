@@ -1,4 +1,5 @@
 import logoUrl from "@/assets/images/logo.png"
+import { EMBLEM_OFFSET_RATIO } from "@/components/logo"
 import { cn } from "@/lib/utils"
 import { QR_LOGO_RATIO } from "@/shared/lib/qr-logo"
 
@@ -16,7 +17,12 @@ export function QrWithLogo({ src, className }: { src: string; className?: string
         className="absolute top-1/2 left-1/2 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white"
         style={{ width: `${QR_LOGO_RATIO * 100}%` }}
       >
-        <img src={logoUrl} alt="" className="size-[80%] object-contain" />
+        <img
+          src={logoUrl}
+          alt=""
+          className="size-[80%] object-contain"
+          style={{ transform: `translateX(${EMBLEM_OFFSET_RATIO * 100}%)` }}
+        />
       </span>
     </div>
   )

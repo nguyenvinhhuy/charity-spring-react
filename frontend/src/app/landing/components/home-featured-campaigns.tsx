@@ -9,11 +9,16 @@ import { cn } from "@/lib/utils"
 import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { CampaignCard } from "@/shared/components/campaign-card"
 import { SectionHeader } from "@/shared/components/section-header"
+import { PageSection, type PageSectionTone } from "@/shared/components/page-section"
 
 const FEATURED_COUNT = 3
 
-/** Renders up to 3 active campaigns on the home page; a lone campaign becomes one wide horizontal card. */
-export function HomeFeaturedCampaigns() {
+/**
+ * Renders up to 3 active campaigns on the home page; a lone campaign becomes one wide horizontal card.
+ *
+ * @param tone whether the section sits on the page background or on a muted band
+ */
+export function HomeFeaturedCampaigns({ tone = "plain" }: { tone?: PageSectionTone }) {
   const { t } = useTranslation()
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
 
@@ -35,8 +40,12 @@ export function HomeFeaturedCampaigns() {
   const single = campaigns.length === 1
 
   return (
-    <section className="py-12 sm:py-16">
-      <SectionHeader title={t("home.featuredCampaignsTitle")} action={{ to: "/campaigns", label: t("home.viewAll") }} />
+    <PageSection tone={tone}>
+      <SectionHeader
+        title={t("home.featuredCampaignsTitle")}
+        subtitle={t("home.featuredCampaignsSubtitle")}
+        action={{ to: "/campaigns", label: t("home.viewAll") }}
+      />
 
       <motion.div
         className={cn(
@@ -55,6 +64,6 @@ export function HomeFeaturedCampaigns() {
           </motion.div>
         ))}
       </motion.div>
-    </section>
+    </PageSection>
   )
 }

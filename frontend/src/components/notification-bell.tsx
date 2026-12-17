@@ -260,7 +260,13 @@ export function NotificationBell() {
             >
               <Bell className={cn(unreadCount > 0 && "animate-bell-ring")} />
               {unreadCount > 0 && (
-                <span className="animate-badge-pulse bg-destructive text-destructive-foreground absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
+                <span
+                  className={cn(
+                    "animate-badge-pulse absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center",
+                    // Same red in both themes; pt-0.5 offsets the font's empty descender space to centre the digits.
+                    "rounded-full bg-red-600 px-1 pt-0.5 text-[10px] font-semibold text-white",
+                  )}
+                >
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}

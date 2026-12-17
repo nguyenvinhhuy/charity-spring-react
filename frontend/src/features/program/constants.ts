@@ -56,6 +56,22 @@ export const GROUP_HEADER_CLASSES: Record<ProgramGroup, string> = {
   BUDDHIST: "bg-[oklch(0.93_0.14_100)] text-yellow-950",
 }
 
+// Soft header of a group card on the home page: a light tint of the group hue, so four colours sit calmly side by side.
+export const GROUP_SOFT_HEADER_CLASSES: Record<ProgramGroup, string> = {
+  REGULAR: "bg-[oklch(0.68_0.11_152/0.12)]",
+  ANNUAL: "bg-[oklch(0.66_0.13_256/0.12)]",
+  LONG_TERM: "bg-[oklch(0.72_0.14_50/0.13)]",
+  BUDDHIST: "bg-[oklch(0.86_0.17_95/0.22)]",
+}
+
+// Icon colour on a soft group header, deep enough for contrast on its tint in both themes.
+export const GROUP_SOFT_ICON_CLASSES: Record<ProgramGroup, string> = {
+  REGULAR: "text-[oklch(0.5_0.12_152)] dark:text-[oklch(0.78_0.13_152)]",
+  ANNUAL: "text-[oklch(0.5_0.15_256)] dark:text-[oklch(0.76_0.12_256)]",
+  LONG_TERM: "text-[oklch(0.58_0.16_50)] dark:text-[oklch(0.8_0.13_50)]",
+  BUDDHIST: "text-[oklch(0.58_0.13_85)] dark:text-[oklch(0.86_0.15_95)]",
+}
+
 // Solid dot / thin accent colors of a group, used on chips; yellow is deeper so a small dot still shows on white.
 export const GROUP_DOT_CLASSES: Record<ProgramGroup, string> = {
   REGULAR: "bg-[oklch(0.68_0.11_152)]",

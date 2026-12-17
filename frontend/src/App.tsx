@@ -19,7 +19,7 @@ function App() {
   }, [])
 
   return (
-    <div className="font-sans antialiased" style={{ fontFamily: "var(--font-inter)" }}>
+    <div className="font-sans antialiased" style={{ fontFamily: "var(--font-body)" }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
           <SidebarConfigProvider>

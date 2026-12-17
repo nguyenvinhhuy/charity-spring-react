@@ -81,6 +81,7 @@ interface PublicLayoutProps {
   children: ReactNode
   title?: string
   description?: string
+  fullBleed?: boolean
 }
 
 /**
@@ -89,8 +90,9 @@ interface PublicLayoutProps {
  * @param children the page content
  * @param title optional page heading
  * @param description optional supporting text shown under the title
+ * @param fullBleed render children edge to edge so the page can lay out its own full-width bands
  */
-export function PublicLayout({ children, title, description }: PublicLayoutProps) {
+export function PublicLayout({ children, title, description, fullBleed = false }: PublicLayoutProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const member = useAuthStore((s) => s.member)
@@ -358,18 +360,22 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
       </header>
 
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
-          {title && (
-            <div className="mb-6 flex flex-col gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-              {description && <p className="text-muted-foreground">{description}</p>}
-            </div>
-          )}
-          {children}
-        </div>
+        {fullBleed ? (
+          children
+        ) : (
+          <div className="mx-auto max-w-6xl px-4 py-6 lg:px-6">
+            {title && (
+              <div className="mb-6 flex flex-col gap-2">
+                <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+                {description && <p className="text-muted-foreground">{description}</p>}
+              </div>
+            )}
+            {children}
+          </div>
+        )}
       </main>
 
-      <footer className="bg-muted/30 border-t">
+      <footer className="bg-deep text-deep-foreground">
         <div className="mx-auto max-w-6xl px-4 py-10 lg:px-6">
           <div className="grid gap-10 sm:grid-cols-3">
             <div className="flex flex-col items-start gap-4">
@@ -377,33 +383,33 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
                 <Logo size={28} />
                 <span>Hương Sen</span>
               </Link>
-              <p className="text-muted-foreground text-sm">{t("auth.tagline")}</p>
+              <p className="text-deep-muted text-sm">{t("auth.tagline")}</p>
               <ul className="flex w-fit flex-col gap-3 text-sm">
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="text-primary mt-0.5 size-4 shrink-0" />
+                  <MapPin className="text-deep-muted mt-0.5 size-4 shrink-0" />
                   <a
                     href={MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-primary transition-colors hover:underline"
+                    className="hover:text-deep-muted transition-colors hover:underline"
                   >
                     {t("contactPublic.addressValue")}
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Phone className="text-primary mt-0.5 size-4 shrink-0" />
+                  <Phone className="text-deep-muted mt-0.5 size-4 shrink-0" />
                   <a
                     href={`tel:${t("contactPublic.phoneValue").replace(/\s/g, "")}`}
-                    className="hover:text-primary transition-colors hover:underline"
+                    className="hover:text-deep-muted transition-colors hover:underline"
                   >
                     {t("contactPublic.phoneValue")}
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Mail className="text-primary mt-0.5 size-4 shrink-0" />
+                  <Mail className="text-deep-muted mt-0.5 size-4 shrink-0" />
                   <a
                     href={`mailto:${t("contactPublic.emailValue")}`}
-                    className="hover:text-primary transition-colors hover:underline"
+                    className="hover:text-deep-muted transition-colors hover:underline"
                   >
                     {t("contactPublic.emailValue")}
                   </a>
@@ -412,13 +418,13 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
             </div>
 
             <div>
-              <h3 className="text-muted-foreground mb-4 text-xs font-semibold tracking-widest uppercase">
+              <h3 className="text-deep-muted mb-4 text-xs font-semibold tracking-widest uppercase">
                 {t("footer.quickLinks")}
               </h3>
               <ul className="flex flex-col gap-2.5 text-sm">
                 {NAV_LINKS.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="hover:text-primary transition-colors">
+                    <Link to={link.to} className="hover:text-deep-muted transition-colors">
                       {t(link.labelKey)}
                     </Link>
                   </li>
@@ -427,21 +433,21 @@ export function PublicLayout({ children, title, description }: PublicLayoutProps
             </div>
 
             <div>
-              <h3 className="text-muted-foreground mb-4 text-xs font-semibold tracking-widest uppercase">
+              <h3 className="text-deep-muted mb-4 text-xs font-semibold tracking-widest uppercase">
                 {t("footer.followUs")}
               </h3>
               <FacebookPageWidget pageUrl={FACEBOOK_PAGE_URL} />
             </div>
           </div>
 
-          <Separator className="my-6" />
+          <Separator className="bg-deep-foreground/15 my-6" />
 
           <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-            <p className="text-muted-foreground text-sm">
+            <p className="text-deep-muted text-sm">
               © {new Date().getFullYear()} {t("auth.orgName")}
             </p>
-            <span className="text-muted-foreground/50 text-sm">•</span>
-            <p className="text-muted-foreground text-sm">{t("footer.madeWith")}</p>
+            <span className="text-deep-muted/50 text-sm">•</span>
+            <p className="text-deep-muted text-sm">{t("footer.madeWith")}</p>
           </div>
         </div>
       </footer>

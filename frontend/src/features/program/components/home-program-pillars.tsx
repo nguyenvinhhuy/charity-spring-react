@@ -11,8 +11,10 @@ import { fadeInUp, revealOnce, staggerChildren } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { SectionHeader } from "@/shared/components/section-header"
 import {
-  GROUP_HEADER_CLASSES,
+  GROUP_BORDER_TOP_CLASSES,
   GROUP_ICONS,
+  GROUP_SOFT_HEADER_CLASSES,
+  GROUP_SOFT_ICON_CLASSES,
   PROGRAM_GROUPS,
   groupDescription,
   groupLabel,
@@ -21,6 +23,7 @@ import {
 } from "@/features/program/constants"
 import { useProgramsQuery } from "@/features/program/hooks"
 import type { ProgramGroup, ProgramSummary } from "@/features/program/types"
+import { PageSection, type PageSectionTone } from "@/shared/components/page-section"
 
 const SKELETON_COUNT = PROGRAM_GROUPS.length
 
@@ -90,12 +93,12 @@ function GroupPillar({ group, programs }: { group: ProgramGroup; programs: Progr
   const { t } = useTranslation()
   const GroupIcon = GROUP_ICONS[group]
   return (
-    <Card className="h-full gap-0 overflow-hidden py-0">
-      <div className={cn("flex items-center gap-4 px-5 py-5", GROUP_HEADER_CLASSES[group])}>
-        <GroupIcon className="size-10 shrink-0 opacity-90" strokeWidth={1.5} />
+    <Card className={cn("h-full gap-0 overflow-hidden border-t-4 py-0", GROUP_BORDER_TOP_CLASSES[group])}>
+      <div className={cn("flex items-center gap-4 px-5 py-5", GROUP_SOFT_HEADER_CLASSES[group])}>
+        <GroupIcon className={cn("size-10 shrink-0", GROUP_SOFT_ICON_CLASSES[group])} strokeWidth={1.5} />
         <div className="min-w-0">
           <h3 className="text-2xl font-bold tracking-tight">{groupLabel(t, group)}</h3>
-          <p className="text-sm opacity-85">
+          <p className="text-muted-foreground text-sm">
             {t("programs.groupCount", { count: programs.length })} · {groupDescription(t, group)}
           </p>
         </div>
@@ -119,15 +122,19 @@ function GroupPillar({ group, programs }: { group: ProgramGroup; programs: Progr
   )
 }
 
-/** Renders the home page section of four program groups with their programs; hidden when none load. */
-export function HomeProgramPillars() {
+/**
+ * Renders the home page section of four program groups with their programs; hidden when none load.
+ *
+ * @param tone whether the section sits on the page background or on a muted band
+ */
+export function HomeProgramPillars({ tone = "plain" }: { tone?: PageSectionTone }) {
   const { t } = useTranslation()
   const { data, isLoading, isError } = useProgramsQuery()
   if (isError || (!isLoading && (data?.length ?? 0) === 0)) return null
   const grouped = groupPrograms(data ?? [])
 
   return (
-    <section id="programs" className="scroll-mt-20 py-12 sm:py-16">
+    <PageSection id="programs" tone={tone} className="scroll-mt-16">
       <SectionHeader
         title={t("programs.homeTitle")}
         subtitle={t("programs.homeSubtitle")}
@@ -155,6 +162,6 @@ export function HomeProgramPillars() {
           ))}
         </motion.div>
       )}
-    </section>
+    </PageSection>
   )
 }

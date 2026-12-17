@@ -971,7 +971,18 @@
     "ctaMemberButton": "See running campaigns",
     "ctaStaffButton": "Go to dashboard",
     "trustTransparent": "Transparent about every contribution",
-    "trustCommunity": "Standing with the community"
+    "trustCommunity": "Standing with the community",
+    "featuredCampaignsSubtitle": "Campaigns that need your support right now.",
+    "latestNewsSubtitle": "The latest activities and stories from the club.",
+    "heroNowRaising": "Now raising",
+    "statsPrograms": "Active programs",
+    "statsBandTitle": "Every contribution is on record",
+    "statsBandLink": "View statements",
+    "transparencyDirect": "Donations go straight to the club account via VietQR; the website never holds money.",
+    "transparencyStatementsTitle": "Latest statements",
+    "heroScanToDonate": "Scan to donate",
+    "heroGoal": "Goal {{amount}}",
+    "heroNoCampaign": "No campaign is raising funds right now."
   },
   "aboutPublic": {
     "title": "About",

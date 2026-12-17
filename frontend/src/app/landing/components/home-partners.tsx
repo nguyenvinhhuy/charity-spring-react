@@ -7,6 +7,7 @@ import { listPartners } from "@/api/partners"
 import type { Partner } from "@/types/partner"
 import { fadeInUp, revealOnce } from "@/lib/motion"
 import { SectionHeader } from "@/shared/components/section-header"
+import { PageSection, type PageSectionTone } from "@/shared/components/page-section"
 
 /**
  * Renders one partner as a card with a round logo and name, linking to its website when set.
@@ -30,8 +31,12 @@ function PartnerLogo({ partner }: { partner: Partner }) {
   )
 }
 
-/** Renders the home page's "co-organizing units" logo strip, fetched from the public partners endpoint. */
-export function HomePartners() {
+/**
+ * Renders the home page's "co-organizing units" logo strip, fetched from the public partners endpoint.
+ *
+ * @param tone whether the section sits on the page background or on a muted band
+ */
+export function HomePartners({ tone = "plain" }: { tone?: PageSectionTone }) {
   const { t } = useTranslation()
   const [partners, setPartners] = useState<Partner[]>([])
 
@@ -52,7 +57,8 @@ export function HomePartners() {
   if (partners.length === 0) return null
 
   return (
-    <section className="py-12 sm:py-16">
+    // The closing CTA right below brings its own top spacing, so this strip drops its bottom padding.
+    <PageSection tone={tone} className="pb-0 sm:pb-0">
       <SectionHeader title={t("home.partnersTitle")} align="center" />
 
       <motion.div
@@ -68,6 +74,6 @@ export function HomePartners() {
           ))}
         </div>
       </motion.div>
-    </section>
+    </PageSection>
   )
 }
