@@ -107,9 +107,9 @@ export default function FaqManagePage() {
   return (
     <BaseLayout title={t("faqManage.title")} description={t("faqManage.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               <Input
                 value={search}
@@ -118,7 +118,7 @@ export default function FaqManagePage() {
                   setPage(0)
                 }}
                 placeholder={t("faqManage.searchPlaceholder")}
-                className="w-64 pl-9"
+                className="w-full pl-9 sm:w-64"
               />
             </div>
             <Select
@@ -128,7 +128,7 @@ export default function FaqManagePage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -141,13 +141,13 @@ export default function FaqManagePage() {
               {t("faqManage.total", { count: data?.page.totalElements ?? 0 })}
             </span>
           </div>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("faqManage.addQuestion")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -292,8 +292,8 @@ export default function FaqManagePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("faqManage.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("faqManage.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("faqManage.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("faqManage.cancel")}

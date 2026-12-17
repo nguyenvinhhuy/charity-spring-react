@@ -102,15 +102,15 @@ export default function NewsManagePage() {
   return (
     <BaseLayout title={t("news.manage.pageTitle")} description={t("news.manage.pageDescription")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("news.manage.searchPlaceholder")}
-                className="w-64 pl-9"
+                className="w-full pl-9 sm:w-64"
               />
             </div>
             <Select
@@ -120,7 +120,7 @@ export default function NewsManagePage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -133,13 +133,13 @@ export default function NewsManagePage() {
               {t("news.manage.total", { count: data?.page.totalElements ?? 0 })}
             </span>
           </div>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("news.manage.addPost")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>

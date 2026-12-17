@@ -105,8 +105,8 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
 
   return (
     <Dialog open={member !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden p-0 sm:max-w-lg">
-        <DialogHeader className="items-center gap-2 border-b-2 border-slate-200 px-6 pt-6 pb-5 text-center sm:text-center dark:border-slate-700">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden p-0 sm:max-w-lg">
+        <DialogHeader className="mx-0 items-center gap-2 border-b-2 border-slate-200 px-6 pt-6 pb-5 text-center sm:text-center dark:border-slate-700">
           {member && (
             <Avatar className="ring-background size-14 shadow-md ring-4">
               <AvatarImage src={member.avatarUrl ?? undefined} />
@@ -119,7 +119,7 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
           {member && <DialogDescription className="text-foreground/70">{member.email}</DialogDescription>}
         </DialogHeader>
 
-        <div className="px-6 pb-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
           <div className="flex flex-col gap-6">
             <div>
               <h3 className="mb-2 text-sm font-semibold">{t("users.editDialog.accountSection")}</h3>
@@ -253,7 +253,7 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
             </div>
           </div>
 
-          <DialogFooter className="mt-6">
+          <DialogFooter className="mt-6 border-t-2 border-slate-200 dark:border-slate-700">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t("users.editDialog.cancel")}
             </Button>
@@ -270,8 +270,8 @@ export function MemberEditDialog({ member, isSelf, onOpenChange, onSaved }: Memb
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("users.editDialog.forceLogoutConfirmTitle")}</DialogTitle>
-            <DialogDescription>{t("users.editDialog.forceLogoutConfirmDescription")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("users.editDialog.forceLogoutConfirmDescription")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmingForceLogout(false)}>
               {t("users.editDialog.cancel")}

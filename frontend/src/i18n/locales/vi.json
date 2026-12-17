@@ -394,8 +394,8 @@
         "activeNotice": "Tài khoản đang hoạt động. Cần vô hiệu hóa trước khi xóa; thành viên sẽ bị đăng xuất khỏi mọi thiết bị.",
         "irreversible": "Xóa vĩnh viễn, không thể hoàn tác.",
         "reassign": "Chiến dịch, bài viết, câu hỏi, hoạt động và khoản đóng góp do họ tạo sẽ được chuyển sang tên bạn.",
-        "deactivateHint": "Chỉ muốn chặn đăng nhập? Hãy vô hiệu hóa thay vì xóa.",
-        "openEdit": "Mở hộp thoại sửa",
+        "deactivateHint": "Chỉ muốn chặn đăng nhập?",
+        "openEdit": "Vô hiệu hóa thay vì xóa",
         "confirmActive": "Vô hiệu hóa và xóa",
         "confirmInactive": "Xóa vĩnh viễn"
       },

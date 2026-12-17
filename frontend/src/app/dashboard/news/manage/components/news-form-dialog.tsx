@@ -25,6 +25,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -205,7 +206,7 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("news.manage.form.editTitle") : t("news.manage.addPost")}</DialogTitle>
           <DialogDescription>
@@ -219,139 +220,141 @@ export function NewsFormDialog({ open, onOpenChange, post, onSaved }: NewsFormDi
           <Form {...form}>
             {/* handleSubmit defers to the submit event, it doesn't call onSubmit during render */}
             {/* eslint-disable-next-line react-hooks/refs */}
-            <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onSubmit)}>
-              <FormField
-                control={form.control}
-                name="thumbnailUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("news.manage.form.thumbnailUrlLabel")}</FormLabel>
-                    <FormControl>
-                      <ImageUploadField ref={thumbnailRef} value={field.value ?? ""} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <form className="flex min-h-0 flex-1 flex-col gap-4" onSubmit={form.handleSubmit(onSubmit)}>
+              <DialogBody>
+                <FormField
+                  control={form.control}
+                  name="thumbnailUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("news.manage.form.thumbnailUrlLabel")}</FormLabel>
+                      <FormControl>
+                        <ImageUploadField ref={thumbnailRef} value={field.value ?? ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              {/* Bilingual content: Vietnamese is required, English is optional (falls back to VI). */}
-              <Tabs defaultValue="vi">
-                <TabsList className="w-full">
-                  <TabsTrigger value="vi">{t("news.manage.form.tabVi")}</TabsTrigger>
-                  <TabsTrigger value="en">{t("news.manage.form.tabEn")}</TabsTrigger>
-                </TabsList>
+                {/* Bilingual content: Vietnamese is required, English is optional (falls back to VI). */}
+                <Tabs defaultValue="vi">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="vi">{t("news.manage.form.tabVi")}</TabsTrigger>
+                    <TabsTrigger value="en">{t("news.manage.form.tabEn")}</TabsTrigger>
+                  </TabsList>
 
-                <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.titleLabel")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("news.manage.form.titlePlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="summary"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.summaryLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={2} placeholder={t("news.manage.form.summaryPlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="content"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.contentLabel")}</FormLabel>
-                        <FormControl>
-                          <RichTextEditor value={field.value} onChange={field.onChange} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </TabsContent>
+                  <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.titleLabel")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("news.manage.form.titlePlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="summary"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.summaryLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={2} placeholder={t("news.manage.form.summaryPlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="content"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.contentLabel")}</FormLabel>
+                          <FormControl>
+                            <RichTextEditor value={field.value} onChange={field.onChange} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
 
-                <TabsContent value="en" className="mt-4 flex flex-col gap-4">
-                  <p className="text-muted-foreground text-xs">{t("news.manage.form.enHint")}</p>
-                  <FormField
-                    control={form.control}
-                    name="titleEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.titleLabel")}</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="summaryEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.summaryLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={2} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="contentEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("news.manage.form.contentLabel")}</FormLabel>
-                        <FormControl>
-                          <RichTextEditor value={field.value ?? ""} onChange={field.onChange} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </TabsContent>
-              </Tabs>
+                  <TabsContent value="en" className="mt-4 flex flex-col gap-4">
+                    <p className="text-muted-foreground text-xs">{t("news.manage.form.enHint")}</p>
+                    <FormField
+                      control={form.control}
+                      name="titleEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.titleLabel")}</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="summaryEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.summaryLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={2} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="contentEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("news.manage.form.contentLabel")}</FormLabel>
+                          <FormControl>
+                            <RichTextEditor value={field.value ?? ""} onChange={field.onChange} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
+                </Tabs>
 
-              <div className="flex flex-col gap-2">
-                <Label>{t("news.manage.form.albumLabel")}</Label>
-                <p className="text-muted-foreground text-xs">{t("news.manage.form.albumHint")}</p>
-                <GalleryUploadField key={post?.id ?? "new"} ref={galleryRef} value={detailQuery.data?.images ?? []} />
-              </div>
+                <div className="flex flex-col gap-2">
+                  <Label>{t("news.manage.form.albumLabel")}</Label>
+                  <p className="text-muted-foreground text-xs">{t("news.manage.form.albumHint")}</p>
+                  <GalleryUploadField key={post?.id ?? "new"} ref={galleryRef} value={detailQuery.data?.images ?? []} />
+                </div>
 
-              <div className="flex flex-col gap-2">
-                <Label>{t("statements.newsField.label")}</Label>
-                <p className="text-muted-foreground text-xs">{t("statements.newsField.hint")}</p>
-                <NewsStatementsField key={post?.id ?? "new"} ref={statementsRef} postId={post?.id} />
-              </div>
+                <div className="flex flex-col gap-2">
+                  <Label>{t("statements.newsField.label")}</Label>
+                  <p className="text-muted-foreground text-xs">{t("statements.newsField.hint")}</p>
+                  <NewsStatementsField key={post?.id ?? "new"} ref={statementsRef} postId={post?.id} />
+                </div>
 
-              <FormField
-                control={form.control}
-                name="tags"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("news.manage.form.tagsLabel")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("news.manage.form.tagsPlaceholder")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="tags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("news.manage.form.tagsLabel")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("news.manage.form.tagsPlaceholder")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </DialogBody>
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -94,7 +94,7 @@ export function CreateMemberDialog({ onCreated }: CreateMemberDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className="w-full sm:w-auto">
           <UserPlus />
           {t("users.addMember")}
         </Button>

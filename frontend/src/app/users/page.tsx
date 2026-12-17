@@ -111,9 +111,9 @@ export default function UsersPage() {
   return (
     <BaseLayout title={t("users.title")} description={t("users.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               <Input
                 value={search}
@@ -122,7 +122,7 @@ export default function UsersPage() {
                   setPage(0)
                 }}
                 placeholder={t("users.searchPlaceholder")}
-                className="w-64 pl-9"
+                className="w-full pl-9 sm:w-64"
               />
             </div>
             <Select
@@ -132,7 +132,7 @@ export default function UsersPage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -151,7 +151,7 @@ export default function UsersPage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -160,14 +160,14 @@ export default function UsersPage() {
                 <SelectItem value="false">{t("users.statusInactive")}</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground col-span-2 text-sm sm:col-span-1">
               {t("users.totalCount", { count: data?.page.totalElements ?? 0 })}
             </p>
           </div>
           <CreateMemberDialog onCreated={refreshMembers} />
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -327,15 +327,17 @@ export default function UsersPage() {
             <DialogTitle>
               {t("users.editDialog.deleteDialog.title", { name: deleteTarget?.fullName ?? "" })}
             </DialogTitle>
-            <DialogDescription>{t("users.editDialog.deleteDialog.irreversible")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>
+            <strong className="text-foreground font-semibold">{t("users.editDialog.deleteDialog.irreversible")}</strong>{" "}
+            {t("users.editDialog.deleteDialog.reassign")}
+          </DialogDescription>
           {deleteTarget?.isActive && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>{t("users.editDialog.deleteDialog.activeNotice")}</span>
             </div>
           )}
-          <p className="text-muted-foreground text-sm">{t("users.editDialog.deleteDialog.reassign")}</p>
           <p className="text-muted-foreground text-sm">
             {t("users.editDialog.deleteDialog.deactivateHint")}{" "}
             <button

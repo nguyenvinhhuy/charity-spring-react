@@ -166,9 +166,9 @@ export default function CampaignsPage() {
   return (
     <BaseLayout title={t("campaigns.title")} description={t("campaigns.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               <Input
                 value={search}
@@ -177,7 +177,7 @@ export default function CampaignsPage() {
                   setPage(0)
                 }}
                 placeholder={t("campaigns.searchPlaceholder")}
-                className="w-64 pl-9"
+                className="w-full pl-9 sm:w-64"
               />
             </div>
             <Select
@@ -187,7 +187,7 @@ export default function CampaignsPage() {
                 setPage(0)
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -203,13 +203,13 @@ export default function CampaignsPage() {
               {t("common.total", { count: data?.page.totalElements ?? 0 })}
             </span>
           </div>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("campaigns.createButton")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -266,8 +266,7 @@ export default function CampaignsPage() {
                             <Progress value={progressPercent(campaign.currentAmount, campaign.targetAmount)} />
                             <span className="text-muted-foreground text-xs">
                               {formatVnd(campaign.currentAmount)} / {formatVnd(campaign.targetAmount)}
-                              {" · "}
-                              {t("campaigns.donorCount", { count: campaign.donorCount })}
+                              <span className="block">{t("campaigns.donorCount", { count: campaign.donorCount })}</span>
                             </span>
                           </div>
                         </TableCell>
@@ -436,10 +435,10 @@ export default function CampaignsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("campaigns.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>
-              {t("campaigns.deleteDialog.description", { title: deleteTarget?.title })}
-            </DialogDescription>
           </DialogHeader>
+          <DialogDescription>
+            {t("campaigns.deleteDialog.description", { title: deleteTarget?.title })}
+          </DialogDescription>
           {deleteTarget && deleteTarget.status !== "DRAFT" && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />

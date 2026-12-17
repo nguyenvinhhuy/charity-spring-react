@@ -78,17 +78,17 @@ export default function StatementsManagePage() {
   return (
     <BaseLayout title={t("statements.manage.title")} description={t("statements.manage.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <span className="text-muted-foreground text-sm">
             {t("statements.manage.total", { count: data?.page.totalElements ?? 0 })}
           </span>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("statements.manage.add")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -115,7 +115,7 @@ export default function StatementsManagePage() {
                 ) : (
                   statements.map((statement) => (
                     <TableRow key={statement.id}>
-                      <TableCell className="max-w-[320px] pl-4 font-medium">
+                      <TableCell className="max-w-[320px] min-w-48 pl-4 font-medium">
                         <span className="line-clamp-2 break-words whitespace-normal">
                           {localized(i18n.language, statement.title, statement.titleEn)}
                         </span>
@@ -183,8 +183,8 @@ export default function StatementsManagePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("statements.manage.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("statements.manage.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("statements.manage.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("statements.manage.cancel")}

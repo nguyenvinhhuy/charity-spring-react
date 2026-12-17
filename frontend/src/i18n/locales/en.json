@@ -399,8 +399,8 @@
         "activeNotice": "This account is active. It must be deactivated before deletion; the member will be signed out of every device.",
         "irreversible": "Permanent deletion, this cannot be undone.",
         "reassign": "Campaigns, posts, FAQs, events, and donations they created will be reassigned to you.",
-        "deactivateHint": "Only want to block sign-in? Deactivate instead of deleting.",
-        "openEdit": "Open the edit dialog",
+        "deactivateHint": "Only want to block sign-in?",
+        "openEdit": "Deactivate instead of deleting",
         "confirmActive": "Deactivate and delete",
         "confirmInactive": "Delete permanently"
       },

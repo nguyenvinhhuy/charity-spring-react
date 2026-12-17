@@ -57,7 +57,7 @@ export function RegistrationsDialog({ open, onOpenChange, campaign }: Registrati
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("campaigns.registrations.title")}</DialogTitle>
           <DialogDescription>{campaign?.title}</DialogDescription>
@@ -67,54 +67,52 @@ export function RegistrationsDialog({ open, onOpenChange, campaign }: Registrati
           {t("campaigns.registrations.count", { count: registrants.length })}
         </div>
 
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
+        <Table containerClassName="min-h-0 flex-1 overflow-y-auto rounded-md border">
+          <TableHeader className="bg-background sticky top-0 z-10">
+            <TableRow>
+              <TableHead className="pl-4">{t("campaigns.registrations.tableName")}</TableHead>
+              <TableHead>{t("campaigns.registrations.tableRegisteredAt")}</TableHead>
+              <TableHead className="w-px pr-4 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
               <TableRow>
-                <TableHead className="pl-4">{t("campaigns.registrations.tableName")}</TableHead>
-                <TableHead>{t("campaigns.registrations.tableRegisteredAt")}</TableHead>
-                <TableHead className="w-px pr-4 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
+                <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
+                  {t("common.loading")}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
-                    {t("common.loading")}
+            ) : registrants.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
+                  {t("campaigns.registrations.empty")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              registrants.map((r) => (
+                <TableRow key={r.memberId}>
+                  <TableCell className="pl-4 break-words whitespace-normal">{r.memberName}</TableCell>
+                  <TableCell>{new Date(r.registeredAt).toLocaleString("vi-VN")}</TableCell>
+                  <TableCell className="pr-4 text-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeMutation.mutate(r.memberId)}
+                          aria-label={t("common.delete")}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("common.delete")}</TooltipContent>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
-              ) : registrants.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-muted-foreground py-8 text-center">
-                    {t("campaigns.registrations.empty")}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                registrants.map((r) => (
-                  <TableRow key={r.memberId}>
-                    <TableCell className="pl-4">{r.memberName}</TableCell>
-                    <TableCell>{new Date(r.registeredAt).toLocaleString("vi-VN")}</TableCell>
-                    <TableCell className="pr-4 text-center">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => removeMutation.mutate(r.memberId)}
-                            aria-label={t("common.delete")}
-                          >
-                            <Trash2 className="text-destructive" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>{t("common.delete")}</TooltipContent>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+              ))
+            )}
+          </TableBody>
+        </Table>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

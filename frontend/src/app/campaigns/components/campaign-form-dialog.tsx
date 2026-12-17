@@ -23,6 +23,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -294,7 +295,7 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("campaigns.form.editTitle") : t("campaigns.form.createTitle")}</DialogTitle>
           <DialogDescription>
@@ -308,157 +309,131 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
           <Form {...form}>
             {/* handleSubmit defers to the submit event, it doesn't call onSubmit during render */}
             {/* eslint-disable-next-line react-hooks/refs */}
-            <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onSubmit)}>
-              <FormField
-                control={form.control}
-                name="thumbnailUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("campaigns.form.thumbnailUrlLabel")}</FormLabel>
-                    <FormControl>
-                      <ImageUploadField ref={thumbnailRef} value={field.value ?? ""} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="flex flex-col gap-2">
-                <Label>{t("campaigns.form.albumLabel")}</Label>
-                <p className="text-muted-foreground text-xs">{t("campaigns.form.albumHint")}</p>
-                <GalleryUploadField
-                  key={campaign?.id ?? "new"}
-                  ref={galleryRef}
-                  value={detailQuery.data?.images ?? []}
-                />
-              </div>
-
-              {/* Bilingual content: Vietnamese is required, English is optional (falls back to VI). */}
-              <Tabs defaultValue="vi">
-                <TabsList className="w-full">
-                  <TabsTrigger value="vi">{t("campaigns.form.tabVi")}</TabsTrigger>
-                  <TabsTrigger value="en">{t("campaigns.form.tabEn")}</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.titleLabel")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("campaigns.form.titlePlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="summary"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.summaryLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={2} placeholder={t("campaigns.form.summaryPlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.descriptionLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={5} placeholder={t("campaigns.form.descriptionPlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </TabsContent>
-
-                <TabsContent value="en" className="mt-4 flex flex-col gap-4">
-                  <p className="text-muted-foreground text-xs">{t("campaigns.form.enHint")}</p>
-                  <FormField
-                    control={form.control}
-                    name="titleEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.titleLabel")}</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="summaryEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.summaryLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={2} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="descriptionEn"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("campaigns.form.descriptionLabel")}</FormLabel>
-                        <FormControl>
-                          <Textarea rows={5} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </TabsContent>
-              </Tabs>
-
-              <FormField
-                control={form.control}
-                name="programId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("campaigns.form.programLabel")}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value={NO_PROGRAM}>{t("campaigns.form.programNone")}</SelectItem>
-                        {programOptions.map((program) => (
-                          <SelectItem key={program.id} value={String(program.id)}>
-                            {localized(i18n.language, program.name, program.nameEn)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form className="flex min-h-0 flex-1 flex-col gap-4" onSubmit={form.handleSubmit(onSubmit)}>
+              <DialogBody>
                 <FormField
                   control={form.control}
-                  name="category"
+                  name="thumbnailUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("campaigns.form.categoryLabel")}</FormLabel>
+                      <FormLabel>{t("campaigns.form.thumbnailUrlLabel")}</FormLabel>
+                      <FormControl>
+                        <ImageUploadField ref={thumbnailRef} value={field.value ?? ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex flex-col gap-2">
+                  <Label>{t("campaigns.form.albumLabel")}</Label>
+                  <p className="text-muted-foreground text-xs">{t("campaigns.form.albumHint")}</p>
+                  <GalleryUploadField
+                    key={campaign?.id ?? "new"}
+                    ref={galleryRef}
+                    value={detailQuery.data?.images ?? []}
+                  />
+                </div>
+
+                {/* Bilingual content: Vietnamese is required, English is optional (falls back to VI). */}
+                <Tabs defaultValue="vi">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="vi">{t("campaigns.form.tabVi")}</TabsTrigger>
+                    <TabsTrigger value="en">{t("campaigns.form.tabEn")}</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.titleLabel")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("campaigns.form.titlePlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="summary"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.summaryLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={2} placeholder={t("campaigns.form.summaryPlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.descriptionLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={5} placeholder={t("campaigns.form.descriptionPlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
+
+                  <TabsContent value="en" className="mt-4 flex flex-col gap-4">
+                    <p className="text-muted-foreground text-xs">{t("campaigns.form.enHint")}</p>
+                    <FormField
+                      control={form.control}
+                      name="titleEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.titleLabel")}</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="summaryEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.summaryLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={2} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="descriptionEn"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("campaigns.form.descriptionLabel")}</FormLabel>
+                          <FormControl>
+                            <Textarea rows={5} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </TabsContent>
+                </Tabs>
+
+                <FormField
+                  control={form.control}
+                  name="programId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("campaigns.form.programLabel")}</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger className="w-full">
@@ -466,9 +441,10 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {CATEGORY_OPTIONS.map((category) => (
-                            <SelectItem key={category} value={category}>
-                              {categoryLabel(t, category)}
+                          <SelectItem value={NO_PROGRAM}>{t("campaigns.form.programNone")}</SelectItem>
+                          {programOptions.map((program) => (
+                            <SelectItem key={program.id} value={String(program.id)}>
+                              {localized(i18n.language, program.name, program.nameEn)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -478,106 +454,103 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="targetAmount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.targetAmountLabel")}</FormLabel>
-                      <FormControl>
-                        <MoneyInput
-                          id="campaign-target-amount"
-                          value={field.value === "" ? null : Number(field.value)}
-                          onValueChange={(v) => field.onChange(v == null ? "" : String(v))}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.categoryLabel")}</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {CATEGORY_OPTIONS.map((category) => (
+                              <SelectItem key={category} value={category}>
+                                {categoryLabel(t, category)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="bankAccountNo"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.bankAccountNoLabel")}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t("campaigns.form.bankAccountNoPlaceholder")}
-                          disabled={!isAdmin}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="targetAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.targetAmountLabel")}</FormLabel>
+                        <FormControl>
+                          <MoneyInput
+                            id="campaign-target-amount"
+                            value={field.value === "" ? null : Number(field.value)}
+                            onValueChange={(v) => field.onChange(v == null ? "" : String(v))}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-                <FormField
-                  control={form.control}
-                  name="bankAccountName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.bankAccountNameLabel")}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t("campaigns.form.bankAccountNamePlaceholder")}
-                          disabled={!isAdmin}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              {!isAdmin && (
-                <p className="text-muted-foreground -mt-2 text-xs">{t("campaigns.form.bankAccountLockedHint")}</p>
-              )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="bankAccountNo"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.bankAccountNoLabel")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t("campaigns.form.bankAccountNoPlaceholder")}
+                            disabled={!isAdmin}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="qrDescription"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("campaigns.form.qrDescriptionLabel")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("campaigns.form.qrDescriptionPlaceholder")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  <FormField
+                    control={form.control}
+                    name="bankAccountName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.bankAccountNameLabel")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t("campaigns.form.bankAccountNamePlaceholder")}
+                            disabled={!isAdmin}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                {!isAdmin && (
+                  <p className="text-muted-foreground -mt-2 text-xs">{t("campaigns.form.bankAccountLockedHint")}</p>
                 )}
-              />
 
-              <FormField
-                control={form.control}
-                name="thienNguyenUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("campaigns.form.thienNguyenUrlLabel")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("campaigns.form.thienNguyenUrlPlaceholder")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
                   control={form.control}
-                  name="startDate"
+                  name="qrDescription"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("campaigns.form.startDateLabel")}</FormLabel>
+                      <FormLabel>{t("campaigns.form.qrDescriptionLabel")}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input placeholder={t("campaigns.form.qrDescriptionPlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -586,66 +559,101 @@ export function CampaignFormDialog({ open, onOpenChange, campaign, onSaved }: Ca
 
                 <FormField
                   control={form.control}
-                  name="endDate"
+                  name="thienNguyenUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("campaigns.form.endDateLabel")}</FormLabel>
+                      <FormLabel>{t("campaigns.form.thienNguyenUrlLabel")}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium">{t("campaigns.form.eventSectionTitle")}</p>
-                <p className="text-muted-foreground text-xs">{t("campaigns.form.eventSectionHint")}</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="eventStartDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.eventStartDateLabel")}</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
+                        <Input placeholder={t("campaigns.form.thienNguyenUrlPlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="eventEndDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.eventEndDateLabel")}</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.startDateLabel")}</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="capacity"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("campaigns.form.capacityLabel")}</FormLabel>
-                      <FormControl>
-                        <Input type="number" min={1} {...field} placeholder={t("campaigns.form.capacityPlaceholder")} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                  <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.endDateLabel")}</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium">{t("campaigns.form.eventSectionTitle")}</p>
+                  <p className="text-muted-foreground text-xs">{t("campaigns.form.eventSectionHint")}</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="eventStartDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.eventStartDateLabel")}</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="eventEndDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.eventEndDateLabel")}</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="capacity"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("campaigns.form.capacityLabel")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min={1}
+                            {...field}
+                            placeholder={t("campaigns.form.capacityPlaceholder")}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </DialogBody>
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

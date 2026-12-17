@@ -15,6 +15,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -127,7 +128,7 @@ export function FaqFormDialog({ open, onOpenChange, faq, onSaved }: FaqFormDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("faqManage.form.editTitle") : t("faqManage.addQuestion")}</DialogTitle>
           <DialogDescription>
@@ -135,94 +136,96 @@ export function FaqFormDialog({ open, onOpenChange, faq, onSaved }: FaqFormDialo
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="vi">
-          <TabsList className="w-full">
-            <TabsTrigger value="vi">{t("faqManage.form.tabVi")}</TabsTrigger>
-            <TabsTrigger value="en">{t("faqManage.form.tabEn")}</TabsTrigger>
-          </TabsList>
+        <DialogBody>
+          <Tabs defaultValue="vi">
+            <TabsList className="w-full">
+              <TabsTrigger value="vi">{t("faqManage.form.tabVi")}</TabsTrigger>
+              <TabsTrigger value="en">{t("faqManage.form.tabEn")}</TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("faqManage.form.question")}</Label>
-              <Input
-                value={values.question}
-                onChange={(e) => setValues((v) => ({ ...v, question: e.target.value }))}
-                placeholder={t("faqManage.form.questionPlaceholder")}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("faqManage.form.answer")}</Label>
-              <Textarea
-                rows={4}
-                value={values.answer}
-                onChange={(e) => setValues((v) => ({ ...v, answer: e.target.value }))}
-                placeholder={t("faqManage.form.answerPlaceholder")}
-              />
-            </div>
-          </TabsContent>
+            <TabsContent value="vi" className="mt-4 flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("faqManage.form.question")}</Label>
+                <Input
+                  value={values.question}
+                  onChange={(e) => setValues((v) => ({ ...v, question: e.target.value }))}
+                  placeholder={t("faqManage.form.questionPlaceholder")}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("faqManage.form.answer")}</Label>
+                <Textarea
+                  rows={4}
+                  value={values.answer}
+                  onChange={(e) => setValues((v) => ({ ...v, answer: e.target.value }))}
+                  placeholder={t("faqManage.form.answerPlaceholder")}
+                />
+              </div>
+            </TabsContent>
 
-          <TabsContent value="en" className="mt-4 flex flex-col gap-4">
-            <p className="text-muted-foreground text-xs">{t("faqManage.form.enHint")}</p>
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("faqManage.form.question")}</Label>
-              <Input
-                value={values.questionEn}
-                onChange={(e) => setValues((v) => ({ ...v, questionEn: e.target.value }))}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("faqManage.form.answer")}</Label>
-              <Textarea
-                rows={4}
-                value={values.answerEn}
-                onChange={(e) => setValues((v) => ({ ...v, answerEn: e.target.value }))}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="en" className="mt-4 flex flex-col gap-4">
+              <p className="text-muted-foreground text-xs">{t("faqManage.form.enHint")}</p>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("faqManage.form.question")}</Label>
+                <Input
+                  value={values.questionEn}
+                  onChange={(e) => setValues((v) => ({ ...v, questionEn: e.target.value }))}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("faqManage.form.answer")}</Label>
+                <Textarea
+                  rows={4}
+                  value={values.answerEn}
+                  onChange={(e) => setValues((v) => ({ ...v, answerEn: e.target.value }))}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("faqManage.form.category")}</Label>
-            <Select
-              value={categorySelectValue}
-              onValueChange={(value) =>
-                setValues((v) => ({
-                  ...v,
-                  category: value === OTHER_CATEGORY ? (isKnownCategory ? "" : v.category) : value,
-                }))
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FAQ_CATEGORIES.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {faqCategoryLabel(t, category)}
-                  </SelectItem>
-                ))}
-                <SelectItem value={OTHER_CATEGORY}>{t("faqManage.form.categoryOther")}</SelectItem>
-              </SelectContent>
-            </Select>
-            {categorySelectValue === OTHER_CATEGORY && (
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("faqManage.form.category")}</Label>
+              <Select
+                value={categorySelectValue}
+                onValueChange={(value) =>
+                  setValues((v) => ({
+                    ...v,
+                    category: value === OTHER_CATEGORY ? (isKnownCategory ? "" : v.category) : value,
+                  }))
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FAQ_CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {faqCategoryLabel(t, category)}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value={OTHER_CATEGORY}>{t("faqManage.form.categoryOther")}</SelectItem>
+                </SelectContent>
+              </Select>
+              {categorySelectValue === OTHER_CATEGORY && (
+                <Input
+                  value={values.category}
+                  onChange={(e) => setValues((v) => ({ ...v, category: e.target.value }))}
+                  placeholder={t("faqManage.form.categoryOtherPlaceholder")}
+                  className="mt-1.5"
+                />
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("faqManage.form.sortOrder")}</Label>
               <Input
-                value={values.category}
-                onChange={(e) => setValues((v) => ({ ...v, category: e.target.value }))}
-                placeholder={t("faqManage.form.categoryOtherPlaceholder")}
-                className="mt-1.5"
+                type="number"
+                value={values.sortOrder}
+                onChange={(e) => setValues((v) => ({ ...v, sortOrder: e.target.value }))}
               />
-            )}
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("faqManage.form.sortOrder")}</Label>
-            <Input
-              type="number"
-              value={values.sortOrder}
-              onChange={(e) => setValues((v) => ({ ...v, sortOrder: e.target.value }))}
-            />
-          </div>
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

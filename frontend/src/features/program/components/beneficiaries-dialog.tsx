@@ -12,6 +12,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -192,159 +193,161 @@ export function BeneficiariesDialog({ program, onOpenChange, onChanged }: Benefi
         onOpenChange(open)
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-[min(48rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>{t("programsManage.beneficiaries.title", { name: program?.name ?? "" })}</DialogTitle>
           <DialogDescription>{t("programsManage.beneficiaries.description")}</DialogDescription>
         </DialogHeader>
 
-        {formOpen ? (
-          <div className="flex flex-col gap-4 rounded-lg border p-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <DialogBody>
+          {formOpen ? (
+            <div className="flex flex-col gap-4 rounded-lg border p-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="beneficiary-name">{t("programsManage.beneficiaries.fullName")}</Label>
+                  <Input
+                    id="beneficiary-name"
+                    maxLength={NAME_MAX}
+                    value={values.fullName}
+                    onChange={(e) => setField("fullName", e.target.value)}
+                  />
+                  <span className="text-muted-foreground text-xs">{t("programsManage.beneficiaries.maskHint")}</span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="beneficiary-area">{t("programsManage.beneficiaries.area")}</Label>
+                  <Input
+                    id="beneficiary-area"
+                    maxLength={NAME_MAX}
+                    value={values.area}
+                    onChange={(e) => setField("area", e.target.value)}
+                  />
+                </div>
+              </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="beneficiary-name">{t("programsManage.beneficiaries.fullName")}</Label>
+                <Label htmlFor="beneficiary-support">{t("programsManage.beneficiaries.support")}</Label>
                 <Input
-                  id="beneficiary-name"
-                  maxLength={NAME_MAX}
-                  value={values.fullName}
-                  onChange={(e) => setField("fullName", e.target.value)}
+                  id="beneficiary-support"
+                  maxLength={DESCRIPTION_MAX}
+                  value={values.supportDescription}
+                  onChange={(e) => setField("supportDescription", e.target.value)}
                 />
-                <span className="text-muted-foreground text-xs">{t("programsManage.beneficiaries.maskHint")}</span>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="beneficiary-amount">{t("programsManage.beneficiaries.amount")}</Label>
+                  <MoneyInput
+                    id="beneficiary-amount"
+                    value={values.amount}
+                    onValueChange={(amount) => setField("amount", amount)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="beneficiary-date">{t("programsManage.beneficiaries.date")}</Label>
+                  <Input
+                    id="beneficiary-date"
+                    type="date"
+                    value={values.supportedOn}
+                    onChange={(e) => setField("supportedOn", e.target.value)}
+                  />
+                </div>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="beneficiary-area">{t("programsManage.beneficiaries.area")}</Label>
+                <Label htmlFor="beneficiary-note">{t("programsManage.beneficiaries.note")}</Label>
                 <Input
-                  id="beneficiary-area"
-                  maxLength={NAME_MAX}
-                  value={values.area}
-                  onChange={(e) => setField("area", e.target.value)}
+                  id="beneficiary-note"
+                  maxLength={DESCRIPTION_MAX}
+                  value={values.note}
+                  onChange={(e) => setField("note", e.target.value)}
                 />
+                <span className="text-muted-foreground text-xs">{t("programsManage.beneficiaries.noteHint")}</span>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={closeForm}>
+                  {t("common.cancel")}
+                </Button>
+                <Button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
+                  {saveMutation.isPending ? t("common.saving") : t("programsManage.beneficiaries.save")}
+                </Button>
               </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="beneficiary-support">{t("programsManage.beneficiaries.support")}</Label>
-              <Input
-                id="beneficiary-support"
-                maxLength={DESCRIPTION_MAX}
-                value={values.supportDescription}
-                onChange={(e) => setField("supportDescription", e.target.value)}
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="beneficiary-amount">{t("programsManage.beneficiaries.amount")}</Label>
-                <MoneyInput
-                  id="beneficiary-amount"
-                  value={values.amount}
-                  onValueChange={(amount) => setField("amount", amount)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="beneficiary-date">{t("programsManage.beneficiaries.date")}</Label>
-                <Input
-                  id="beneficiary-date"
-                  type="date"
-                  value={values.supportedOn}
-                  onChange={(e) => setField("supportedOn", e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="beneficiary-note">{t("programsManage.beneficiaries.note")}</Label>
-              <Input
-                id="beneficiary-note"
-                maxLength={DESCRIPTION_MAX}
-                value={values.note}
-                onChange={(e) => setField("note", e.target.value)}
-              />
-              <span className="text-muted-foreground text-xs">{t("programsManage.beneficiaries.noteHint")}</span>
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={closeForm}>
-                {t("common.cancel")}
+          ) : (
+            <div className="flex justify-end">
+              <Button type="button" onClick={openCreate}>
+                <Plus />
+                {t("programsManage.beneficiaries.add")}
               </Button>
-              <Button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
-                {saveMutation.isPending ? t("common.saving") : t("programsManage.beneficiaries.save")}
-              </Button>
             </div>
-          </div>
-        ) : (
-          <div className="flex justify-end">
-            <Button type="button" onClick={openCreate}>
-              <Plus />
-              {t("programsManage.beneficiaries.add")}
-            </Button>
-          </div>
-        )}
+          )}
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="pl-2">{t("programsManage.beneficiaries.fullName")}</TableHead>
-              <TableHead>{t("programsManage.beneficiaries.area")}</TableHead>
-              <TableHead>{t("programsManage.beneficiaries.support")}</TableHead>
-              <TableHead className="text-right">{t("programsManage.beneficiaries.amount")}</TableHead>
-              <TableHead className="w-px pr-2 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                  {t("common.loading")}
-                </TableCell>
+                <TableHead className="pl-2">{t("programsManage.beneficiaries.fullName")}</TableHead>
+                <TableHead>{t("programsManage.beneficiaries.area")}</TableHead>
+                <TableHead>{t("programsManage.beneficiaries.support")}</TableHead>
+                <TableHead className="text-right">{t("programsManage.beneficiaries.amount")}</TableHead>
+                <TableHead className="w-px pr-2 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
               </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                  {t("programsManage.beneficiaries.empty")}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="pl-2 font-medium whitespace-normal">{row.fullName}</TableCell>
-                  <TableCell className="whitespace-normal">{row.area ?? "—"}</TableCell>
-                  <TableCell className="max-w-[220px] whitespace-normal">{row.supportDescription}</TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    {row.amount === null ? "—" : formatVnd(row.amount)}
-                  </TableCell>
-                  <TableCell className="pr-2">
-                    <div className="flex items-center justify-center gap-1">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t("programsManage.beneficiaries.edit")}
-                            onClick={() => openEdit(row)}
-                          >
-                            <Pencil />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>{t("programsManage.beneficiaries.edit")}</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t("programsManage.beneficiaries.delete")}
-                            disabled={deleteMutation.isPending}
-                            onClick={() => deleteMutation.mutate(row)}
-                          >
-                            <Trash2 className="text-destructive" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>{t("programsManage.beneficiaries.delete")}</TooltipContent>
-                      </Tooltip>
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
+                    {t("common.loading")}
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
+                    {t("programsManage.beneficiaries.empty")}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                rows.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="pl-2 font-medium whitespace-normal">{row.fullName}</TableCell>
+                    <TableCell className="whitespace-normal">{row.area ?? "—"}</TableCell>
+                    <TableCell className="max-w-[220px] whitespace-normal">{row.supportDescription}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      {row.amount === null ? "—" : formatVnd(row.amount)}
+                    </TableCell>
+                    <TableCell className="pr-2">
+                      <div className="flex items-center justify-center gap-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("programsManage.beneficiaries.edit")}
+                              onClick={() => openEdit(row)}
+                            >
+                              <Pencil />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{t("programsManage.beneficiaries.edit")}</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("programsManage.beneficiaries.delete")}
+                              disabled={deleteMutation.isPending}
+                              onClick={() => deleteMutation.mutate(row)}
+                            >
+                              <Trash2 className="text-destructive" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{t("programsManage.beneficiaries.delete")}</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -20,6 +20,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -89,7 +90,7 @@ export default function InquiriesManagePage() {
   return (
     <BaseLayout title={t("inquiries.pageTitle")} description={t("inquiries.pageDescription")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
           <Select
             value={statusFilter}
             onValueChange={(value) => {
@@ -97,7 +98,7 @@ export default function InquiriesManagePage() {
               setPage(0)
             }}
           >
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -111,7 +112,7 @@ export default function InquiriesManagePage() {
           </span>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -243,14 +244,16 @@ export default function InquiriesManagePage() {
       </div>
 
       <Dialog open={viewing !== null} onOpenChange={(open) => !open && setViewing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle>{viewing?.subject}</DialogTitle>
             <DialogDescription>
               {viewing && `${viewing.fullName} · ${viewing.email} · ${formatDateTime(viewing.createdAt)}`}
             </DialogDescription>
           </DialogHeader>
-          <p className="text-sm whitespace-pre-wrap">{viewing?.message}</p>
+          <DialogBody>
+            <p className="text-sm break-words whitespace-pre-wrap">{viewing?.message}</p>
+          </DialogBody>
           <DialogFooter>
             <Button variant="outline" onClick={() => setViewing(null)}>
               {t("inquiries.close")}
@@ -263,8 +266,8 @@ export default function InquiriesManagePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("inquiries.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("inquiries.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("inquiries.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("inquiries.cancel")}

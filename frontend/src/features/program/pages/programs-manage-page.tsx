@@ -77,15 +77,15 @@ export default function ProgramsManagePage() {
   return (
     <BaseLayout title={t("programsManage.title")} description={t("programsManage.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <span className="text-muted-foreground text-sm">{t("programsManage.total", { count: programs.length })}</span>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("programsManage.add")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -115,7 +115,7 @@ export default function ProgramsManagePage() {
                 ) : (
                   programs.map((program) => (
                     <TableRow key={program.id}>
-                      <TableCell className="max-w-[320px] pl-4">
+                      <TableCell className="max-w-[320px] min-w-60 pl-4">
                         <div className="flex items-center gap-3">
                           <ProgramIcon
                             icon={program.icon}
@@ -202,8 +202,8 @@ export default function ProgramsManagePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("programsManage.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("programsManage.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("programsManage.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("common.cancel")}

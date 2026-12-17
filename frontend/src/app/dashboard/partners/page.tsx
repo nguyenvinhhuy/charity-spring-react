@@ -73,15 +73,15 @@ export default function PartnersManagePage() {
   return (
     <BaseLayout title={t("partnersManage.title")} description={t("partnersManage.description")}>
       <div className="flex flex-col gap-4 px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <span className="text-muted-foreground text-sm">{t("partnersManage.total", { count: partners.length })}</span>
-          <Button onClick={openCreate}>
+          <Button className="w-full sm:w-auto" onClick={openCreate}>
             <Plus />
             {t("partnersManage.addPartner")}
           </Button>
         </div>
 
-        <Card>
+        <Card className="overflow-hidden py-0">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -178,8 +178,8 @@ export default function PartnersManagePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("partnersManage.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("partnersManage.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("partnersManage.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("partnersManage.cancel")}

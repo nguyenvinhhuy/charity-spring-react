@@ -189,7 +189,7 @@ export function ImportDonationsDialog({ open, onOpenChange, campaign, onImported
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-[min(48rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>{t("campaigns.donations.import.title")}</DialogTitle>
           <DialogDescription>
@@ -239,77 +239,75 @@ export function ImportDonationsDialog({ open, onOpenChange, campaign, onImported
               )}
             </div>
 
-            <div className="max-h-[45vh] overflow-y-auto rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-px pl-4">
+            <Table containerClassName="min-h-0 flex-1 overflow-y-auto rounded-md border">
+              <TableHeader className="bg-background sticky top-0 z-10">
+                <TableRow>
+                  <TableHead className="w-px pl-4">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="inline-flex">
+                          <Checkbox
+                            checked={allSelected}
+                            disabled={importable.length === 0}
+                            onCheckedChange={(v) => setAllSelected(v === true)}
+                            aria-label={t("campaigns.donations.import.selectAll")}
+                          />
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("campaigns.donations.import.selectAll")}</TooltipContent>
+                    </Tooltip>
+                  </TableHead>
+                  <TableHead>{t("campaigns.donations.tableDate")}</TableHead>
+                  <TableHead>{t("campaigns.donations.tableDonor")}</TableHead>
+                  <TableHead className="text-right">{t("campaigns.donations.tableAmount")}</TableHead>
+                  <TableHead className="pr-4">{t("campaigns.donations.import.status")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.externalRef} className={r.duplicate ? "opacity-60" : undefined}>
+                    <TableCell className="pl-4">
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className="inline-flex">
                             <Checkbox
-                              checked={allSelected}
-                              disabled={importable.length === 0}
-                              onCheckedChange={(v) => setAllSelected(v === true)}
-                              aria-label={t("campaigns.donations.import.selectAll")}
+                              checked={r.selected}
+                              disabled={r.duplicate}
+                              onCheckedChange={(v) => updateRow(r.externalRef, { selected: v === true })}
+                              aria-label={t("campaigns.donations.import.selectRow")}
                             />
                           </span>
                         </TooltipTrigger>
-                        <TooltipContent>{t("campaigns.donations.import.selectAll")}</TooltipContent>
+                        <TooltipContent>{t("campaigns.donations.import.selectRow")}</TooltipContent>
                       </Tooltip>
-                    </TableHead>
-                    <TableHead>{t("campaigns.donations.tableDate")}</TableHead>
-                    <TableHead>{t("campaigns.donations.tableDonor")}</TableHead>
-                    <TableHead className="text-right">{t("campaigns.donations.tableAmount")}</TableHead>
-                    <TableHead className="pr-4">{t("campaigns.donations.import.status")}</TableHead>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{formatIsoDate(r.donatedAt)}</TableCell>
+                    <TableCell>
+                      <Input
+                        value={r.donorName}
+                        disabled={r.duplicate}
+                        placeholder={t("campaigns.donations.anonymous")}
+                        aria-label={t("campaigns.donations.tableDonor")}
+                        onChange={(e) => updateRow(r.externalRef, { donorName: e.target.value })}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right font-medium whitespace-nowrap">{formatVnd(r.amount)}</TableCell>
+                    <TableCell className="pr-4">
+                      <Badge
+                        variant={r.duplicate ? "secondary" : "outline"}
+                        className="h-auto max-w-56 justify-start py-0.5 text-left whitespace-normal"
+                      >
+                        {r.otherCampaignTitle != null
+                          ? t("campaigns.donations.import.statusOtherCampaign", { title: r.otherCampaignTitle })
+                          : r.duplicate
+                            ? t("campaigns.donations.import.statusDuplicate")
+                            : t("campaigns.donations.import.statusNew")}
+                      </Badge>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((r) => (
-                    <TableRow key={r.externalRef} className={r.duplicate ? "opacity-60" : undefined}>
-                      <TableCell className="pl-4">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="inline-flex">
-                              <Checkbox
-                                checked={r.selected}
-                                disabled={r.duplicate}
-                                onCheckedChange={(v) => updateRow(r.externalRef, { selected: v === true })}
-                                aria-label={t("campaigns.donations.import.selectRow")}
-                              />
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent>{t("campaigns.donations.import.selectRow")}</TooltipContent>
-                        </Tooltip>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">{formatIsoDate(r.donatedAt)}</TableCell>
-                      <TableCell>
-                        <Input
-                          value={r.donorName}
-                          disabled={r.duplicate}
-                          placeholder={t("campaigns.donations.anonymous")}
-                          aria-label={t("campaigns.donations.tableDonor")}
-                          onChange={(e) => updateRow(r.externalRef, { donorName: e.target.value })}
-                        />
-                      </TableCell>
-                      <TableCell className="text-right font-medium whitespace-nowrap">{formatVnd(r.amount)}</TableCell>
-                      <TableCell className="pr-4">
-                        <Badge
-                          variant={r.duplicate ? "secondary" : "outline"}
-                          className="h-auto max-w-56 justify-start py-0.5 text-left whitespace-normal"
-                        >
-                          {r.otherCampaignTitle != null
-                            ? t("campaigns.donations.import.statusOtherCampaign", { title: r.otherCampaignTitle })
-                            : r.duplicate
-                              ? t("campaigns.donations.import.statusDuplicate")
-                              : t("campaigns.donations.import.statusNew")}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
 
             <div className="text-sm">
               {t("campaigns.donations.import.selected", { count: chosen.length })}{" "}

@@ -188,7 +188,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden p-0 shadow-2xl border border-zinc-200 dark:border-zinc-800 max-w-[640px]">
+      <DialogContent className="overflow-hidden p-0 shadow-2xl border border-zinc-200 dark:border-zinc-800 max-w-[min(640px,calc(100%-2rem))]">
         <DialogTitle className="sr-only">{t("command.title")}</DialogTitle>
         <Command ref={commandRef} className="transition-transform duration-100 ease-out">
           <CommandInput placeholder={t("command.placeholder")} autoFocus />

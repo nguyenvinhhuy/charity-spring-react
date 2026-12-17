@@ -13,6 +13,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -221,7 +222,7 @@ export function ProgramFormDialog({ open, onOpenChange, program, onSaved }: Prog
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("programsManage.form.editTitle") : t("programsManage.add")}</DialogTitle>
           <DialogDescription>
@@ -229,150 +230,156 @@ export function ProgramFormDialog({ open, onOpenChange, program, onSaved }: Prog
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-name">{t("programsManage.form.name")}</Label>
-              <Input id="program-name" value={values.name} onChange={(e) => setField("name", e.target.value)} />
+        <DialogBody>
+          <div className="flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-name">{t("programsManage.form.name")}</Label>
+                <Input id="program-name" value={values.name} onChange={(e) => setField("name", e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-name-en">{t("programsManage.form.nameEn")}</Label>
+                <Input
+                  id="program-name-en"
+                  value={values.nameEn}
+                  onChange={(e) => setField("nameEn", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-name-en">{t("programsManage.form.nameEn")}</Label>
-              <Input id="program-name-en" value={values.nameEn} onChange={(e) => setField("nameEn", e.target.value)} />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("programsManage.form.group")}</Label>
-              <Select value={values.programGroup} onValueChange={(g) => setField("programGroup", g as ProgramGroup)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROGRAM_GROUPS.map((group) => (
-                    <SelectItem key={group} value={group}>
-                      {groupLabel(t, group)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("programsManage.form.group")}</Label>
+                <Select value={values.programGroup} onValueChange={(g) => setField("programGroup", g as ProgramGroup)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROGRAM_GROUPS.map((group) => (
+                      <SelectItem key={group} value={group}>
+                        {groupLabel(t, group)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-order">{t("programsManage.form.order")}</Label>
+                <Input
+                  id="program-order"
+                  type="number"
+                  inputMode="numeric"
+                  value={values.displayOrder}
+                  onChange={(e) => setField("displayOrder", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-order">{t("programsManage.form.order")}</Label>
-              <Input
-                id="program-order"
-                type="number"
-                inputMode="numeric"
-                value={values.displayOrder}
-                onChange={(e) => setField("displayOrder", e.target.value)}
-              />
-            </div>
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("programsManage.form.icon")}</Label>
-            <div className="grid grid-cols-7 gap-2">
-              {Object.entries(PROGRAM_ICONS).map(([key, Icon]) => (
-                <Tooltip key={key}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label={t(`programsManage.icons.${key}`)}
-                      aria-pressed={values.icon === key}
-                      className={cn("w-full", values.icon === key && "border-primary bg-primary/10 text-primary")}
-                      onClick={() => setField("icon", key)}
-                    >
-                      <Icon />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>{t(`programsManage.icons.${key}`)}</TooltipContent>
-                </Tooltip>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("programsManage.form.icon")}</Label>
+              <div className="grid grid-cols-7 gap-2">
+                {Object.entries(PROGRAM_ICONS).map(([key, Icon]) => (
+                  <Tooltip key={key}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label={t(`programsManage.icons.${key}`)}
+                        aria-pressed={values.icon === key}
+                        className={cn("w-full", values.icon === key && "border-primary bg-primary/10 text-primary")}
+                        onClick={() => setField("icon", key)}
+                      >
+                        <Icon />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{t(`programsManage.icons.${key}`)}</TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("programsManage.form.thumbnail")}</Label>
-            <div className="max-w-xs">
-              <ImageUploadField ref={thumbnailRef} value={thumbnailUrl} />
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("programsManage.form.thumbnail")}</Label>
+              <div className="max-w-xs">
+                <ImageUploadField ref={thumbnailRef} value={thumbnailUrl} />
+              </div>
             </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-schedule">{t("programsManage.form.scheduleNote")}</Label>
-              <Input
-                id="program-schedule"
-                value={values.scheduleNote}
-                onChange={(e) => setField("scheduleNote", e.target.value)}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-schedule">{t("programsManage.form.scheduleNote")}</Label>
+                <Input
+                  id="program-schedule"
+                  value={values.scheduleNote}
+                  onChange={(e) => setField("scheduleNote", e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-schedule-en">{t("programsManage.form.scheduleNoteEn")}</Label>
+                <Input
+                  id="program-schedule-en"
+                  value={values.scheduleNoteEn}
+                  onChange={(e) => setField("scheduleNoteEn", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-schedule-en">{t("programsManage.form.scheduleNoteEn")}</Label>
-              <Input
-                id="program-schedule-en"
-                value={values.scheduleNoteEn}
-                onChange={(e) => setField("scheduleNoteEn", e.target.value)}
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-summary">{t("programsManage.form.summary")}</Label>
-              <Textarea
-                id="program-summary"
-                rows={3}
-                value={values.summary}
-                onChange={(e) => setField("summary", e.target.value)}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-summary">{t("programsManage.form.summary")}</Label>
+                <Textarea
+                  id="program-summary"
+                  rows={3}
+                  value={values.summary}
+                  onChange={(e) => setField("summary", e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-summary-en">{t("programsManage.form.summaryEn")}</Label>
+                <Textarea
+                  id="program-summary-en"
+                  rows={3}
+                  value={values.summaryEn}
+                  onChange={(e) => setField("summaryEn", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-summary-en">{t("programsManage.form.summaryEn")}</Label>
-              <Textarea
-                id="program-summary-en"
-                rows={3}
-                value={values.summaryEn}
-                onChange={(e) => setField("summaryEn", e.target.value)}
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-description">{t("programsManage.form.description")}</Label>
-              <Textarea
-                id="program-description"
-                rows={5}
-                value={values.description}
-                onChange={(e) => setField("description", e.target.value)}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-description">{t("programsManage.form.description")}</Label>
+                <Textarea
+                  id="program-description"
+                  rows={5}
+                  value={values.description}
+                  onChange={(e) => setField("description", e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="program-description-en">{t("programsManage.form.descriptionEn")}</Label>
+                <Textarea
+                  id="program-description-en"
+                  rows={5}
+                  value={values.descriptionEn}
+                  onChange={(e) => setField("descriptionEn", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="program-description-en">{t("programsManage.form.descriptionEn")}</Label>
-              <Textarea
-                id="program-description-en"
-                rows={5}
-                value={values.descriptionEn}
-                onChange={(e) => setField("descriptionEn", e.target.value)}
-              />
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3 rounded-lg border p-3">
-            <Switch
-              id="program-active"
-              checked={values.active}
-              onCheckedChange={(active) => setField("active", active)}
-            />
-            <div className="flex flex-col">
-              <Label htmlFor="program-active">{t("programsManage.form.active")}</Label>
-              <span className="text-muted-foreground text-xs">{t("programsManage.form.activeHint")}</span>
+            <div className="flex items-center gap-3 rounded-lg border p-3">
+              <Switch
+                id="program-active"
+                checked={values.active}
+                onCheckedChange={(active) => setField("active", active)}
+              />
+              <div className="flex flex-col">
+                <Label htmlFor="program-active">{t("programsManage.form.active")}</Label>
+                <span className="text-muted-foreground text-xs">{t("programsManage.form.activeHint")}</span>
+              </div>
             </div>
           </div>
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

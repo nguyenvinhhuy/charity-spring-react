@@ -17,6 +17,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -32,14 +33,8 @@ interface PartnerFormValues {
 /** Builds the partner form's zod schema with localized validation messages. */
 function buildPartnerSchema(t: TFunction) {
   return z.object({
-    name: z
-      .string()
-      .min(1, t("partnersManage.form.nameRequired"))
-      .max(150, t("partnersManage.form.nameMax")),
-    websiteUrl: z
-      .url(t("partnersManage.form.invalidUrl"))
-      .max(500, t("partnersManage.form.urlMax"))
-      .or(z.literal("")),
+    name: z.string().min(1, t("partnersManage.form.nameRequired")).max(150, t("partnersManage.form.nameMax")),
+    websiteUrl: z.url(t("partnersManage.form.invalidUrl")).max(500, t("partnersManage.form.urlMax")).or(z.literal("")),
   })
 }
 
@@ -141,7 +136,7 @@ export function PartnerFormDialog({ open, onOpenChange, partner, onSaved }: Part
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("partnersManage.form.editTitle") : t("partnersManage.addPartner")}</DialogTitle>
           <DialogDescription>
@@ -149,37 +144,39 @@ export function PartnerFormDialog({ open, onOpenChange, partner, onSaved }: Part
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("partnersManage.form.logo")}</Label>
-            <ImageUploadField ref={logoRef} value={values.logoUrl} aspectRatio="square" />
+        <DialogBody>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("partnersManage.form.logo")}</Label>
+              <ImageUploadField ref={logoRef} value={values.logoUrl} aspectRatio="square" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("partnersManage.form.name")}</Label>
+              <Input
+                value={values.name}
+                onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
+                placeholder={t("partnersManage.form.namePlaceholder")}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("partnersManage.form.websiteUrl")}</Label>
+              <Input
+                value={values.websiteUrl}
+                onChange={(e) => setValues((v) => ({ ...v, websiteUrl: e.target.value }))}
+                placeholder={t("partnersManage.form.websiteUrlPlaceholder")}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("partnersManage.form.displayOrder")}</Label>
+              <Input
+                type="number"
+                value={values.displayOrder}
+                onChange={(e) => setValues((v) => ({ ...v, displayOrder: e.target.value }))}
+                placeholder={t("partnersManage.form.displayOrderPlaceholder")}
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("partnersManage.form.name")}</Label>
-            <Input
-              value={values.name}
-              onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-              placeholder={t("partnersManage.form.namePlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("partnersManage.form.websiteUrl")}</Label>
-            <Input
-              value={values.websiteUrl}
-              onChange={(e) => setValues((v) => ({ ...v, websiteUrl: e.target.value }))}
-              placeholder={t("partnersManage.form.websiteUrlPlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("partnersManage.form.displayOrder")}</Label>
-            <Input
-              type="number"
-              value={values.displayOrder}
-              onChange={(e) => setValues((v) => ({ ...v, displayOrder: e.target.value }))}
-              placeholder={t("partnersManage.form.displayOrderPlaceholder")}
-            />
-          </div>
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

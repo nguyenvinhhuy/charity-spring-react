@@ -120,14 +120,14 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("campaigns.donations.title")}</DialogTitle>
           <DialogDescription>{campaign?.title}</DialogDescription>
         </DialogHeader>
 
         {/* Add form */}
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="don-amount">{t("campaigns.donations.amountLabel")}</Label>
             <MoneyInput
@@ -168,56 +168,56 @@ export function DonationsDialog({ open, onOpenChange, campaign, onChanged }: Don
           {t("campaigns.donations.count", { count: donations.length })}
         </div>
 
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
+        <Table containerClassName="min-h-0 flex-1 overflow-y-auto rounded-md border">
+          <TableHeader className="bg-background sticky top-0 z-10">
+            <TableRow>
+              <TableHead className="pl-4">{t("campaigns.donations.tableDate")}</TableHead>
+              <TableHead>{t("campaigns.donations.tableDonor")}</TableHead>
+              <TableHead className="text-right">{t("campaigns.donations.tableAmount")}</TableHead>
+              <TableHead className="w-px pr-4 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
               <TableRow>
-                <TableHead className="pl-4">{t("campaigns.donations.tableDate")}</TableHead>
-                <TableHead>{t("campaigns.donations.tableDonor")}</TableHead>
-                <TableHead className="text-right">{t("campaigns.donations.tableAmount")}</TableHead>
-                <TableHead className="w-px pr-4 text-center whitespace-nowrap">{t("common.actions")}</TableHead>
+                <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
+                  {t("common.loading")}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
-                    {t("common.loading")}
+            ) : donations.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
+                  {t("campaigns.donations.empty")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              donations.map((d) => (
+                <TableRow key={d.id}>
+                  <TableCell className="pl-4">{new Date(d.donatedAt).toLocaleDateString("vi-VN")}</TableCell>
+                  <TableCell className="break-words whitespace-normal">
+                    {d.donorName ?? t("campaigns.donations.anonymous")}
+                  </TableCell>
+                  <TableCell className="text-right font-medium">{formatVnd(d.amount)}</TableCell>
+                  <TableCell className="pr-4 text-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deleteMutation.mutate(d.id)}
+                          aria-label={t("common.delete")}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("common.delete")}</TooltipContent>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
-              ) : donations.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
-                    {t("campaigns.donations.empty")}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                donations.map((d) => (
-                  <TableRow key={d.id}>
-                    <TableCell className="pl-4">{new Date(d.donatedAt).toLocaleDateString("vi-VN")}</TableCell>
-                    <TableCell>{d.donorName ?? t("campaigns.donations.anonymous")}</TableCell>
-                    <TableCell className="text-right font-medium">{formatVnd(d.amount)}</TableCell>
-                    <TableCell className="pr-4 text-center">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => deleteMutation.mutate(d.id)}
-                            aria-label={t("common.delete")}
-                          >
-                            <Trash2 className="text-destructive" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>{t("common.delete")}</TooltipContent>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+              ))
+            )}
+          </TableBody>
+        </Table>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

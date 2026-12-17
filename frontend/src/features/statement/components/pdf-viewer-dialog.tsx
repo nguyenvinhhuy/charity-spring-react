@@ -23,7 +23,7 @@ export function PdfViewerDialog({ file, onClose }: PdfViewerDialogProps) {
 
   return (
     <Dialog open={file !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex h-[88vh] flex-col gap-3 sm:max-w-5xl">
+      <DialogContent className="flex h-[88vh] flex-col gap-3 sm:max-w-[min(64rem,calc(100%-2rem))]">
         <DialogHeader className="pr-8">
           <DialogTitle className="truncate">{file?.title}</DialogTitle>
           <DialogDescription className="sr-only">{t("statements.viewerDescription")}</DialogDescription>

@@ -391,8 +391,8 @@ export function CommentSection({ target, targetId }: CommentSectionProps) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("comments.deleteDialog.title")}</DialogTitle>
-            <DialogDescription>{t("comments.deleteDialog.description")}</DialogDescription>
           </DialogHeader>
+          <DialogDescription>{t("comments.deleteDialog.description")}</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("comments.cancel")}

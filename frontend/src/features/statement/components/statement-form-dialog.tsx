@@ -13,6 +13,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogBody,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -188,7 +189,7 @@ export function StatementFormDialog({ open, onOpenChange, statement, onSaved }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? t("statements.form.editTitle") : t("statements.manage.add")}</DialogTitle>
           <DialogDescription>
@@ -196,76 +197,81 @@ export function StatementFormDialog({ open, onOpenChange, statement, onSaved }: 
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("statements.form.file")}</Label>
-            <PdfUploadField
-              ref={pdfRef}
-              onPick={handlePick}
-              current={
-                statement
-                  ? { name: statement.originalName ?? statement.title, sizeBytes: statement.fileSizeBytes }
-                  : null
-              }
-            />
-            <p className="text-muted-foreground text-xs">{t("statements.form.privacyNote")}</p>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("statements.form.title")}</Label>
-            <Input
-              value={values.title}
-              onChange={(e) => setValues((v) => ({ ...v, title: e.target.value }))}
-              placeholder={t("statements.form.titlePlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("statements.form.titleEn")}</Label>
-            <Input value={values.titleEn} onChange={(e) => setValues((v) => ({ ...v, titleEn: e.target.value }))} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
+        <DialogBody>
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label>{t("statements.form.month")}</Label>
-              <Select value={values.month} onValueChange={(month) => setValues((v) => ({ ...v, month }))}>
+              <Label>{t("statements.form.file")}</Label>
+              <PdfUploadField
+                ref={pdfRef}
+                onPick={handlePick}
+                current={
+                  statement
+                    ? { name: statement.originalName ?? statement.title, sizeBytes: statement.fileSizeBytes }
+                    : null
+                }
+              />
+              <p className="text-muted-foreground text-xs">{t("statements.form.privacyNote")}</p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("statements.form.title")}</Label>
+              <Input
+                value={values.title}
+                onChange={(e) => setValues((v) => ({ ...v, title: e.target.value }))}
+                placeholder={t("statements.form.titlePlaceholder")}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("statements.form.titleEn")}</Label>
+              <Input value={values.titleEn} onChange={(e) => setValues((v) => ({ ...v, titleEn: e.target.value }))} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("statements.form.month")}</Label>
+                <Select value={values.month} onValueChange={(month) => setValues((v) => ({ ...v, month }))}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={WHOLE_YEAR}>{t("statements.form.wholeYear")}</SelectItem>
+                    {MONTHS.map((month) => (
+                      <SelectItem key={month} value={String(month)}>
+                        {t("statements.form.monthOption", { month })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("statements.form.year")}</Label>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  value={values.year}
+                  onChange={(e) => setValues((v) => ({ ...v, year: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("statements.form.campaign")}</Label>
+              <Select
+                value={values.campaignId}
+                onValueChange={(campaignId) => setValues((v) => ({ ...v, campaignId }))}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={WHOLE_YEAR}>{t("statements.form.wholeYear")}</SelectItem>
-                  {MONTHS.map((month) => (
-                    <SelectItem key={month} value={String(month)}>
-                      {t("statements.form.monthOption", { month })}
+                  <SelectItem value={NO_CAMPAIGN}>{t("statements.form.noCampaign")}</SelectItem>
+                  {campaigns?.content.map((campaign) => (
+                    <SelectItem key={campaign.id} value={String(campaign.id)}>
+                      {campaign.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{t("statements.form.year")}</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={values.year}
-                onChange={(e) => setValues((v) => ({ ...v, year: e.target.value }))}
-              />
-            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("statements.form.campaign")}</Label>
-            <Select value={values.campaignId} onValueChange={(campaignId) => setValues((v) => ({ ...v, campaignId }))}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_CAMPAIGN}>{t("statements.form.noCampaign")}</SelectItem>
-                {campaigns?.content.map((campaign) => (
-                  <SelectItem key={campaign.id} value={String(campaign.id)}>
-                    {campaign.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
